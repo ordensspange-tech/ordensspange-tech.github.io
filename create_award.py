@@ -18,11 +18,18 @@ body = m.group(2).strip()
 path = meta['path'].strip('/')
 country = meta['country']
 title = meta['title']
+image = meta.get('image', '')
+caption = meta.get('caption', '')
 
 os.makedirs(path, exist_ok=True)
 
 paragraphs = [p.strip() for p in body.split('\n\n') if p.strip()]
 paras_html = '\n'.join(f'<p>{p}</p>' for p in paragraphs)
+
+if image:
+    photo_html = f'<div class="main-photo-box"><img src="{image}" alt="{title}"></div>\n  <div class="photo-caption">{caption}</div>'
+else:
+    photo_html = '<div class="main-photo-box"><span>Место для общего фото ордена</span></div>'
 
 html = f'''<!DOCTYPE html>
 <html lang="ru">
@@ -43,7 +50,11 @@ html = f'''<!DOCTYPE html>
   h1 {{ font-size: 24px; margin-bottom: 18px; }}
   h2 {{ font-size: 19px; margin: 32px 0 14px; border-bottom: 2px solid #d9d2c5; padding-bottom: 6px; }}
   p {{ margin-bottom: 14px; font-size: 16px; }}
+  .main-photo-box {{ width: 100%; aspect-ratio: 4 / 3; background: #ebe5d8; border: 1px dashed #c9bfa8; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8a7f68; font-size: 14px; margin-bottom: 8px; overflow: hidden; }}
+  .main-photo-box img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+  .photo-caption {{ font-size: 13px; color: #777; margin-bottom: 24px; text-align: center; }}
   footer {{ background: #2b2b2b; color: #c9c2b5; text-align: center; padding: 20px 16px; font-size: 13px; }}
+  @media (max-width: 600px) {{ header .logo {{ font-size: 22px; }} h1 {{ font-size: 20px; }} h2 {{ font-size: 17px; }} p {{ font-size: 15px; }} }}
 </style>
 </head>
 <body>
@@ -54,6 +65,7 @@ html = f'''<!DOCTYPE html>
 <main>
   <div class="breadcrumbs"><a href="../../index.html">Главная</a> → {country}</div>
   <h1>{title}</h1>
+  {photo_html}
   {paras_html}
   <h2>Галерея</h2>
 </main>
