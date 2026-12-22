@@ -49,7 +49,7 @@
   <div class="status" id="testStatus"></div>
 
   <h2>2. CSV от Gemini</h2>
-  <label>Вставьте CSV текстом (или выберите файл ниже)</label>
+  <label>Вставьте CSV текстом (или выберите файл ниже). В photos — имена сохранённых фото или прямые ссылки.</label>
   <textarea id="csv" placeholder="type;country;state;category;award;year;title;description;condition;price;auction;auction_url;photos"></textarea>
   <input type="file" id="csvFile" accept=".csv,.txt" style="margin-top:8px">
   <button id="parseBtn">Разобрать CSV</button>
@@ -125,6 +125,21 @@
     return rows;
   }
 
+  // photos: имена файлов или прямые URL. Мусор вроде "amazonaws.com" игнорируем.
+  function parsePhotos(s) {
+    const out = [];
+    for (const part of String(s || "").split(/\s+/)) {
+      if (!part) continue;
+      if (/^https?:\/\//i.test(part)) {
+        const name = part.split("?")[0].split("/").pop();
+        if (/\.(jpe?g|png|webp|gif)$/i.test(name)) out.push({ name, url: part });
+      } else if (/^[\w.\-]+\.(jpe?g|png|webp|gif)$/i.test(part)) {
+        out.push({ name: part, url: null });
+      }
+    }
+    return out;
+  }
+
   $("parseBtn").onclick = () => {
     const rows = parseCSV($("csv").value);
     const pv = $("preview");
@@ -136,25 +151,45 @@
     if (header[0] !== "type") return show("parseStatus", "err", "Первая строка должна быть заголовком.");
 
     let good = 0, bad = 0;
+    const recs = [];
     for (let i = 1; i < rows.length; i++) {
       const cells = rows[i];
       const rec = {};
       header.forEach((h, k) => rec[h] = (cells[k] || "").trim());
-      const div = document.createElement("div");
       const problems = [];
       if (cells.length !== header.length) problems.push(cells.length + " колонок вместо " + header.length);
       if (rec.type !== "award" && rec.type !== "lot") problems.push("неизвестный type");
       if (!rec.award) problems.push("пустой slug");
       if (!rec.country) problems.push("пустая страна");
       rec.path = "europe/" + rec.country + "/" + (rec.state ? rec.state + "/" : "") + rec.award + "/";
+      rec.photoList = parsePhotos(rec.photos);
+      recs.push({ rec, problems, i });
+    }
+
+    // конфликт имён фото внутри одной папки награды
+    const seen = {};
+    for (const { rec, problems, i } of recs) {
+      for (const p of rec.photoList) {
+        const key = rec.path + p.name;
+        if (seen[key] && seen[key] !== i) problems.push("фото «" + p.name + "» совпадает с фото строки " + seen[key] + " — переименуйте один файл");
+        else seen[key] = i;
+      }
+    }
+
+    for (const { rec, problems, i } of recs) {
+      const div = document.createElement("div");
       if (problems.length) {
         bad++; div.className = "row bad";
         div.innerHTML = "<b>⚠️ Строка " + i + ":</b> " + problems.join("; ");
       } else {
         good++; parsed.push(rec);
         div.className = "row";
+        const ph = rec.photoList.length
+          ? "фото: " + rec.photoList.map(p => p.name).join(", ")
+          : (rec.type === "lot" ? "фото не указаны — будет заглушка" : "");
         div.innerHTML = '<span class="tag ' + rec.type + '">' + rec.type + "</span><b>" +
-          (rec.title || rec.award) + '</b><div class="path">' + rec.path + "</div>";
+          (rec.title || rec.award) + '</b><div class="path">' + rec.path + "</div>" +
+          (ph ? '<div class="path">' + ph + "</div>" : "");
       }
       pv.appendChild(div);
     }
@@ -195,7 +230,6 @@
   const COUNTRY_RU = { germany:"Германия", france:"Франция", uk:"Великобритания" };
 
   function crumbsAward(rec) {
-    // глубина: europe/country/state/slug/index.html → 4 уровня вверх до корня (без state — 3)
     const depth = rec.state ? 4 : 3;
     const u = up(depth);
     let h = '<a href="' + u + 'index.html">Главная</a> → <a href="' + u + 'europe.html">Европа</a>';
@@ -207,9 +241,15 @@
   }
 
   function awardHTML(rec, lots) {
-    const thumbs = lots.map(l =>
-      '<a href="lot-' + l.num + '.html"><img src="lot-' + l.num + '.jpg" alt="' + esc(l.rec.title) + '" onerror="this.remove()"></a>'
-    ).join("\n    ");
+    const firstPhoto = lots.length && lots[0].rec.photoList.length ? lots[0].rec.photoList[0].name : null;
+    const mainImg = firstPhoto
+      ? '<img src="' + esc(firstPhoto) + '" alt="' + esc(rec.title) + '" onerror="this.parentNode.textContent=\'Фото загружается\'">'
+      : "Фото загружается";
+    const thumbs = lots.map(l => {
+      const ph = l.rec.photoList.length ? l.rec.photoList[0].name : null;
+      return '<a href="lot-' + l.num + '.html">' +
+        (ph ? '<img src="' + esc(ph) + '" alt="' + esc(l.rec.title) + '" onerror="this.remove()">' : "") + "</a>";
+    }).join("\n    ");
     return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -228,7 +268,7 @@
 <main>
   <div class="breadcrumbs">${crumbsAward(rec)}</div>
   <h1>${esc(rec.title)}</h1>
-  <div class="main-photo-box"><img src="lot-1.jpg" alt="${esc(rec.title)}" onerror="this.parentNode.textContent='Фото загружается'"></div>
+  <div class="main-photo-box">${mainImg}</div>
   <div class="photo-caption">${esc(rec.title)}${rec.year ? ", учреждена в " + esc(rec.year) + " г." : ""}</div>
   ${paras(rec.description)}
   <h2>Галерея</h2>
@@ -241,11 +281,16 @@
 </html>`;
   }
 
-  function lotHTML(rec, awardTitle) {
+  function lotHTML(rec, awardTitle, num) {
     const meta = [];
     if (rec.condition) meta.push("<b>Сохранность:</b> " + esc(rec.condition));
     if (rec.price) meta.push("<b>Цена:</b> €" + esc(rec.price));
     if (rec.auction) meta.push("<b>Аукцион:</b> " + esc(rec.auction) + (rec.auction_url ? ' (<a href="' + esc(rec.auction_url) + '" rel="nofollow">лот</a>)' : ""));
+    const photos = rec.photoList.length
+      ? rec.photoList.map(p =>
+          '<div class="lot-photo"><img src="' + esc(p.name) + '" alt="' + esc(rec.title) + '" onerror="this.parentNode.textContent=\'Фото загружается\'"></div>'
+        ).join("\n  ")
+      : '<div class="lot-photo">Фото загружается</div>';
     return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -264,7 +309,7 @@
 <main>
   <div class="breadcrumbs"><a href="index.html">← К награде «${esc(awardTitle)}»</a></div>
   <h1>${esc(rec.title)}</h1>
-  <div class="lot-photo"><img src="lot-LOTNUM.jpg" alt="${esc(rec.title)}" onerror="this.parentNode.textContent='Фото загружается'"></div>
+  ${photos}
   ${meta.length ? '<div class="lot-meta">' + meta.join(" &nbsp;·&nbsp; ") + "</div>" : ""}
   ${paras(rec.description)}
 </main>
@@ -280,14 +325,26 @@
     if (!r.ok) throw new Error("GET " + path + " → " + r.status);
     return r.json();
   }
-  async function ghPut(path, content, message) {
-    const b64 = btoa(unescape(encodeURIComponent(content)));
+  async function ghPut(path, contentB64, message) {
     const r = await fetch(API + path, {
       method: "PUT", headers: H(),
-      body: JSON.stringify({ message, content: b64, branch: "main" })
+      body: JSON.stringify({ message, content: contentB64, branch: "main" })
     });
     if (!r.ok) throw new Error("PUT " + path + " → " + r.status + " " + (await r.text()).slice(0, 200));
     return r.json();
+  }
+  const putText = (path, text, msg) => ghPut(path, btoa(unescape(encodeURIComponent(text))), msg);
+
+  async function tryDownload(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const blob = await r.blob();
+    return await new Promise((res, rej) => {
+      const rd = new FileReader();
+      rd.onload = () => res(rd.result.split(",")[1]);
+      rd.onerror = rej;
+      rd.readAsDataURL(blob);
+    });
   }
 
   $("publishBtn").onclick = async () => {
@@ -296,7 +353,6 @@
     const res = $("result"); res.innerHTML = "";
     const notes = [];
     try {
-      // группируем по пути награды
       const groups = {};
       for (const rec of parsed) (groups[rec.path] = groups[rec.path] || []).push(rec);
 
@@ -306,34 +362,48 @@
         const lots = recs.filter(r => r.type === "lot");
         const title = (award || lots[0]).title;
 
-        // что уже есть в папке
         const listing = await ghGet(path);
         const files = Array.isArray(listing) ? listing.map(f => f.name) : [];
         const hasIndex = files.includes("index.html");
         let maxLot = 0;
         for (const f of files) { const m = f.match(/^lot-(\d+)\.html$/); if (m) maxLot = Math.max(maxLot, +m[1]); }
-
-        // нумеруем новые лоты
         const newLots = lots.map((r, i) => ({ rec: r, num: maxLot + i + 1 }));
 
         if (award && !hasIndex) {
           show("pubStatus", "ok", "Создаю статью: " + title + "…");
-          await ghPut(path + "index.html", awardHTML(award, newLots), "Добавлена награда: " + title);
+          await putText(path + "index.html", awardHTML(award, newLots), "Добавлена награда: " + title);
           res.innerHTML += '<div class="row"><span class="tag award">статья</span><a href="' + SITE + path + '">' + esc(title) + "</a></div>";
         } else if (award && hasIndex) {
-          res.innerHTML += '<div class="row">Статья «' + esc(title) + '» уже существует — пропущена (пополнение галереи появится в версии 3).</div>';
+          res.innerHTML += '<div class="row">Статья «' + esc(title) + '» уже существует — пропущена (пополнение галереи — версия 3).</div>';
         }
 
         for (const l of newLots) {
           show("pubStatus", "ok", "Создаю лот " + l.num + "…");
-          const html = lotHTML(l.rec, title).replaceAll("lot-LOTNUM.jpg", "lot-" + l.num + ".jpg");
-          await ghPut(path + "lot-" + l.num + ".html", html, "Лот " + l.num + ": " + title);
+          await putText(path + "lot-" + l.num + ".html", lotHTML(l.rec, title, l.num), "Лот " + l.num + ": " + title);
           res.innerHTML += '<div class="row"><span class="tag lot">лот ' + l.num + '</span><a href="' + SITE + path + "lot-" + l.num + '.html">' + esc(l.rec.title) + "</a></div>";
-          notes.push("📷 Лот " + l.num + ": сохраните фото с аукциона и загрузите через Upload files в папку <b>" + path + "</b> под именем <b>lot-" + l.num + ".jpg</b><div class='path'>" + path + "lot-" + l.num + ".jpg</div>");
+
+          // фото: пробуем скачать по URL, иначе инструкция
+          const manual = [];
+          for (const p of l.rec.photoList) {
+            if (files.includes(p.name)) continue; // уже в репо
+            if (p.url) {
+              try {
+                show("pubStatus", "ok", "Скачиваю фото " + p.name + "…");
+                const b64 = await tryDownload(p.url);
+                await ghPut(path + p.name, b64, "Фото: " + p.name);
+                res.innerHTML += '<div class="row">✅ Фото ' + esc(p.name) + " скачано и загружено само.</div>";
+                continue;
+              } catch (e) { /* сайт не отдал — упадём в ручную инструкцию */ }
+            }
+            manual.push(p.name);
+          }
+          if (manual.length) {
+            notes.push("📷 Лот " + l.num + " («" + esc(l.rec.title) + "»): загрузите через Upload files в папку <b>" + path + "</b> файлы с именами: <b>" + manual.map(esc).join(", ") + "</b>. Имена должны совпадать — если файл называется иначе, переименуйте при сохранении или поправьте photos в CSV.");
+          }
         }
       }
       for (const n of notes) res.innerHTML += '<div class="photo-note">' + n + "</div>";
-      show("pubStatus", "ok", "✅ Опубликовано. Сайт обновится через 1–2 минуты. Осталось загрузить фото по инструкциям ниже.");
+      show("pubStatus", "ok", "✅ Опубликовано. Сайт обновится через 1–2 минуты.");
     } catch (e) {
       show("pubStatus", "err", "Ошибка: " + e.message);
     }
