@@ -1,12 +1,16 @@
-import os, csv, re
+import os, csv, re, glob
 from collections import defaultdict
 
-with open('data.csv', encoding='utf-8') as f:
-    reader = csv.DictReader(f)
-    rows = list(reader)
+# Читаем все CSV из папки data/
+rows = []
+for fn in glob.glob('data/*.csv'):
+    with open(fn, encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            rows.append(row)
 
 if not rows:
-    print("data.csv пуст")
+    print("В папке data/ нет CSV с наградами")
     exit(0)
 
 by_path = defaultdict(list)
@@ -17,6 +21,7 @@ names = {
     'europe': 'Европа', 'asia': 'Азия', 'africa': 'Африка', 'america': 'Америка', 'oceania': 'Австралия и Океания',
     'france': 'Франция', 'germany': 'Германия', 'baden': 'Баден', 'anhalt': 'Ангальт',
     'bavaria': 'Бавария', 'prussia': 'Пруссия', 'saxony': 'Саксония',
+    'brunswick': 'Брауншвейг', 'frankfurt': 'Франкфурт',
     'austria': 'Австрия', 'austria-hungary': 'Австро-Венгрия',
     'russia': 'Россия', 'spain': 'Испания', 'italy': 'Италия',
     'great-britain': 'Великобритания'
@@ -139,11 +144,13 @@ for path, group in by_path.items():
     caption = first.get('caption', '').strip()
     text = first.get('text', '')
     paragraphs = [p.strip() for p in text.split('\n\n') if p.strip()]
+    if not paragraphs:
+        paragraphs = [p.strip() for p in text.split('. ') if p.strip()]
     paras_html = '\n'.join(f'<p>{p}</p>' for p in paragraphs)
 
     os.makedirs(path, exist_ok=True)
 
-    # Удаляем старые lot-файлы, чтобы не было дублей при пересоздании
+    # Удаляем старые lot-файлы
     for fn in os.listdir(path):
         if re.match(r'lot-\d+\.html$', fn):
             os.remove(os.path.join(path, fn))
