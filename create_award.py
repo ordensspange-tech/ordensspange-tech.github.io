@@ -1,67 +1,81 @@
-import os, re
+import os, csv, re
 
-with open('new-award.md', encoding='utf-8') as f:
-    raw = f.read()
+# Читаем data.csv
+with open('data.csv', encoding='utf-8') as f:
+    reader = csv.DictReader(f)
+    rows = list(reader)
 
-m = re.match(r'^---\n(.*?)\n---\n(.*)$', raw, re.S)
-if not m:
-    print("Неверный формат new-award.md")
-    exit(1)
+if not rows:
+    print("data.csv пуст")
+    exit(0)
 
-meta = {}
-for line in m.group(1).splitlines():
-    if ':' in line:
-        k, v = line.split(':', 1)
-        meta[k.strip()] = v.strip()
+# Группируем по path
+from collections import defaultdict
+by_path = defaultdict(list)
+for row in rows:
+    by_path[row['path']].append(row)
 
-body = m.group(2).strip()
-path = meta['path'].strip('/')
-country = meta['country']
-title = meta['title']
-image = meta.get('image', '')
-caption = meta.get('caption', '')
+for path, group in by_path.items():
+    first = group[0]
+    country = first['country']
+    title = first['title']
+    image = first.get('image', '').strip()
+    caption = first.get('caption', '').strip()
 
-os.makedirs(path, exist_ok=True)
+    # Текст: берём все абзацы из поля text (разделены пустой строкой)
+    text = first.get('text', '')
+    paragraphs = [p.strip() for p in text.split('\n\n') if p.strip()]
+    paras_html = '\n'.join(f'<p>{p}</p>' for p in paragraphs)
 
-paragraphs = [p.strip() for p in body.split('\n\n') if p.strip()]
-paras_html = '\n'.join(f'<p>{p}</p>' for p in paragraphs)
+    # Галерея: каждая строка = карточка
+    cards_html = ''
+    for r in group:
+        gt = r.get('gallery_title', '').strip()
+        gd = r.get('gallery_desc', '').strip()
+        gi = r.get('gallery_image', '').strip()
+        if not gt and not gd:
+            continue
+        img_html = f'<img src="{gi}" alt="{gt}">' if gi else ''
+        cards_html += f'''
+    <div class="gallery-card">
+      {img_html}
+      <div class="card-title">{gt}</div>
+      <div class="card-desc">{gd}</div>
+    </div>'''
 
-if image:
-    photo_html = f'<div class="main-photo-box"><img src="{image}" alt="{title}"></div>\n  <div class="photo-caption">{caption}</div>'
-else:
-    photo_html = '<div class="main-photo-box"><span>Место для общего фото ордена</span></div>'
+    # Крошки
+    names = {
+        'europe': 'Европа', 'france': 'Франция', 'germany': 'Германия',
+        'bavaria': 'Бавария', 'prussia': 'Пруссия', 'saxony': 'Саксония',
+        'austria': 'Австрия', 'austria-hungary': 'Австро-Венгрия',
+        'russia': 'Россия', 'spain': 'Испания', 'italy': 'Италия',
+        'great-britain': 'Великобритания'
+    }
 
-# Крошки
-names = {
-    'europe': 'Европа', 'france': 'Франция', 'germany': 'Германия',
-    'bavaria': 'Бавария', 'prussia': 'Пруссия', 'saxony': 'Саксония',
-    'austria': 'Австрия', 'austria-hungary': 'Австро-Венгрия',
-    'russia': 'Россия', 'spain': 'Испания', 'italy': 'Италия',
-    'great-britain': 'Великобритания'
-}
-
-parts = path.split('/')
-crumbs = ['<a href="../../../index.html">Главная</a>']
-crumb_path = ''
-for i, part in enumerate(parts):
-    crumb_path = crumb_path + '/' + part if crumb_path else part
-    depth = len(parts) - i
-    prefix = '../' * (depth - 1)
-    label = names.get(part, part.capitalize())
-    if i < len(parts) - 1:
-        # Для Европы и Франции пока ведём на старые файлы в корне
-        if part == 'europe':
-            crumbs.append('<a href="../../../europe.html">Европа</a>')
-        elif part == 'france':
-            crumbs.append('<a href="../../../country.html?name=Франция">Франция</a>')
+    parts = path.strip('/').split('/')
+    crumbs = ['<a href="../../../index.html">Главная</a>']
+    for i, part in enumerate(parts):
+        label = names.get(part, part.capitalize())
+        if i < len(parts) - 1:
+            if part == 'europe':
+                crumbs.append('<a href="../../../europe.html">Европа</a>')
+            elif part == 'france':
+                crumbs.append('<a href="../../../country.html?name=Франция">Франция</a>')
+            else:
+                crumbs.append(f'<span>{label}</span>')
         else:
-            crumbs.append(f'<a href="{prefix}index.html">{label}</a>')
+            crumbs.append(f'<span>{label}</span>')
+
+    breadcrumbs_html = ' → '.join(crumbs)
+
+    os.makedirs(path, exist_ok=True)
+
+    if image:
+        photo_html = f'<div class="main-photo-box"><img src="{image}" alt="{title}"></div>\n  <div class="photo-caption">{caption}</div>'
     else:
-        crumbs.append(f'<span>{label}</span>')
+        photo_html = '<div class="main-photo-box"><span>Место для общего фото ордена</span></div>'
 
-breadcrumbs_html = ' → '.join(crumbs)
-
-html = f'''<!DOCTYPE html>
+    html = f'''<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -83,8 +97,19 @@ html = f'''<!DOCTYPE html>
   .main-photo-box {{ width: 100%; aspect-ratio: 4 / 3; background: #ebe5d8; border: 1px dashed #c9bfa8; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8a7f68; font-size: 14px; margin-bottom: 8px; overflow: hidden; }}
   .main-photo-box img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
   .photo-caption {{ font-size: 13px; color: #777; margin-bottom: 24px; text-align: center; }}
+  .gallery {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }}
+  .gallery-card {{ background: #fff; border: 1px solid #e0d9cc; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }}
+  .gallery-card img {{ width: 100%; height: auto; display: block; border-radius: 4px; margin-bottom: 4px; }}
+  .gallery-card .card-title {{ font-size: 15px; font-weight: bold; color: #2b2b2b; line-height: 1.35; }}
+  .gallery-card .card-desc {{ font-size: 13px; color: #555; line-height: 1.5; }}
   footer {{ background: #2b2b2b; color: #c9c2b5; text-align: center; padding: 20px 16px; font-size: 13px; }}
-  @media (max-width: 600px) {{ header .logo {{ font-size: 22px; }} h1 {{ font-size: 20px; }} h2 {{ font-size: 17px; }} p {{ font-size: 15px; }} }}
+  @media (max-width: 600px) {{
+    header .logo {{ font-size: 22px; }}
+    h1 {{ font-size: 20px; }}
+    h2 {{ font-size: 17px; }}
+    p {{ font-size: 15px; }}
+    .gallery {{ grid-template-columns: 1fr; }}
+  }}
 </style>
 </head>
 <body>
@@ -98,22 +123,14 @@ html = f'''<!DOCTYPE html>
   {photo_html}
   {paras_html}
   <h2>Галерея</h2>
+  <div class="gallery">{cards_html}
+  </div>
 </main>
 <footer><p>Sammler Awards — Каталог наград всего мира</p></footer>
 </body>
 </html>'''
 
-with open(os.path.join(path, 'index.html'), 'w', encoding='utf-8') as f:
-    f.write(html)
+    with open(os.path.join(path, 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(html)
 
-spisok_path = 'spisok.js'
-if os.path.exists(spisok_path):
-    with open(spisok_path, encoding='utf-8') as f:
-        spisok = f.read()
-    entry = f'{{ title: "{title}", url: "{path}/" }}'
-    if country in spisok and entry not in spisok:
-        spisok = spisok.replace(f'"{country}": [', f'"{country}": [\n    {entry},')
-        with open(spisok_path, 'w', encoding='utf-8') as f:
-            f.write(spisok)
-
-print("Готово:", os.path.join(path, 'index.html'))
+    print("Готово:", os.path.join(path, 'index.html'))
