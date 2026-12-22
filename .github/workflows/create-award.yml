@@ -1,0 +1,25 @@
+name: Create Award Page
+
+on:
+  push:
+    paths:
+      - 'new-award.md'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run script
+        run: python3 create_award.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "Sammler Bot"
+          git config user.email "bot@sammler-awards.ru"
+          git add .
+          git commit -m "Auto: создана страница награды" || echo "Нечего коммитить"
+          git push
