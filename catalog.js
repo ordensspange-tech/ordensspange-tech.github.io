@@ -36,12 +36,15 @@ const catalog = [
 
 // --- Счётчики: считаются сами, руками не трогать ---
 function countAwards(node) {
-  if (node.awards) {
-    let n = node.awards.length;
-    if (node.entries) for (const e of node.entries) n += countAwards(e);
-    return n;
-  }
-  let n = 0;
+  let n = node.awards ? node.awards.length : 0;
   if (node.entries) for (const e of node.entries) n += countAwards(e);
   return n;
+}
+
+// --- Склонение: 1 награда, 2 награды, 5 наград ---
+function plural(n) {
+  const d10 = n % 10, d100 = n % 100;
+  if (d10 === 1 && d100 !== 11) return "награда";
+  if (d10 >= 2 && d10 <= 4 && (d100 < 12 || d100 > 14)) return "награды";
+  return "наград";
 }
