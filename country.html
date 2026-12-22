@@ -3,137 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Награды страны | Sammler Awards</title>
-<meta name="description" content="Каталог наград по странам и периодам.">
-<meta name="keywords" content="награды, ордена, медали, фалеристика, Sammler Awards">
+<title>Награды | Sammler Awards</title>
+<meta name="description" content="Перечень наград государства: ордена, медали и знаки с историями и галереями экземпляров.">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: Georgia, "Times New Roman", serif;
-    line-height: 1.6;
-    color: #222;
-    background: #f7f5f0;
-  }
+  body { font-family: Georgia, "Times New Roman", serif; line-height: 1.65; color: #222; background: #f7f5f0; }
   a { color: #8b1a1a; text-decoration: none; }
-  a:hover { text-decoration: underline; }
-
-  header {
-    background: #2b2b2b;
-    color: #f7f5f0;
-    padding: 20px 16px;
-    text-align: center;
-  }
-  header .logo { font-size: 28px; font-weight: bold; letter-spacing: 1px; }
+  header { background: #2b2b2b; color: #f7f5f0; padding: 20px 16px; text-align: center; }
+  header .logo { font-size: 28px; font-weight: bold; }
   header .subtitle { font-size: 13px; color: #c9c2b5; margin-top: 4px; }
-
-  main {
-    max-width: 960px;
-    margin: 24px auto 48px;
-    padding: 0 16px;
-  }
-
-  .breadcrumbs {
-    font-size: 13px;
-    color: #888;
-    margin-bottom: 16px;
-  }
-  .breadcrumbs a { color: #888; }
-
-  h1 {
-    font-size: 22px;
-    margin-bottom: 16px;
-    color: #2b2b2b;
-  }
-
-  .awards {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .award {
-    background: #fff;
-    border: 1px solid #e0d9cc;
-    border-radius: 8px;
-    padding: 16px 20px;
-    font-size: 17px;
-    display: block;
-    text-align: left;
-  }
-  .award:hover {
-    background: #fffaf0;
-    border-color: #b8a88a;
-  }
-
-  .empty {
-    font-size: 15px;
-    color: #888;
-    font-style: italic;
-  }
-
-  footer {
-    background: #2b2b2b;
-    color: #c9c2b5;
-    text-align: center;
-    padding: 20px 16px;
-    font-size: 13px;
-  }
-
-  @media (max-width: 480px) {
+  main { max-width: 820px; margin: 24px auto 48px; padding: 0 16px; }
+  .breadcrumbs { font-size: 13px; color: #888; margin-bottom: 16px; }
+  h1 { font-size: 24px; margin-bottom: 6px; display: flex; align-items: center; gap: 12px; }
+  .flag-slot { flex: 0 0 42px; width: 42px; height: 28px; border: 1px dashed #c9bfa8; border-radius: 3px; background: #f3efe6; overflow: hidden; display: inline-block; }
+  .flag-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .subtitle-count { font-size: 14px; color: #777; margin-bottom: 20px; }
+  .award-list { list-style: none; }
+  .award-list li { background: #fff; border: 1px solid #e0d9cc; border-radius: 8px; margin-bottom: 10px; }
+  .award-list a { display: block; padding: 14px 16px; font-size: 16px; }
+  .empty-note { background: #fff; border: 1px dashed #c9bfa8; border-radius: 8px; padding: 20px 16px; color: #8a7f68; font-size: 15px; }
+  footer { background: #2b2b2b; color: #c9c2b5; text-align: center; padding: 20px 16px; font-size: 13px; }
+  @media (max-width: 600px) {
     header .logo { font-size: 22px; }
-    h1 { font-size: 19px; }
-    .award { font-size: 15px; padding: 12px 16px; }
+    h1 { font-size: 20px; }
   }
 </style>
 </head>
 <body>
-
 <header>
   <div class="logo">Sammler Awards</div>
   <div class="subtitle">Каталог наград всего мира</div>
 </header>
-
 <main>
-  <div class="breadcrumbs">
-    <a href="index.html">Главная</a> → <a href="europe.html">Европа</a> → <span id="countryName">Страна</span>
-  </div>
-
-  <h1 id="pageTitle">Награды</h1>
-
-  <section class="awards" id="awards"></section>
+  <div class="breadcrumbs" id="breadcrumbs"><a href="index.html">Главная</a></div>
+  <h1 id="title">Награды</h1>
+  <div class="subtitle-count" id="count"></div>
+  <div id="content"></div>
 </main>
+<footer><p>Sammler Awards — Каталог наград всего мира</p></footer>
 
-<footer>
-  <p>Sammler Awards — Каталог наград всего мира</p>
-</footer>
-
-<script src="spisok.js"></script>
+<script src="catalog.js"></script>
 <script>
-  // Получаем страну из URL (?name=Франция)
-  const params = new URLSearchParams(window.location.search);
-  const country = params.get('name') || '';
+(function () {
+  const path = new URLSearchParams(location.search).get("path") || "";
 
-  const countryNameEl = document.getElementById('countryName');
-  const pageTitleEl = document.getElementById('pageTitle');
-  const awardsEl = document.getElementById('awards');
-
-  countryNameEl.textContent = country;
-  pageTitleEl.textContent = `Награды: ${country}`;
-  document.title = `Награды: ${country} | Sammler Awards`;
-
-  const items = nagrady[country] || [];
-
-  if (items.length === 0) {
-    awardsEl.innerHTML = '<p class="empty">Награды для этой страны ещё не добавлены.</p>';
-  } else {
-    items.forEach(item => {
-      const a = document.createElement('a');
-      a.className = 'award';
-      a.href = item.url;
-      a.textContent = item.title;
-      awardsEl.appendChild(a);
-    });
+  // Ищем узел и его родителей (для хлебных крошек)
+  function find(nodes, trail) {
+    for (const node of nodes) {
+      const t = trail.concat(node);
+      if (node.path === path) return { node, trail: t };
+      if (node.entries) {
+        const r = find(node.entries, t);
+        if (r) return r;
+      }
+    }
+    return null;
   }
-</script>
 
+  const roots = [];
+  for (const c of catalog) roots.push({ title: c.title, page: c.page, entries: c.entries });
+  const found = find(roots, []);
+
+  const box = document.getElementById("content");
+  const crumbs = document.getElementById("breadcrumbs");
+  const titleEl = document.getElementById("title");
+  const countEl = document.getElementById("count");
+
+  if (!found) {
+    titleEl.textContent = "Раздел не найден";
+    box.innerHTML = '<div class="empty-note">Такого раздела пока нет. <a href="europe.html">Вернуться к Европе</a></div>';
+    return;
+  }
+
+  const node = found.node;
+
+  // Крошки: Главная → Европа → [группа] → страна
+  let html = '<a href="index.html">Главная</a>';
+  for (let i = 0; i < found.trail.length; i++) {
+    const t = found.trail[i];
+    const last = i === found.trail.length - 1;
+    html += " → ";
+    if (last) html += "<span>" + t.title + "</span>";
+    else if (t.page) html += '<a href="' + t.page + '">' + t.title + "</a>";
+    else html += "<span>" + t.title + "</span>";
+  }
+  crumbs.innerHTML = html;
+
+  // Заголовок с местом под флаг
+  titleEl.innerHTML = flagHTML(node) + "<span>" + node.title + "</span>";
+  document.title = node.title + " — награды | Sammler Awards";
+
+  const awards = node.awards || [];
+  countEl.textContent = awards.length > 0
+    ? awards.length + " " + plural(awards.length)
+    : "";
+
+  if (awards.length === 0) {
+    box.innerHTML = '<div class="empty-note">Раздел готовится: награды этого государства будут добавлены в каталог.</div>';
+    return;
+  }
+
+  const ul = document.createElement("ul");
+  ul.className = "award-list";
+  const sorted = awards.slice().sort((a, b) => a.title.localeCompare(b.title, "ru"));
+  for (const aw of sorted) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = node.path + "/" + aw.slug + "/";
+    a.textContent = aw.title;
+    li.appendChild(a);
+    ul.appendChild(li);
+  }
+  box.appendChild(ul);
+})();
+</script>
 </body>
 </html>
