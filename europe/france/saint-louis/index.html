@@ -20,18 +20,15 @@
   .main-photo-box { width: 100%; aspect-ratio: 4 / 3; background: #ebe5d8; border: 1px dashed #c9bfa8; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8a7f68; font-size: 14px; margin-bottom: 8px; overflow: hidden; }
   .main-photo-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .photo-caption { font-size: 13px; color: #777; margin-bottom: 24px; text-align: center; }
-  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
-  .gallery-card { background: #fff; border: 1px solid #e0d9cc; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-  .gallery-card img { width: 100%; height: auto; display: block; border-radius: 4px; margin-bottom: 4px; }
-  .gallery-card .card-title { font-size: 15px; font-weight: bold; color: #2b2b2b; line-height: 1.35; }
-  .gallery-card .card-desc { font-size: 13px; color: #555; line-height: 1.5; }
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+  .gallery-thumb { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; border: 1px solid #e0d9cc; display: block; }
   footer { background: #2b2b2b; color: #c9c2b5; text-align: center; padding: 20px 16px; font-size: 13px; }
   @media (max-width: 600px) {
     header .logo { font-size: 22px; }
     h1 { font-size: 20px; }
     h2 { font-size: 17px; }
     p { font-size: 15px; }
-    .gallery { grid-template-columns: 1fr; }
+    .gallery { grid-template-columns: repeat(3, 1fr); }
   }
 </style>
 </head>
@@ -51,11 +48,8 @@
 <p>Упразднённый во время революции в 1792 году и возрождённый при Реставрации Бурбонов в 1814 году, орден окончательно прекратил существование после событий июля 1830 года.</p>
   <h2>Галерея</h2>
   <div class="gallery">
-    <div class="gallery-card">
-      
-      <div class="card-title">Рыцарский крест эпохи Людовика XVI</div>
-      <div class="card-desc">2-я модель, 3-й вариант (1774–1792 гг.), 41,1 × 39,9 мм, золото, эмаль, вес 14,4 г. Мелкие сколы и трещины эмали на лучах, утраты эмали на медальонах, цельное ушко, старая лента. Кат. BWK2 508; Collignon, с. 108, илл. 171. Сохранность II-III. Künker eLive Auction 95, лот 9344. Итог: €850.</div>
-    </div>
+    <a href="lot-1.html"><img src="0001.webp" alt="Рыцарский крест эпохи Людовика XVI" class="gallery-thumb"></a>
+    
   </div>
 </main>
 <footer><p>Sammler Awards — Каталог наград всего мира</p></footer>
