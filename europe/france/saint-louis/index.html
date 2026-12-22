@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Королевский и Военный орден Святого Людовика | Sammler Awards</title>
-<meta name="description" content="Королевский и Военный орден Святого Людовика — описание и галерея.">
+<title>Орден Святого Людовика | Sammler Awards</title>
+<meta name="description" content="Орден Святого Людовика — описание и галерея.">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Georgia, "Times New Roman", serif; line-height: 1.65; color: #222; background: #f7f5f0; }
@@ -20,8 +20,19 @@
   .main-photo-box { width: 100%; aspect-ratio: 4 / 3; background: #ebe5d8; border: 1px dashed #c9bfa8; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8a7f68; font-size: 14px; margin-bottom: 8px; overflow: hidden; }
   .main-photo-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .photo-caption { font-size: 13px; color: #777; margin-bottom: 24px; text-align: center; }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+  .gallery-card { background: #fff; border: 1px solid #e0d9cc; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .gallery-card img { width: 100%; height: auto; display: block; border-radius: 4px; margin-bottom: 4px; }
+  .gallery-card .card-title { font-size: 15px; font-weight: bold; color: #2b2b2b; line-height: 1.35; }
+  .gallery-card .card-desc { font-size: 13px; color: #555; line-height: 1.5; }
   footer { background: #2b2b2b; color: #c9c2b5; text-align: center; padding: 20px 16px; font-size: 13px; }
-  @media (max-width: 600px) { header .logo { font-size: 22px; } h1 { font-size: 20px; } h2 { font-size: 17px; } p { font-size: 15px; } }
+  @media (max-width: 600px) {
+    header .logo { font-size: 22px; }
+    h1 { font-size: 20px; }
+    h2 { font-size: 17px; }
+    p { font-size: 15px; }
+    .gallery { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -31,14 +42,21 @@
 </header>
 <main>
   <div class="breadcrumbs"><a href="../../../index.html">Главная</a> → <a href="../../../europe.html">Европа</a> → <a href="../../../country.html?name=Франция">Франция</a> → <span>Saint-louis</span></div>
-  <h1>Королевский и Военный орден Святого Людовика</h1>
-  <div class="main-photo-box"><img src="slw.jpg" alt="Королевский и Военный орден Святого Людовика"></div>
-  <div class="photo-caption">Рыцарский крест ордена Святого Людовика</div>
-  <p>Королевский и Военный орден Святого Людовика — первая в истории Франции награда, учреждённая исключительно за воинские заслуги и беспорочную офицерскую службу. Орден был основан королём Людовиком XIV эдиктом от 5 апреля 1693 года и назван в честь его канонизированного предка — короля Франции Людовика IX Святого.</p>
-<p>До основания этого ордена высшие французские награды (ордена Святого Михаила и Святого Духа) предназначались исключительно для высшей родовой аристократии. Орден Святого Людовика впервые открыл доступ к почётной королевской награде боевым офицерам недворянского происхождения, оценивая личную храбрость и выслугу лет (первоначально требовалось не менее 10 лет офицерской службы, позднее этот срок был увеличен). Обязательным условием для получения награды являлось исповедание католической веры (для иностранных офицеров-протестантов на французской службе в 1759 году был учреждён отдельный Институт Военных заслуг).</p>
-<p>Орден имел три степени: кавалер большого креста (Grand-Croix), командор (Commandeur) и кавалер или рыцарь (Chevalier). Знак ордена представлял собой золотой мальтийский крест с белой эмалевой каймой и королевскими лилиями между лучами, носившейся на огненно-красной (алой) ленте. На лицевом медальоне изображался Святой Людовик в латах с лавровым венком в руке и девизом «LUD. M. INST. 1693» («Людовик Великий учредил в 1693 г.»), на оборотном — пылающий меч, пронзающий лавровый венок, и девиз «BELL. VIRTUTIS PRAEM.» («Награда за воинскую доблесть»).</p>
-<p>В ходе Великой французской революции декретом от 15 октября 1792 года орден был упразднён (а в 1793 году владение его знаками было запрещено под угрозой репрессий), однако в 1814 году восстановлен королём Людовиком XVIII в период Реставрации Бурбонов. Окончательно награждения орденом Святого Людовика прекратились после Июльской революции 1830 года.</p>
+  <h1>Орден Святого Людовика</h1>
+  <div class="main-photo-box"><img src="slw.jpg" alt="Орден Святого Людовика"></div>
+  <div class="photo-caption">Рыцарский крест ордена</div>
+  <p>Первая воинская награда Франции, учреждённая королём Людовиком XIV в апреле 1693 года за боевую доблесть и беспорочную службу.</p>
+<p>Награда впервые сделала королевский орден доступным для офицеров недворянского происхождения при условии исповедания католической веры и наличия установленной выслуги лет.</p>
+<p>Орден подразделялся на три степени — Большой крест, Командор и Рыцарь — и представлял собой золотой мальтийский крест с белой эмалью и лилиями на алой ленте.</p>
+<p>Упразднённый во время революции в 1792 году и возрождённый при Реставрации Бурбонов в 1814 году, орден окончательно прекратил существование после событий июля 1830 года.</p>
   <h2>Галерея</h2>
+  <div class="gallery">
+    <div class="gallery-card">
+      
+      <div class="card-title">Рыцарский крест эпохи Людовика XVI</div>
+      <div class="card-desc">2-я модель, 3-й вариант (1774–1792 гг.), 41,1 × 39,9 мм, золото, эмаль, вес 14,4 г. Мелкие сколы и трещины эмали на лучах, утраты эмали на медальонах, цельное ушко, старая лента. Кат. BWK2 508; Collignon, с. 108, илл. 171. Сохранность II-III. Künker eLive Auction 95, лот 9344. Итог: €850.</div>
+    </div>
+  </div>
 </main>
 <footer><p>Sammler Awards — Каталог наград всего мира</p></footer>
 </body>
