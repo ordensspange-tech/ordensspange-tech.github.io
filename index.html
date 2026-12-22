@@ -64,7 +64,7 @@
     a.className = "continent-card" + (n === 0 ? " empty" : "");
     a.href = c.page;
     a.innerHTML = '<div class="name">' + c.title + '</div>' +
-      '<div class="count">' + (n > 0 ? n + " наград" : "раздел готовится") + '</div>';
+      '<div class="count">' + (n > 0 ? n + " " + plural(n) : "раздел готовится") + '</div>';
     box.appendChild(a);
   }
 })();
