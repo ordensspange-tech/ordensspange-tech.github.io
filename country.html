@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Награды страны | Sammler Awards</title>
+<meta name="description" content="Каталог наград по странам и периодам.">
+<meta name="keywords" content="награды, ордена, медали, фалеристика, Sammler Awards">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.6;
+    color: #222;
+    background: #f7f5f0;
+  }
+  a { color: #8b1a1a; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  header {
+    background: #2b2b2b;
+    color: #f7f5f0;
+    padding: 20px 16px;
+    text-align: center;
+  }
+  header .logo { font-size: 28px; font-weight: bold; letter-spacing: 1px; }
+  header .subtitle { font-size: 13px; color: #c9c2b5; margin-top: 4px; }
+
+  main {
+    max-width: 960px;
+    margin: 24px auto 48px;
+    padding: 0 16px;
+  }
+
+  .breadcrumbs {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 16px;
+  }
+  .breadcrumbs a { color: #888; }
+
+  h1 {
+    font-size: 22px;
+    margin-bottom: 16px;
+    color: #2b2b2b;
+  }
+
+  .awards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .award {
+    background: #fff;
+    border: 1px solid #e0d9cc;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-size: 17px;
+    display: block;
+    text-align: left;
+  }
+  .award:hover {
+    background: #fffaf0;
+    border-color: #b8a88a;
+  }
+
+  .empty {
+    font-size: 15px;
+    color: #888;
+    font-style: italic;
+  }
+
+  footer {
+    background: #2b2b2b;
+    color: #c9c2b5;
+    text-align: center;
+    padding: 20px 16px;
+    font-size: 13px;
+  }
+
+  @media (max-width: 480px) {
+    header .logo { font-size: 22px; }
+    h1 { font-size: 19px; }
+    .award { font-size: 15px; padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Sammler Awards</div>
+  <div class="subtitle">Каталог наград всего мира</div>
+</header>
+
+<main>
+  <div class="breadcrumbs">
+    <a href="index.html">Главная</a> → <a href="europe.html">Европа</a> → <span id="countryName">Страна</span>
+  </div>
+
+  <h1 id="pageTitle">Награды</h1>
+
+  <section class="awards" id="awards"></section>
+</main>
+
+<footer>
+  <p>Sammler Awards — Каталог наград всего мира</p>
+</footer>
+
+<script src="spisok.js"></script>
+<script>
+  // Получаем страну из URL (?name=Франция)
+  const params = new URLSearchParams(window.location.search);
+  const country = params.get('name') || '';
+
+  const countryNameEl = document.getElementById('countryName');
+  const pageTitleEl = document.getElementById('pageTitle');
+  const awardsEl = document.getElementById('awards');
+
+  countryNameEl.textContent = country;
+  pageTitleEl.textContent = `Награды: ${country}`;
+  document.title = `Награды: ${country} | Sammler Awards`;
+
+  const items = nagrady[country] || [];
+
+  if (items.length === 0) {
+    awardsEl.innerHTML = '<p class="empty">Награды для этой страны ещё не добавлены.</p>';
+  } else {
+    items.forEach(item => {
+      const a = document.createElement('a');
+      a.className = 'award';
+      a.href = item.url;
+      a.textContent = item.title;
+      awardsEl.appendChild(a);
+    });
+  }
+</script>
+
+</body>
+</html>
