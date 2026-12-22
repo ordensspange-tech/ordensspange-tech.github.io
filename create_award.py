@@ -13,26 +13,16 @@ by_path = defaultdict(list)
 for row in rows:
     by_path[row['path']].append(row)
 
-for path, group in by_path.items():
-    first = group[0]
-    country = first['country']
-    title = first['title']
-    image = first.get('image', '').strip()
-    caption = first.get('caption', '').strip()
+names = {
+    'europe': 'Европа', 'asia': 'Азия', 'africa': 'Африка', 'america': 'Америка', 'oceania': 'Австралия и Океания',
+    'france': 'Франция', 'germany': 'Германия', 'baden': 'Баден', 'anhalt': 'Ангальт',
+    'bavaria': 'Бавария', 'prussia': 'Пруссия', 'saxony': 'Саксония',
+    'austria': 'Австрия', 'austria-hungary': 'Австро-Венгрия',
+    'russia': 'Россия', 'spain': 'Испания', 'italy': 'Италия',
+    'great-britain': 'Великобритания'
+}
 
-    text = first.get('text', '')
-    paragraphs = [p.strip() for p in text.split('\n\n') if p.strip()]
-    paras_html = '\n'.join(f'<p>{p}</p>' for p in paragraphs)
-
-    # Крошки
-    names = {
-        'europe': 'Европа', 'france': 'Франция', 'germany': 'Германия',
-        'bavaria': 'Бавария', 'prussia': 'Пруссия', 'saxony': 'Саксония',
-        'austria': 'Австрия', 'austria-hungary': 'Австро-Венгрия',
-        'russia': 'Россия', 'spain': 'Испания', 'italy': 'Италия',
-        'great-britain': 'Великобритания'
-    }
-
+def make_breadcrumbs(path):
     parts = path.strip('/').split('/')
     crumbs = ['<a href="../../../index.html">Главная</a>']
     for i, part in enumerate(parts):
@@ -42,34 +32,16 @@ for path, group in by_path.items():
                 crumbs.append('<a href="../../../europe.html">Европа</a>')
             elif part == 'france':
                 crumbs.append('<a href="../../../country.html?name=Франция">Франция</a>')
+            elif part == 'germany':
+                crumbs.append('<a href="../../../country.html?name=Германия">Германия</a>')
             else:
                 crumbs.append(f'<span>{label}</span>')
         else:
             crumbs.append(f'<span>{label}</span>')
+    return ' → '.join(crumbs)
 
-    breadcrumbs_html = ' → '.join(crumbs)
-
-    os.makedirs(path, exist_ok=True)
-
-    if image:
-        photo_html = f'<div class="main-photo-box"><img src="{image}" alt="{title}"></div>\n  <div class="photo-caption">{caption}</div>'
-    else:
-        photo_html = '<div class="main-photo-box"><span>Место для общего фото ордена</span></div>'
-
-    # Карточки галереи (только превью-картинки, кликабельные)
-    cards_html = ''
-    lot_index = 1
-    for r in group:
-        gt = r.get('gallery_title', '').strip()
-        gd = r.get('gallery_desc', '').strip()
-        gi = r.get('gallery_image', '').strip()
-        if not gt and not gd:
-            continue
-
-        lot_file = f'lot-{lot_index}.html'
-
-        # Страница лота
-        lot_html = f'''<!DOCTYPE html>
+def make_lot_page(gt, gd, gi, title):
+    return f'''<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -108,16 +80,13 @@ for path, group in by_path.items():
 </body>
 </html>'''
 
-        with open(os.path.join(path, lot_file), 'w', encoding='utf-8') as f:
-            f.write(lot_html)
-
-        # Превью в галерее — только картинка
-        if gi:
-            cards_html += f'<a href="{lot_file}"><img src="{gi}" alt="{gt}" class="gallery-thumb"></a>\n    '
-
-        lot_index += 1
-
-    html = f'''<!DOCTYPE html>
+def make_index_page(title, country, path, image, caption, paras_html, cards_html):
+    breadcrumbs = make_breadcrumbs(path)
+    if image:
+        photo_html = f'<div class="main-photo-box"><img src="{image}" alt="{title}"></div>\n  <div class="photo-caption">{caption}</div>'
+    else:
+        photo_html = '<div class="main-photo-box"><span>Место для общего фото ордена</span></div>'
+    return f'''<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -157,7 +126,7 @@ for path, group in by_path.items():
   <div class="subtitle">Каталог наград всего мира</div>
 </header>
 <main>
-  <div class="breadcrumbs">{breadcrumbs_html}</div>
+  <div class="breadcrumbs">{breadcrumbs}</div>
   <h1>{title}</h1>
   {photo_html}
   {paras_html}
@@ -170,7 +139,78 @@ for path, group in by_path.items():
 </body>
 </html>'''
 
-    with open(os.path.join(path, 'index.html'), 'w', encoding='utf-8') as f:
-        f.write(html)
+for path, group in by_path.items():
+    first = group[0]
+    country = first['country']
+    title = first['title']
+    image = first.get('image', '').strip()
+    caption = first.get('caption', '').strip()
+    text = first.get('text', '')
+    paragraphs = [p.strip() for p in text.split('\n\n') if p.strip()]
+    paras_html = '\n'.join(f'<p>{p}</p>' for p in paragraphs)
 
-    print("Готово:", os.path.join(path, 'index.html'))
+    os.makedirs(path, exist_ok=True)
+    index_file = os.path.join(path, 'index.html')
+
+    if not os.path.exists(index_file):
+        cards_html = ''
+        lot_index = 1
+        for r in group:
+            gt = r.get('gallery_title', '').strip()
+            gd = r.get('gallery_desc', '').strip()
+            gi = r.get('gallery_image', '').strip()
+            if not gt and not gd:
+                continue
+            lot_file = f'lot-{lot_index}.html'
+            if not os.path.exists(os.path.join(path, lot_file)):
+                with open(os.path.join(path, lot_file), 'w', encoding='utf-8') as f:
+                    f.write(make_lot_page(gt, gd, gi, title))
+            if gi:
+                cards_html += f'<a href="{lot_file}"><img src="{gi}" alt="{gt}" class="gallery-thumb"></a>\n    '
+            lot_index += 1
+
+        html = make_index_page(title, country, path, image, caption, paras_html, cards_html)
+        with open(index_file, 'w', encoding='utf-8') as f:
+            f.write(html)
+        print("Создана страница:", index_file)
+    else:
+        with open(index_file, encoding='utf-8') as f:
+            content = f.read()
+
+        existing_lots = set()
+        for fn in os.listdir(path):
+            if re.match(r'lot-\d+\.html$', fn):
+                existing_lots.add(fn)
+
+        max_num = 0
+        for fn in existing_lots:
+            n = int(re.search(r'lot-(\d+)\.html', fn).group(1))
+            if n > max_num:
+                max_num = n
+
+        lot_index = max_num + 1
+        new_cards = ''
+        for r in group:
+            gt = r.get('gallery_title', '').strip()
+            gd = r.get('gallery_desc', '').strip()
+            gi = r.get('gallery_image', '').strip()
+            if not gt and not gd:
+                continue
+
+            lot_file = f'lot-{lot_index}.html'
+            if gi and gi in content:
+                continue
+
+            with open(os.path.join(path, lot_file), 'w', encoding='utf-8') as f:
+                f.write(make_lot_page(gt, gd, gi, title))
+            if gi:
+                new_cards += f'<a href="{lot_file}"><img src="{gi}" alt="{gt}" class="gallery-thumb"></a>\n    '
+            lot_index += 1
+
+        if new_cards:
+            content = content.replace('</div>\n</main>', f'{new_cards}</div>\n</main>')
+            with open(index_file, 'w', encoding='utf-8') as f:
+                f.write(content)
+            print("Добавлены лоты в:", index_file)
+        else:
+            print("Новых лотов нет:", index_file)
