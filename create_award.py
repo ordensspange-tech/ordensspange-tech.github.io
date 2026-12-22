@@ -32,9 +32,7 @@ def make_breadcrumbs(path):
         crumbs.append(f'<span>{label}</span>')
     return ' → '.join(crumbs)
 
-def make_lot_page(gt, gd, gi, title, path):
-    # Крошки для страницы лота (она лежит на том же уровне, что и index.html награды)
-    back_link = 'index.html'
+def make_lot_page(gt, gd, gi, title):
     return f'''<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -65,7 +63,7 @@ def make_lot_page(gt, gd, gi, title, path):
   <div class="subtitle">Каталог наград всего мира</div>
 </header>
 <main>
-  <div class="breadcrumbs"><a href="{back_link}">← К награде «{title}»</a></div>
+  <div class="breadcrumbs"><a href="index.html">← К награде «{title}»</a></div>
   <h1>{gt}</h1>
   {f'<div class="lot-photo"><img src="{gi}" alt="{gt}"></div>' if gi else ''}
   <p>{gd}</p>
@@ -144,67 +142,28 @@ for path, group in by_path.items():
     paras_html = '\n'.join(f'<p>{p}</p>' for p in paragraphs)
 
     os.makedirs(path, exist_ok=True)
-    index_file = os.path.join(path, 'index.html')
 
-    if not os.path.exists(index_file):
-        cards_html = ''
-        lot_index = 1
-        for r in group:
-            gt = r.get('gallery_title', '').strip()
-            gd = r.get('gallery_desc', '').strip()
-            gi = r.get('gallery_image', '').strip()
-            if not gt and not gd:
-                continue
-            lot_file = f'lot-{lot_index}.html'
-            if not os.path.exists(os.path.join(path, lot_file)):
-                with open(os.path.join(path, lot_file), 'w', encoding='utf-8') as f:
-                    f.write(make_lot_page(gt, gd, gi, title, path))
-            if gi:
-                cards_html += f'<a href="{lot_file}"><img src="{gi}" alt="{gt}" class="gallery-thumb"></a>\n    '
-            lot_index += 1
+    # Удаляем старые lot-файлы, чтобы не было дублей при пересоздании
+    for fn in os.listdir(path):
+        if re.match(r'lot-\d+\.html$', fn):
+            os.remove(os.path.join(path, fn))
 
-        html = make_index_page(title, country, path, image, caption, paras_html, cards_html)
-        with open(index_file, 'w', encoding='utf-8') as f:
-            f.write(html)
-        print("Создана страница:", index_file)
-    else:
-        with open(index_file, encoding='utf-8') as f:
-            content = f.read()
+    cards_html = ''
+    lot_index = 1
+    for r in group:
+        gt = r.get('gallery_title', '').strip()
+        gd = r.get('gallery_desc', '').strip()
+        gi = r.get('gallery_image', '').strip()
+        if not gt and not gd:
+            continue
+        lot_file = f'lot-{lot_index}.html'
+        with open(os.path.join(path, lot_file), 'w', encoding='utf-8') as f:
+            f.write(make_lot_page(gt, gd, gi, title))
+        if gi:
+            cards_html += f'<a href="{lot_file}"><img src="{gi}" alt="{gt}" class="gallery-thumb"></a>\n    '
+        lot_index += 1
 
-        existing_lots = set()
-        for fn in os.listdir(path):
-            if re.match(r'lot-\d+\.html$', fn):
-                existing_lots.add(fn)
-
-        max_num = 0
-        for fn in existing_lots:
-            n = int(re.search(r'lot-(\d+)\.html', fn).group(1))
-            if n > max_num:
-                max_num = n
-
-        lot_index = max_num + 1
-        new_cards = ''
-        for r in group:
-            gt = r.get('gallery_title', '').strip()
-            gd = r.get('gallery_desc', '').strip()
-            gi = r.get('gallery_image', '').strip()
-            if not gt and not gd:
-                continue
-
-            lot_file = f'lot-{lot_index}.html'
-            if gi and gi in content:
-                continue
-
-            with open(os.path.join(path, lot_file), 'w', encoding='utf-8') as f:
-                f.write(make_lot_page(gt, gd, gi, title, path))
-            if gi:
-                new_cards += f'<a href="{lot_file}"><img src="{gi}" alt="{gt}" class="gallery-thumb"></a>\n    '
-            lot_index += 1
-
-        if new_cards:
-            content = content.replace('</div>\n</main>', f'{new_cards}</div>\n</main>')
-            with open(index_file, 'w', encoding='utf-8') as f:
-                f.write(content)
-            print("Добавлены лоты в:", index_file)
-        else:
-            print("Новых лотов нет:", index_file)
+    html = make_index_page(title, country, path, image, caption, paras_html, cards_html)
+    with open(os.path.join(path, 'index.html'), 'w', encoding='utf-8') as f:
+        f.write(html)
+    print("Готово:", os.path.join(path, 'index.html'))
