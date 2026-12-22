@@ -24,23 +24,17 @@ names = {
 
 def make_breadcrumbs(path):
     parts = path.strip('/').split('/')
-    crumbs = ['<a href="../../../index.html">Главная</a>']
-    for i, part in enumerate(parts):
+    depth = len(parts)
+    prefix = '../' * depth
+    crumbs = [f'<a href="{prefix}index.html">Главная</a>', f'<a href="{prefix}europe.html">Европа</a>']
+    for part in parts[1:]:
         label = names.get(part, part.capitalize())
-        if i < len(parts) - 1:
-            if part == 'europe':
-                crumbs.append('<a href="../../../europe.html">Европа</a>')
-            elif part == 'france':
-                crumbs.append('<a href="../../../country.html?name=Франция">Франция</a>')
-            elif part == 'germany':
-                crumbs.append('<a href="../../../country.html?name=Германия">Германия</a>')
-            else:
-                crumbs.append(f'<span>{label}</span>')
-        else:
-            crumbs.append(f'<span>{label}</span>')
+        crumbs.append(f'<span>{label}</span>')
     return ' → '.join(crumbs)
 
-def make_lot_page(gt, gd, gi, title):
+def make_lot_page(gt, gd, gi, title, path):
+    # Крошки для страницы лота (она лежит на том же уровне, что и index.html награды)
+    back_link = 'index.html'
     return f'''<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -71,7 +65,7 @@ def make_lot_page(gt, gd, gi, title):
   <div class="subtitle">Каталог наград всего мира</div>
 </header>
 <main>
-  <div class="breadcrumbs"><a href="index.html">← К награде «{title}»</a></div>
+  <div class="breadcrumbs"><a href="{back_link}">← К награде «{title}»</a></div>
   <h1>{gt}</h1>
   {f'<div class="lot-photo"><img src="{gi}" alt="{gt}"></div>' if gi else ''}
   <p>{gd}</p>
@@ -164,7 +158,7 @@ for path, group in by_path.items():
             lot_file = f'lot-{lot_index}.html'
             if not os.path.exists(os.path.join(path, lot_file)):
                 with open(os.path.join(path, lot_file), 'w', encoding='utf-8') as f:
-                    f.write(make_lot_page(gt, gd, gi, title))
+                    f.write(make_lot_page(gt, gd, gi, title, path))
             if gi:
                 cards_html += f'<a href="{lot_file}"><img src="{gi}" alt="{gt}" class="gallery-thumb"></a>\n    '
             lot_index += 1
@@ -202,7 +196,7 @@ for path, group in by_path.items():
                 continue
 
             with open(os.path.join(path, lot_file), 'w', encoding='utf-8') as f:
-                f.write(make_lot_page(gt, gd, gi, title))
+                f.write(make_lot_page(gt, gd, gi, title, path))
             if gi:
                 new_cards += f'<a href="{lot_file}"><img src="{gi}" alt="{gt}" class="gallery-thumb"></a>\n    '
             lot_index += 1
