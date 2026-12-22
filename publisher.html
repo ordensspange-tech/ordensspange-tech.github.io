@@ -21,6 +21,7 @@
   button { background: #8b1a1a; color: #fff; border: 0; border-radius: 6px;
     padding: 12px 20px; font-size: 16px; font-family: Georgia, serif; margin-top: 10px; }
   button.gray { background: #6b6455; }
+  button.small { padding: 6px 12px; font-size: 13px; margin-top: 6px; }
   button:disabled { opacity: .5; }
   .status { margin-top: 10px; padding: 10px 12px; border-radius: 6px; font-size: 14px; display: none; }
   .status.ok { display: block; background: #e6f0e0; border: 1px solid #9dbb8a; color: #3d5c2a; }
@@ -32,14 +33,24 @@
   .row .path { font-family: monospace; font-size: 12px; color: #777; word-break: break-all; margin-top: 4px; }
   .row.bad { border-color: #cf9a90; background: #fdf3f1; }
   .hint { font-size: 13px; color: #888; margin-top: 6px; }
-  .photo-note { background: #fff8e8; border: 1px solid #d9c98a; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; }
-  .photo-note .path { font-family: monospace; font-size: 12px; word-break: break-all; }
+  .memo { background: #eef2f6; border: 1px solid #b9c6d2; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #33475b; }
+  .memo b { color: #1f3347; }
+  .chip { display: inline-block; background: #f3efe6; border: 1px solid #c9bfa8; border-radius: 6px; padding: 3px 8px; font-size: 12px; margin: 4px 6px 0 0; font-family: monospace; }
+  .chip .x { color: #8b1a1a; cursor: pointer; font-weight: bold; margin-left: 6px; }
   a { color: #8b1a1a; }
 </style>
 </head>
 <body>
 <header><div class="logo">Sammler Awards — Импортёр</div></header>
 <main>
+
+  <div class="memo">
+    <b>Правила:</b><br>
+    • CSV → «Разобрать» → у каждого лота «+ фото» (сколько нужно) → «Опубликовать». Всё само.<br>
+    • «Фото статьи» — главное фото; не выбрано → первое фото первого лота.<br>
+    • Повторная публикация безопасна: лот узнаётся по ссылке аукциона и обновляется; статья обновляется с сохранением галереи.<br>
+    • Сайт обновляется 1–3 минуты. 404 сразу после публикации — подождите.
+  </div>
 
   <h2>1. Ключ GitHub</h2>
   <label>Токен (хранится только в этом телефоне)</label>
@@ -49,13 +60,12 @@
   <div class="status" id="testStatus"></div>
 
   <h2>2. CSV от Gemini</h2>
-  <label>Вставьте CSV текстом (или выберите файл ниже). В photos — имена сохранённых фото или прямые ссылки.</label>
   <textarea id="csv" placeholder="type;country;state;category;award;year;title;description;condition;price;auction;auction_url;photos"></textarea>
   <input type="file" id="csvFile" accept=".csv,.txt" style="margin-top:8px">
   <button id="parseBtn">Разобрать CSV</button>
   <div class="status" id="parseStatus"></div>
 
-  <h2>3. Предпросмотр</h2>
+  <h2>3. Предпросмотр и фото</h2>
   <div id="preview"></div>
   <button id="publishBtn" disabled>Опубликовать</button>
   <div class="status" id="pubStatus"></div>
@@ -75,13 +85,9 @@
   $("token").value = localStorage.getItem("saToken") || "";
   const tok = () => $("token").value.trim();
   const H = () => ({ Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json" });
-
   function show(id, cls, text) { const el = $(id); el.className = "status " + cls; el.textContent = text; }
 
-  $("saveToken").onclick = () => {
-    localStorage.setItem("saToken", tok());
-    show("testStatus", "ok", "Ключ сохранён в этом телефоне.");
-  };
+  $("saveToken").onclick = () => { localStorage.setItem("saToken", tok()); show("testStatus", "ok", "Ключ сохранён."); };
 
   $("testBtn").onclick = async () => {
     if (!tok()) return show("testStatus", "err", "Сначала вставьте токен.");
@@ -125,7 +131,6 @@
     return rows;
   }
 
-  // photos: имена файлов или прямые URL. Мусор вроде "amazonaws.com" игнорируем.
   function parsePhotos(s) {
     const out = [];
     for (const part of String(s || "").split(/\s+/)) {
@@ -140,10 +145,41 @@
     return out;
   }
 
+  function renderPreview() {
+    const pv = $("preview");
+    pv.innerHTML = "";
+    parsed.forEach((rec, idx) => {
+      const div = document.createElement("div");
+      div.className = "row";
+      const chips = rec.photoList.map((p, k) =>
+        '<span class="chip">' + esc(p.name) + '<span class="x" data-i="' + idx + '" data-k="' + k + '">✕</span></span>').join("");
+      div.innerHTML = '<span class="tag ' + rec.type + '">' + rec.type + "</span><b>" + esc(rec.title || rec.award) + "</b>" +
+        '<div class="path">' + rec.path + "</div>" +
+        '<div>' + (chips || '<span class="hint">фото не выбраны</span>') + "</div>" +
+        '<button class="gray small" data-add="' + idx + '">' +
+        (rec.type === "award" ? "Фото статьи" : "+ фото лота") + "</button>" +
+        '<input type="file" accept="image/*" multiple hidden data-file="' + idx + '">';
+      pv.appendChild(div);
+    });
+    pv.querySelectorAll("[data-add]").forEach(b => b.onclick = () =>
+      pv.querySelector('[data-file="' + b.dataset.add + '"]').click());
+    pv.querySelectorAll("[data-file]").forEach(inp => inp.onchange = () => {
+      const rec = parsed[+inp.dataset.file];
+      for (const f of inp.files) {
+        if (rec.type === "award") rec.photoList = [{ name: f.name, file: f }];
+        else rec.photoList.push({ name: f.name, file: f });
+      }
+      renderPreview();
+    });
+    pv.querySelectorAll(".x").forEach(x => x.onclick = () => {
+      parsed[+x.dataset.i].photoList.splice(+x.dataset.k, 1);
+      renderPreview();
+    });
+  }
+
   $("parseBtn").onclick = () => {
     const rows = parseCSV($("csv").value);
-    const pv = $("preview");
-    pv.innerHTML = ""; parsed = [];
+    parsed = [];
     $("publishBtn").disabled = true;
     $("result").innerHTML = "";
     if (rows.length < 2) return show("parseStatus", "err", "CSV пуст или только заголовок.");
@@ -151,7 +187,7 @@
     if (header[0] !== "type") return show("parseStatus", "err", "Первая строка должна быть заголовком.");
 
     let good = 0, bad = 0;
-    const recs = [];
+    const errs = [];
     for (let i = 1; i < rows.length; i++) {
       const cells = rows[i];
       const rec = {};
@@ -163,38 +199,13 @@
       if (!rec.country) problems.push("пустая страна");
       rec.path = "europe/" + rec.country + "/" + (rec.state ? rec.state + "/" : "") + rec.award + "/";
       rec.photoList = parsePhotos(rec.photos);
-      recs.push({ rec, problems, i });
+      if (problems.length) { bad++; errs.push("Строка " + i + ": " + problems.join("; ")); }
+      else { good++; parsed.push(rec); }
     }
-
-    // конфликт имён фото внутри одной папки награды
-    const seen = {};
-    for (const { rec, problems, i } of recs) {
-      for (const p of rec.photoList) {
-        const key = rec.path + p.name;
-        if (seen[key] && seen[key] !== i) problems.push("фото «" + p.name + "» совпадает с фото строки " + seen[key] + " — переименуйте один файл");
-        else seen[key] = i;
-      }
-    }
-
-    for (const { rec, problems, i } of recs) {
-      const div = document.createElement("div");
-      if (problems.length) {
-        bad++; div.className = "row bad";
-        div.innerHTML = "<b>⚠️ Строка " + i + ":</b> " + problems.join("; ");
-      } else {
-        good++; parsed.push(rec);
-        div.className = "row";
-        const ph = rec.photoList.length
-          ? "фото: " + rec.photoList.map(p => p.name).join(", ")
-          : (rec.type === "lot" ? "фото не указаны — будет заглушка" : "");
-        div.innerHTML = '<span class="tag ' + rec.type + '">' + rec.type + "</span><b>" +
-          (rec.title || rec.award) + '</b><div class="path">' + rec.path + "</div>" +
-          (ph ? '<div class="path">' + ph + "</div>" : "");
-      }
-      pv.appendChild(div);
-    }
+    renderPreview();
     $("publishBtn").disabled = good === 0;
-    show("parseStatus", bad ? "err" : "ok", "Разобрано: " + good + " строк готово" + (bad ? ", " + bad + " с ошибками" : "") + ".");
+    show("parseStatus", bad ? "err" : "ok",
+      "Разобрано: " + good + " строк." + (bad ? " Ошибки: " + errs.join(" | ") : ""));
   };
 
   // ---------- шаблоны ----------
@@ -225,13 +236,11 @@
   const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const paras = s => String(s || "").split(/\n+/).filter(x => x.trim()).map(x => "<p>" + esc(x.trim()) + "</p>").join("\n  ");
   const up = n => "../".repeat(n);
-
-  const STATE_RU = { bavaria:"Бавария", hanover:"Ганновер", saxony:"Саксония", baden:"Баден", anhalt:"Ангальт", brunswick:"Брауншвейг", frankfurt:"Франкфурт", prussia:"Пруссия", wurttemberg:"Вюртемберг" };
+  const STATE_RU = { bavaria:"Бавария", hanover:"Ганновер", saxony:"Саксония", baden:"Баден", anhalt:"Ангальт", brunswick:"Брауншвейг", frankfurt:"Франкфурт", prussia:"Пруссия", wurttemberg:"Вюртемберг", "hanseatic-cities":"Ганзейские города" };
   const COUNTRY_RU = { germany:"Германия", france:"Франция", uk:"Великобритания" };
 
   function crumbsAward(rec) {
-    const depth = rec.state ? 4 : 3;
-    const u = up(depth);
+    const u = up(rec.state ? 4 : 3);
     let h = '<a href="' + u + 'index.html">Главная</a> → <a href="' + u + 'europe.html">Европа</a>';
     if (rec.country === "germany") h += ' → <a href="' + u + 'country.html?path=europe/germany">Германские государства</a>';
     else h += " → <span>" + esc(COUNTRY_RU[rec.country] || rec.country) + "</span>";
@@ -240,16 +249,16 @@
     return h;
   }
 
-  function awardHTML(rec, lots) {
-    const firstPhoto = lots.length && lots[0].rec.photoList.length ? lots[0].rec.photoList[0].name : null;
-    const mainImg = firstPhoto
-      ? '<img src="' + esc(firstPhoto) + '" alt="' + esc(rec.title) + '" onerror="this.parentNode.textContent=\'Фото загружается\'">'
+  function awardHTML(rec, lots, mainPhoto, existingThumbs) {
+    const mainImg = mainPhoto
+      ? '<img src="' + esc(mainPhoto) + '" alt="' + esc(rec.title) + '" onerror="this.parentNode.textContent=\'Фото загружается\'">'
       : "Фото загружается";
-    const thumbs = lots.map(l => {
+    const newThumbs = lots.map(l => {
       const ph = l.rec.photoList.length ? l.rec.photoList[0].name : null;
       return '<a href="lot-' + l.num + '.html">' +
         (ph ? '<img src="' + esc(ph) + '" alt="' + esc(l.rec.title) + '" onerror="this.remove()">' : "") + "</a>";
-    }).join("\n    ");
+    });
+    const thumbs = (existingThumbs || []).concat(newThumbs).join("\n    ");
     return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -281,7 +290,7 @@
 </html>`;
   }
 
-  function lotHTML(rec, awardTitle, num) {
+  function lotHTML(rec, awardTitle) {
     const meta = [];
     if (rec.condition) meta.push("<b>Сохранность:</b> " + esc(rec.condition));
     if (rec.price) meta.push("<b>Цена:</b> €" + esc(rec.price));
@@ -291,6 +300,7 @@
           '<div class="lot-photo"><img src="' + esc(p.name) + '" alt="' + esc(rec.title) + '" onerror="this.parentNode.textContent=\'Фото загружается\'"></div>'
         ).join("\n  ")
       : '<div class="lot-photo">Фото загружается</div>';
+    const urlMark = rec.auction_url ? '\n<!-- lot-url: ' + rec.auction_url + ' -->' : '';
     return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -313,7 +323,7 @@
   ${meta.length ? '<div class="lot-meta">' + meta.join(" &nbsp;·&nbsp; ") + "</div>" : ""}
   ${paras(rec.description)}
 </main>
-<footer><p>Sammler Awards — Каталог наград всего мира</p></footer>
+<footer><p>Sammler Awards — Каталог наград всего мира</p></footer>${urlMark}
 </body>
 </html>`;
   }
@@ -325,33 +335,26 @@
     if (!r.ok) throw new Error("GET " + path + " → " + r.status);
     return r.json();
   }
-  async function ghPut(path, contentB64, message) {
-    const r = await fetch(API + path, {
-      method: "PUT", headers: H(),
-      body: JSON.stringify({ message, content: contentB64, branch: "main" })
-    });
+  async function ghPut(path, contentB64, message, sha) {
+    const body = { message, content: contentB64, branch: "main" };
+    if (sha) body.sha = sha;
+    const r = await fetch(API + path, { method: "PUT", headers: H(), body: JSON.stringify(body) });
     if (!r.ok) throw new Error("PUT " + path + " → " + r.status + " " + (await r.text()).slice(0, 200));
     return r.json();
   }
-  const putText = (path, text, msg) => ghPut(path, btoa(unescape(encodeURIComponent(text))), msg);
-
-  async function tryDownload(url) {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const blob = await r.blob();
-    return await new Promise((res, rej) => {
-      const rd = new FileReader();
-      rd.onload = () => res(rd.result.split(",")[1]);
-      rd.onerror = rej;
-      rd.readAsDataURL(blob);
-    });
-  }
+  const putText = (path, text, msg, sha) => ghPut(path, btoa(unescape(encodeURIComponent(text))), msg, sha);
+  const b64text = s => decodeURIComponent(escape(atob(String(s).replace(/\n/g, ""))));
+  const fileB64 = f => new Promise((res, rej) => {
+    const rd = new FileReader();
+    rd.onload = () => res(rd.result.split(",")[1]);
+    rd.onerror = rej;
+    rd.readAsDataURL(f);
+  });
 
   $("publishBtn").onclick = async () => {
     if (!tok()) return show("pubStatus", "err", "Нет токена.");
     $("publishBtn").disabled = true;
     const res = $("result"); res.innerHTML = "";
-    const notes = [];
     try {
       const groups = {};
       for (const rec of parsed) (groups[rec.path] = groups[rec.path] || []).push(rec);
@@ -367,43 +370,122 @@
         const hasIndex = files.includes("index.html");
         let maxLot = 0;
         for (const f of files) { const m = f.match(/^lot-(\d+)\.html$/); if (m) maxLot = Math.max(maxLot, +m[1]); }
-        const newLots = lots.map((r, i) => ({ rec: r, num: maxLot + i + 1 }));
 
-        if (award && !hasIndex) {
-          show("pubStatus", "ok", "Создаю статью: " + title + "…");
-          await putText(path + "index.html", awardHTML(award, newLots), "Добавлена награда: " + title);
-          res.innerHTML += '<div class="row"><span class="tag award">статья</span><a href="' + SITE + path + '">' + esc(title) + "</a></div>";
-        } else if (award && hasIndex) {
-          res.innerHTML += '<div class="row">Статья «' + esc(title) + '» уже существует — пропущена (пополнение галереи — версия 3).</div>';
+        const existing = {};
+        const usedPhotos = new Set();
+        for (const f of files) {
+          const m = f.match(/^lot-(\d+)\.html$/);
+          if (!m) continue;
+          const j = await ghGet(path + f);
+          const html = b64text(j.content);
+          const um = html.match(/<!-- lot-url: (\S+) -->/);
+          const ph = [...html.matchAll(/<img src="([^"]+\.(?:jpe?g|png|webp|gif))"/gi)].map(x => x[1]);
+          existing[+m[1]] = { url: um ? um[1] : null, photos: ph, sha: j.sha };
+          ph.forEach(p => usedPhotos.add(p));
+        }
+        let existingThumbs = [];
+        let indexSha = null;
+        if (hasIndex) {
+          const j = await ghGet(path + "index.html");
+          indexSha = j.sha;
+          const html = b64text(j.content);
+          const gm = html.match(/<div class="gallery">([\s\S]*?)<\/div>/);
+          if (gm) existingThumbs = [...gm[1].matchAll(/<a href="lot-\d+\.html">[\s\S]*?<\/a>/g)].map(x => x[0]);
+          [...html.matchAll(/<img src="([^"]+\.(?:jpe?g|png|webp|gif))"/gi)].forEach(x => usedPhotos.add(x[1]));
+        }
+        const freeImages = files.filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f) && !usedPhotos.has(f)).sort();
+
+        const plan = [];
+        let next = maxLot;
+        for (const r of lots) {
+          let num = null;
+          if (r.auction_url) {
+            for (const k of Object.keys(existing)) {
+              if (existing[k].url === r.auction_url && !plan.some(p => p.num === +k)) { num = +k; break; }
+            }
+          }
+          if (num === null) { next++; num = next; }
+          if (!r.photoList.length) {
+            if (existing[num] && existing[num].photos.length) {
+              r.photoList = existing[num].photos.map(n => ({ name: n, url: null }));
+            } else if (freeImages.length) {
+              const take = freeImages.shift();
+              r.photoList = [{ name: take, url: null }];
+              usedPhotos.add(take);
+            }
+          }
+          plan.push({ rec: r, num, update: !!existing[num] });
         }
 
-        for (const l of newLots) {
-          show("pubStatus", "ok", "Создаю лот " + l.num + "…");
-          await putText(path + "lot-" + l.num + ".html", lotHTML(l.rec, title, l.num), "Лот " + l.num + ": " + title);
-          res.innerHTML += '<div class="row"><span class="tag lot">лот ' + l.num + '</span><a href="' + SITE + path + "lot-" + l.num + '.html">' + esc(l.rec.title) + "</a></div>";
-
-          // фото: пробуем скачать по URL, иначе инструкция
-          const manual = [];
-          for (const p of l.rec.photoList) {
-            if (files.includes(p.name)) continue; // уже в репо
-            if (p.url) {
+        // 1) сначала все фото
+        for (const r of recs) {
+          for (const p of r.photoList) {
+            if (files.includes(p.name) && !p.file) continue;
+            let b64 = null;
+            if (p.file) b64 = await fileB64(p.file);
+            else if (p.url) {
               try {
-                show("pubStatus", "ok", "Скачиваю фото " + p.name + "…");
-                const b64 = await tryDownload(p.url);
-                await ghPut(path + p.name, b64, "Фото: " + p.name);
-                res.innerHTML += '<div class="row">✅ Фото ' + esc(p.name) + " скачано и загружено само.</div>";
-                continue;
-              } catch (e) { /* сайт не отдал — упадём в ручную инструкцию */ }
+                const resp = await fetch(p.url);
+                if (resp.ok) {
+                  const blob = await resp.blob();
+                  b64 = await new Promise((res2, rej2) => {
+                    const rd = new FileReader();
+                    rd.onload = () => res2(rd.result.split(",")[1]);
+                    rd.onerror = rej2;
+                    rd.readAsDataURL(blob);
+                  });
+                }
+              } catch (e) { /* сайт не отдал */ }
             }
-            manual.push(p.name);
+            if (b64) {
+              show("pubStatus", "ok", "Загружаю фото " + p.name + "…");
+              const old = await ghGet(path + p.name);
+              await ghPut(path + p.name, b64, "Фото: " + p.name, old ? old.sha : null);
+              res.innerHTML += '<div class="row">✅ Фото ' + esc(p.name) + "</div>";
+            } else if (!files.includes(p.name)) {
+              res.innerHTML += '<div class="photo-note">📷 Загрузите вручную в <b>' + path + "</b> файл <b>" + esc(p.name) + "</b></div>";
+            }
           }
-          if (manual.length) {
-            notes.push("📷 Лот " + l.num + " («" + esc(l.rec.title) + "»): загрузите через Upload files в папку <b>" + path + "</b> файлы с именами: <b>" + manual.map(esc).join(", ") + "</b>. Имена должны совпадать — если файл называется иначе, переименуйте при сохранении или поправьте photos в CSV.");
+        }
+
+        // 2) лоты
+        for (const l of plan) {
+          show("pubStatus", "ok", (l.update ? "Обновляю" : "Создаю") + " лот " + l.num + "…");
+          await putText(path + "lot-" + l.num + ".html", lotHTML(l.rec, title),
+            (l.update ? "Обновлён" : "Лот") + " " + l.num + ": " + title,
+            l.update ? existing[l.num].sha : null);
+          res.innerHTML += '<div class="row"><span class="tag lot">лот ' + l.num + (l.update ? " ↻" : "") + '</span><a href="' + SITE + path + "lot-" + l.num + '.html">' + esc(l.rec.title) + "</a></div>";
+        }
+
+        // 3) статья
+        if (award) {
+          const mainPhoto = award.photoList.length ? award.photoList[0].name
+            : (plan.length && plan[0].rec.photoList.length ? plan[0].rec.photoList[0].name : null);
+          if (!hasIndex) {
+            show("pubStatus", "ok", "Создаю статью…");
+            await putText(path + "index.html", awardHTML(award, plan, mainPhoto, []), "Награда: " + title);
+          } else {
+            show("pubStatus", "ok", "Обновляю статью (галерея сохранена)…");
+            await putText(path + "index.html", awardHTML(award, plan, mainPhoto, existingThumbs), "Обновлена награда: " + title, indexSha);
           }
+          res.innerHTML += '<div class="row"><span class="tag award">статья</span><a href="' + SITE + path + '">' + esc(title) + "</a></div>";
+        } else if (hasIndex && plan.length) {
+          // лоты к существующей статье: дописываем галерею
+          const j = await ghGet(path + "index.html");
+          let html = b64text(j.content);
+          const add = plan.map(l => {
+            const ph = l.rec.photoList.length ? l.rec.photoList[0].name : null;
+            return '<a href="lot-' + l.num + '.html">' +
+              (ph ? '<img src="' + esc(ph) + '" alt="' + esc(l.rec.title) + '" onerror="this.remove()">' : "") + "</a>";
+          }).join("\n    ");
+          if (html.includes('<div class="gallery">')) {
+            html = html.replace('<div class="gallery">', '<div class="gallery">\n    ' + add);
+          }
+          await putText(path + "index.html", html, "Галерея пополнена: +" + plan.length, j.sha);
+          res.innerHTML += '<div class="row"><span class="tag award">галерея</span>Пополнена: +' + plan.length + ' — <a href="' + SITE + path + '">статья</a></div>';
         }
       }
-      for (const n of notes) res.innerHTML += '<div class="photo-note">' + n + "</div>";
-      show("pubStatus", "ok", "✅ Опубликовано. Сайт обновится через 1–2 минуты.");
+      show("pubStatus", "ok", "✅ Опубликовано. Сайт обновится через 1–3 минуты.");
     } catch (e) {
       show("pubStatus", "err", "Ошибка: " + e.message);
     }
