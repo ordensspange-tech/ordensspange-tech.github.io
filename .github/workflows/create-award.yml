@@ -3,7 +3,7 @@ name: Create Award Page
 on:
   push:
     paths:
-      - 'new-award.md'
+      - 'data.csv'
 
 jobs:
   build:
@@ -21,5 +21,5 @@ jobs:
           git config user.name "Sammler Bot"
           git config user.email "bot@sammler-awards.ru"
           git add .
-          git commit -m "Auto: создана страница награды" || echo "Нечего коммитить"
+          git commit -m "Auto: страница и галерея из data.csv" || echo "Нечего коммитить"
           git push
