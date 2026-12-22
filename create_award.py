@@ -21,24 +21,22 @@ title = meta['title']
 image = meta.get('image', '')
 caption = meta.get('caption', '')
 
-# --- Автоматические крошки ---
-# Словарь перевода папок в русские названия
+os.makedirs(path, exist_ok=True)
+
+paragraphs = [p.strip() for p in body.split('\n\n') if p.strip()]
+paras_html = '\n'.join(f'<p>{p}</p>' for p in paragraphs)
+
+if image:
+    photo_html = f'<div class="main-photo-box"><img src="{image}" alt="{title}"></div>\n  <div class="photo-caption">{caption}</div>'
+else:
+    photo_html = '<div class="main-photo-box"><span>Место для общего фото ордена</span></div>'
+
+# Крошки
 names = {
-    'europe': 'Европа',
-    'asia': 'Азия',
-    'africa': 'Африка',
-    'america': 'Америка',
-    'oceania': 'Австралия и Океания',
-    'france': 'Франция',
-    'germany': 'Германия',
-    'bavaria': 'Бавария',
-    'prussia': 'Пруссия',
-    'saxony': 'Саксония',
-    'austria': 'Австрия',
-    'austria-hungary': 'Австро-Венгрия',
-    'russia': 'Россия',
-    'spain': 'Испания',
-    'italy': 'Италия',
+    'europe': 'Европа', 'france': 'Франция', 'germany': 'Германия',
+    'bavaria': 'Бавария', 'prussia': 'Пруссия', 'saxony': 'Саксония',
+    'austria': 'Австрия', 'austria-hungary': 'Австро-Венгрия',
+    'russia': 'Россия', 'spain': 'Испания', 'italy': 'Италия',
     'great-britain': 'Великобритания'
 }
 
@@ -51,21 +49,17 @@ for i, part in enumerate(parts):
     prefix = '../' * (depth - 1)
     label = names.get(part, part.capitalize())
     if i < len(parts) - 1:
-        crumbs.append(f'<a href="{prefix}index.html">{label}</a>')
+        # Для Европы и Франции пока ведём на старые файлы в корне
+        if part == 'europe':
+            crumbs.append('<a href="../../../europe.html">Европа</a>')
+        elif part == 'france':
+            crumbs.append('<a href="../../../country.html?name=Франция">Франция</a>')
+        else:
+            crumbs.append(f'<a href="{prefix}index.html">{label}</a>')
     else:
         crumbs.append(f'<span>{label}</span>')
 
 breadcrumbs_html = ' → '.join(crumbs)
-
-os.makedirs(path, exist_ok=True)
-
-paragraphs = [p.strip() for p in body.split('\n\n') if p.strip()]
-paras_html = '\n'.join(f'<p>{p}</p>' for p in paragraphs)
-
-if image:
-    photo_html = f'<div class="main-photo-box"><img src="{image}" alt="{title}"></div>\n  <div class="photo-caption">{caption}</div>'
-else:
-    photo_html = '<div class="main-photo-box"><span>Место для общего фото ордена</span></div>'
 
 html = f'''<!DOCTYPE html>
 <html lang="ru">
@@ -87,7 +81,7 @@ html = f'''<!DOCTYPE html>
   h2 {{ font-size: 19px; margin: 32px 0 14px; border-bottom: 2px solid #d9d2c5; padding-bottom: 6px; }}
   p {{ margin-bottom: 14px; font-size: 16px; }}
   .main-photo-box {{ width: 100%; aspect-ratio: 4 / 3; background: #ebe5d8; border: 1px dashed #c9bfa8; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8a7f68; font-size: 14px; margin-bottom: 8px; overflow: hidden; }}
-  .main-photo-box img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+  .main-photo-box img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
   .photo-caption {{ font-size: 13px; color: #777; margin-bottom: 24px; text-align: center; }}
   footer {{ background: #2b2b2b; color: #c9c2b5; text-align: center; padding: 20px 16px; font-size: 13px; }}
   @media (max-width: 600px) {{ header .logo {{ font-size: 22px; }} h1 {{ font-size: 20px; }} h2 {{ font-size: 17px; }} p {{ font-size: 15px; }} }}
