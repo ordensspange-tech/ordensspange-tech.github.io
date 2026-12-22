@@ -1,6 +1,6 @@
 import os, csv, re
+from collections import defaultdict
 
-# Читаем data.csv
 with open('data.csv', encoding='utf-8') as f:
     reader = csv.DictReader(f)
     rows = list(reader)
@@ -9,8 +9,6 @@ if not rows:
     print("data.csv пуст")
     exit(0)
 
-# Группируем по path
-from collections import defaultdict
 by_path = defaultdict(list)
 for row in rows:
     by_path[row['path']].append(row)
@@ -22,26 +20,9 @@ for path, group in by_path.items():
     image = first.get('image', '').strip()
     caption = first.get('caption', '').strip()
 
-    # Текст: берём все абзацы из поля text (разделены пустой строкой)
     text = first.get('text', '')
     paragraphs = [p.strip() for p in text.split('\n\n') if p.strip()]
     paras_html = '\n'.join(f'<p>{p}</p>' for p in paragraphs)
-
-    # Галерея: каждая строка = карточка
-    cards_html = ''
-    for r in group:
-        gt = r.get('gallery_title', '').strip()
-        gd = r.get('gallery_desc', '').strip()
-        gi = r.get('gallery_image', '').strip()
-        if not gt and not gd:
-            continue
-        img_html = f'<img src="{gi}" alt="{gt}">' if gi else ''
-        cards_html += f'''
-    <div class="gallery-card">
-      {img_html}
-      <div class="card-title">{gt}</div>
-      <div class="card-desc">{gd}</div>
-    </div>'''
 
     # Крошки
     names = {
@@ -75,6 +56,67 @@ for path, group in by_path.items():
     else:
         photo_html = '<div class="main-photo-box"><span>Место для общего фото ордена</span></div>'
 
+    # Карточки галереи (только превью-картинки, кликабельные)
+    cards_html = ''
+    lot_index = 1
+    for r in group:
+        gt = r.get('gallery_title', '').strip()
+        gd = r.get('gallery_desc', '').strip()
+        gi = r.get('gallery_image', '').strip()
+        if not gt and not gd:
+            continue
+
+        lot_file = f'lot-{lot_index}.html'
+
+        # Страница лота
+        lot_html = f'''<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{gt} | {title} | Sammler Awards</title>
+<meta name="description" content="{gd}">
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  body {{ font-family: Georgia, "Times New Roman", serif; line-height: 1.65; color: #222; background: #f7f5f0; }}
+  a {{ color: #8b1a1a; text-decoration: none; }}
+  header {{ background: #2b2b2b; color: #f7f5f0; padding: 20px 16px; text-align: center; }}
+  header .logo {{ font-size: 28px; font-weight: bold; }}
+  header .subtitle {{ font-size: 13px; color: #c9c2b5; margin-top: 4px; }}
+  main {{ max-width: 820px; margin: 24px auto 48px; padding: 0 16px; }}
+  .breadcrumbs {{ font-size: 13px; color: #888; margin-bottom: 16px; }}
+  h1 {{ font-size: 24px; margin-bottom: 18px; }}
+  p {{ margin-bottom: 14px; font-size: 16px; }}
+  .lot-photo {{ width: 100%; margin-bottom: 16px; border-radius: 8px; overflow: hidden; }}
+  .lot-photo img {{ width: 100%; height: auto; display: block; }}
+  footer {{ background: #2b2b2b; color: #c9c2b5; text-align: center; padding: 20px 16px; font-size: 13px; }}
+  @media (max-width: 600px) {{ header .logo {{ font-size: 22px; }} h1 {{ font-size: 20px; }} p {{ font-size: 15px; }} }}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Sammler Awards</div>
+  <div class="subtitle">Каталог наград всего мира</div>
+</header>
+<main>
+  <div class="breadcrumbs"><a href="index.html">← К награде «{title}»</a></div>
+  <h1>{gt}</h1>
+  {f'<div class="lot-photo"><img src="{gi}" alt="{gt}"></div>' if gi else ''}
+  <p>{gd}</p>
+</main>
+<footer><p>Sammler Awards — Каталог наград всего мира</p></footer>
+</body>
+</html>'''
+
+        with open(os.path.join(path, lot_file), 'w', encoding='utf-8') as f:
+            f.write(lot_html)
+
+        # Превью в галерее — только картинка
+        if gi:
+            cards_html += f'<a href="{lot_file}"><img src="{gi}" alt="{gt}" class="gallery-thumb"></a>\n    '
+
+        lot_index += 1
+
     html = f'''<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -97,18 +139,15 @@ for path, group in by_path.items():
   .main-photo-box {{ width: 100%; aspect-ratio: 4 / 3; background: #ebe5d8; border: 1px dashed #c9bfa8; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #8a7f68; font-size: 14px; margin-bottom: 8px; overflow: hidden; }}
   .main-photo-box img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
   .photo-caption {{ font-size: 13px; color: #777; margin-bottom: 24px; text-align: center; }}
-  .gallery {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }}
-  .gallery-card {{ background: #fff; border: 1px solid #e0d9cc; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }}
-  .gallery-card img {{ width: 100%; height: auto; display: block; border-radius: 4px; margin-bottom: 4px; }}
-  .gallery-card .card-title {{ font-size: 15px; font-weight: bold; color: #2b2b2b; line-height: 1.35; }}
-  .gallery-card .card-desc {{ font-size: 13px; color: #555; line-height: 1.5; }}
+  .gallery {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }}
+  .gallery-thumb {{ width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; border: 1px solid #e0d9cc; display: block; }}
   footer {{ background: #2b2b2b; color: #c9c2b5; text-align: center; padding: 20px 16px; font-size: 13px; }}
   @media (max-width: 600px) {{
     header .logo {{ font-size: 22px; }}
     h1 {{ font-size: 20px; }}
     h2 {{ font-size: 17px; }}
     p {{ font-size: 15px; }}
-    .gallery {{ grid-template-columns: 1fr; }}
+    .gallery {{ grid-template-columns: repeat(3, 1fr); }}
   }}
 </style>
 </head>
@@ -123,7 +162,8 @@ for path, group in by_path.items():
   {photo_html}
   {paras_html}
   <h2>Галерея</h2>
-  <div class="gallery">{cards_html}
+  <div class="gallery">
+    {cards_html}
   </div>
 </main>
 <footer><p>Sammler Awards — Каталог наград всего мира</p></footer>
