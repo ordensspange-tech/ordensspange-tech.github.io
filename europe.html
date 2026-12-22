@@ -68,14 +68,18 @@
   .country .flag {
     width: 28px;
     height: 20px;
-    object-fit: cover;
-    border-radius: 2px;
     flex-shrink: 0;
-    box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.12);
+    overflow: hidden;
+    display: inline-block;
   }
-  .country .name {
-    flex-grow: 1;
+  .country .flag svg {
+    width: 100%;
+    height: 100%;
+    display: block;
   }
+  .country .name { flex-grow: 1; }
   .country .count {
     font-size: 13px;
     color: #888;
@@ -122,7 +126,51 @@
 
 <script src="spisok.js"></script>
 <script>
-  // Страна: [отображаемое имя, код флага flagcdn, ключ в реестре]
+  // Встроенные флаги (SVG)
+  const FLAGS = {
+    "at": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#ED2939"/><rect width="30" height="6.67" fill="#fff" y="6.67"/><rect width="30" height="6.67" fill="#ED2939" y="13.33"/></svg>',
+    "al": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#E41E20"/><path d="M15 3l1.8 4.2 4.6-.6-3.4 3.2 1.4 4.4-4.4-2-4.4 2 1.4-4.4-3.4-3.2 4.6.6z" fill="#000"/><path d="M12 9l-2 1M18 9l2 1M15 5v3" stroke="#000" stroke-width="1.2"/></svg>',
+    "gb-eng": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect width="30" height="3" fill="#CE1124" y="8.5"/><rect width="3" height="20" fill="#CE1124" x="13.5"/></svg>',
+    "be": '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#000"/><rect width="10" height="20" fill="#FAE042" x="10"/><rect width="10" height="20" fill="#ED2939" x="20"/></svg>',
+    "bg": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#fff"/><rect width="30" height="6.67" fill="#00966E" y="6.67"/><rect width="30" height="6.67" fill="#D62612" y="13.33"/></svg>',
+    "de": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#000"/><rect width="30" height="6.67" fill="#DD0000" y="6.67"/><rect width="30" height="6.67" fill="#FFCE00" y="13.33"/></svg>',
+    "de-by": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#0086C8"/><rect width="30" height="6.67" fill="#0086C8" y="13.33"/></svg>',
+    "ba": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#002F6C"/><polygon points="6,0 30,0 30,20 26,20" fill="#FECB00"/><circle cx="22" cy="10" r="0.8" fill="#fff"/><circle cx="20" cy="4" r="0.8" fill="#fff"/></svg>',
+    "gb": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0l-20 20" stroke="#fff" stroke-width="2"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="2.5"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="1"/></svg>',
+    "hu": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#CE2939"/><rect width="30" height="6.67" fill="#fff" y="6.67"/><rect width="30" height="6.67" fill="#477050" y="13.33"/></svg>',
+    "gr": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect width="30" height="1.43" fill="#004C98" y="0"/><rect width="30" height="1.43" fill="#004C98" y="4.29"/><rect width="30" height="1.43" fill="#004C98" y="8.57"/><rect width="30" height="1.43" fill="#004C98" y="12.86"/><rect width="30" height="1.43" fill="#004C98" y="17.14"/><rect width="10" height="10" fill="#004C98"/><rect width="10" height="2" fill="#fff" x="4"/><rect width="2" height="10" fill="#fff" y="4" x="4"/></svg>',
+    "dk": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#C8102E"/><rect width="30" height="2.5" fill="#fff" y="8.75"/><rect width="2.5" height="20" fill="#fff" x="9"/></svg>',
+    "ie": '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#169B62"/><rect width="10" height="20" fill="#fff" x="10"/><rect width="10" height="20" fill="#FF883E" x="20"/></svg>',
+    "is": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#02529C"/><rect width="30" height="4" fill="#fff" y="8"/><rect width="6" height="20" fill="#fff" x="6"/><rect width="30" height="2" fill="#DC1E35" y="9"/><rect width="3" height="20" fill="#DC1E35" x="7"/></svg>',
+    "es": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#AA151B"/><rect width="30" height="10" fill="#F1BF00" y="5"/><rect width="3" height="3" fill="#AA151B" x="6" y="8.5"/></svg>',
+    "it": '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#009246"/><rect width="10" height="20" fill="#fff" x="10"/><rect width="10" height="20" fill="#CE2B37" x="20"/></svg>',
+    "lv": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#9E3039"/><rect width="30" height="6" fill="#fff" y="7"/></svg>',
+    "lt": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#FDB913"/><rect width="30" height="6.67" fill="#006A44" y="6.67"/><rect width="30" height="6.67" fill="#C1272D" y="13.33"/></svg>',
+    "lu": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#ED2939"/><rect width="30" height="6.67" fill="#fff" y="6.67"/><rect width="30" height="6.67" fill="#00A2E1" y="13.33"/></svg>',
+    "mt": '<svg viewBox="0 0 30 20"><rect width="15" height="20" fill="#fff"/><rect width="15" height="20" fill="#D00" x="15"/><rect width="3" height="3" fill="#C00" x="3" y="3" opacity="0.7"/></svg>',
+    "md": '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#0046AE"/><rect width="10" height="20" fill="#FFD200" x="10"/><rect width="10" height="20" fill="#CC092F" x="20"/><circle cx="15" cy="10" r="2" fill="#8B4513"/></svg>',
+    "nl": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#AE1C28"/><rect width="30" height="6.67" fill="#fff" y="6.67"/><rect width="30" height="6.67" fill="#21468B" y="13.33"/></svg>',
+    "no": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#BA0C2F"/><rect width="30" height="5" fill="#fff" y="7.5"/><rect width="8" height="20" fill="#fff" x="7"/><rect width="30" height="2.5" fill="#00205B" y="8.75"/><rect width="4" height="20" fill="#00205B" x="9"/></svg>',
+    "pl": '<svg viewBox="0 0 30 20"><rect width="30" height="10" fill="#fff"/><rect width="30" height="10" fill="#DC143C" y="10"/></svg>',
+    "pt": '<svg viewBox="0 0 30 20"><rect width="12" height="20" fill="#006600"/><rect width="18" height="20" fill="#FF0000" x="12"/><circle cx="12" cy="10" r="3" fill="#FFD700"/></svg>',
+    "ro": '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#002B7F"/><rect width="10" height="20" fill="#FCD116" x="10"/><rect width="10" height="20" fill="#CE1126" x="20"/></svg>',
+    "mk": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#D20000"/><path d="M15 10L0 0M15 10L30 0M15 10L0 20M15 10L30 20M15 10L0 10M15 10L30 10M15 10L15 0M15 10L15 20" stroke="#FFE600" stroke-width="1.5"/><circle cx="15" cy="10" r="3" fill="#FFE600"/></svg>',
+    "rs": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#C6363C"/><rect width="30" height="6.67" fill="#0C4076" y="6.67"/><rect width="30" height="6.67" fill="#fff" y="13.33"/><rect width="3" height="4" fill="#C6363C" x="5" y="8"/></svg>',
+    "sk": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#fff"/><rect width="30" height="6.67" fill="#0B4EA2" y="6.67"/><rect width="30" height="6.67" fill="#EE1C25" y="13.33"/><rect width="5" height="7" fill="#EE1C25" x="6" y="4"/><rect width="2" height="5" fill="#fff" x="7.5" y="5"/></svg>',
+    "si": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#fff"/><rect width="30" height="6.67" fill="#005DA4" y="6.67"/><rect width="30" height="6.67" fill="#ED1C24" y="13.33"/><rect width="4" height="5" fill="#005DA4" x="4" y="5"/></svg>',
+    "fi": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect width="30" height="5" fill="#003580" y="7.5"/><rect width="8" height="20" fill="#003580" x="8"/></svg>',
+    "fr": '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#0055A4"/><rect width="10" height="20" fill="#fff" x="10"/><rect width="10" height="20" fill="#EF4135" x="20"/></svg>',
+    "hr": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#FF0000"/><rect width="30" height="6.67" fill="#fff" y="6.67"/><rect width="30" height="6.67" fill="#171796" y="13.33"/><rect width="4" height="5" fill="#FF0000" x="13" y="7"/></svg>',
+    "me": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#C40308"/><rect width="4" height="4" fill="#D4AF37" x="13" y="8"/></svg>',
+    "cz": '<svg viewBox="0 0 30 20"><rect width="30" height="10" fill="#fff"/><rect width="30" height="10" fill="#D7141A" y="10"/><polygon points="0,0 15,10 0,20" fill="#11457E"/></svg>',
+    "ch": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#D52B1E"/><rect width="10" height="4" fill="#fff" x="10" y="8"/><rect width="4" height="10" fill="#fff" x="13" y="5"/></svg>',
+    "se": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#006AA7"/><rect width="30" height="4" fill="#FECC02" y="8"/><rect width="6" height="20" fill="#FECC02" x="8"/></svg>',
+    "ee": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#0072CE"/><rect width="30" height="6.67" fill="#000" y="6.67"/><rect width="30" height="6.67" fill="#fff" y="13.33"/></svg>',
+    "ru": '<svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#fff"/><rect width="30" height="6.67" fill="#0039A6" y="6.67"/><rect width="30" height="6.67" fill="#D52B1E" y="13.33"/></svg>',
+    "su": '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#CC0000"/><circle cx="7" cy="6" r="2.5" fill="none" stroke="#FFD700" stroke-width="0.8"/><path d="M5 7L9 5" stroke="#FFD700" stroke-width="0.6"/></svg>'
+  };
+
+  // Страна: [отображаемое имя, код флага, ключ в реестре]
   const countries = [
     ["Австро-Венгрия (1867–1918)", "at", "Австро-Венгрия"],
     ["Австрия (с 1918)", "at", "Австрия"],
@@ -134,7 +182,7 @@
     ["Босния и Герцеговина", "ba", "Босния и Герцеговина"],
     ["Великобритания (с 1707)", "gb", "Великобритания"],
     ["Венгрия (с 1918)", "hu", "Венгрия"],
-    ["ГДР (1949–1990)", "dd", "ГДР"],
+    ["ГДР (1949–1990)", "de", "ГДР"],
     ["Германия (1871–1918)", "de", "Германия"],
     ["Германия (Веймарская республика, 1919–1933)", "de", "Германия"],
     ["Германия (Третий рейх, 1933–1945)", "de", "Германия"],
@@ -159,11 +207,12 @@
     ["Россия (до 1917)", "ru", "Россия"],
     ["Россия (с 1991)", "ru", "Россия"],
     ["Румыния", "ro", "Румыния"],
-    ["Саксония (королевство, до 1918)", "de-sn", "Саксония"],
+    ["Саксония (королевство, до 1918)", "de", "Саксония"],
     ["Северная Македония", "mk", "Северная Македония"],
     ["Сербия", "rs", "Сербия"],
     ["Словакия", "sk", "Словакия"],
     ["Словения", "si", "Словения"],
+    ["СССР (1922–1991)", "su", "СССР"],
     ["Финляндия", "fi", "Финляндия"],
     ["Франция", "fr", "Франция"],
     ["Хорватия", "hr", "Хорватия"],
@@ -184,11 +233,9 @@
     a.className = 'country';
     a.href = `country.html?name=${encodeURIComponent(key)}`;
 
-    const flag = document.createElement('img');
-    flag.className = 'flag';
-    flag.src = `https://flagcdn.com/w40/${flagCode}.png`;
-    flag.alt = '';
-    flag.loading = 'lazy';
+    const flagWrap = document.createElement('span');
+    flagWrap.className = 'flag';
+    flagWrap.innerHTML = FLAGS[flagCode] || '';
 
     const nameSpan = document.createElement('span');
     nameSpan.className = 'name';
@@ -198,7 +245,7 @@
     countSpan.className = 'count';
     countSpan.textContent = count > 0 ? `${count} награда` : '0 · скоро';
 
-    a.appendChild(flag);
+    a.appendChild(flagWrap);
     a.appendChild(nameSpan);
     a.appendChild(countSpan);
     container.appendChild(a);
