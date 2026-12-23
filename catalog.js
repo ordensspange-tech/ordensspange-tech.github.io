@@ -184,6 +184,18 @@ const catalog = [
                 "slug": "order-of-the-red-eagle"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Мекленбург-Шверин",
+            "path": "europe/germany/mecklenburg-schwerin",
+            "flag": "mecklenburg-schwerin",
+            "awards": [
+              {
+                "title": "Крест «За военные заслуги» (Мекленбург-Шверин)",
+                "slug": "military-merit-cross"
+              }
+            ]
           }
         ]
       },
