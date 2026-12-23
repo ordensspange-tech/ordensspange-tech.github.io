@@ -48,10 +48,6 @@ const catalog = [
             "flag": "anhalt",
             "awards": [
               {
-                "title": "Военная памятная медаль Ангальта",
-                "slug": "war-commemorative-medal"
-              },
-              {
                 "title": "Железная военная памятная медаль за 1813–1815 гг.",
                 "slug": "war-commemorative-medal-1813-1815"
               }
@@ -80,10 +76,6 @@ const catalog = [
                 "slug": "military-merit-order"
               },
               {
-                "title": "Памятная медаль ветеранам",
-                "slug": "veteran-commemorative-medal"
-              },
-              {
                 "title": "Памятный знак ветеранов за кампании 1790–1812 гг.",
                 "slug": "veteran-commemorative-sign-1790-1812"
               }
@@ -95,10 +87,6 @@ const catalog = [
             "path": "europe/germany/brunswick",
             "flag": "brunswick",
             "awards": [
-              {
-                "title": "Крест «За военные заслуги» 1914",
-                "slug": "war-merit-cross-1914"
-              },
               {
                 "title": "Серебряная медаль «За военные заслуги» 1815 г.",
                 "slug": "military-merit-medal-1815"
