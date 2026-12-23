@@ -62,6 +62,10 @@ const catalog = [
               {
                 "title": "Орден Церингенского льва",
                 "slug": "zahringer-lion"
+              },
+              {
+                "title": "Орден Церингенского льва",
+                "slug": "order-of-the-zahringer-lion"
               }
             ]
           },
@@ -146,7 +150,12 @@ const catalog = [
             "title": "Саксония",
             "path": "europe/germany/saxony",
             "flag": "saxony",
-            "awards": []
+            "awards": [
+              {
+                "title": "Орден Альбрехта",
+                "slug": "albert-order"
+              }
+            ]
           },
           {
             "type": "state",
@@ -165,6 +174,18 @@ const catalog = [
               {
                 "title": "Военная памятная медаль для отряда добровольцев 1814 г.",
                 "slug": "volunteer-corps-medal-1814"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Пруссия",
+            "path": "europe/germany/prussia",
+            "flag": "prussia",
+            "awards": [
+              {
+                "title": "Орден Красного орла",
+                "slug": "order-of-the-red-eagle"
               }
             ]
           }
