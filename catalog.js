@@ -98,6 +98,10 @@ const catalog = [
               {
                 "title": "Медаль Ватерлоо 1818 г. (Брауншвейг)",
                 "slug": "waterloo-medal-1818"
+              },
+              {
+                "title": "Орден Генриха Льва",
+                "slug": "order-of-henry-the-lion"
               }
             ]
           },
