@@ -99,17 +99,21 @@
       })(cat.flatMap(c => c.entries || []), []);
 
       ghostList = [];
-      let rows = "", problems = 0;
+      const out = $("out");
+      out.innerHTML = "<p id='sum'></p><table><tr><th>Награда</th><th>Страница</th><th>Фото</th><th>Лоты</th><th>Проблемы</th><th>Действие</th></tr></table>";
+      const table = out.querySelector("table");
+      let problems = 0;
+
       for (let i = 0; i < awards.length; i++) {
         const a = awards[i];
         show("ok", "Проверяю " + (i + 1) + "/" + awards.length + ": " + a.title);
-        let page, photo, lots, note = [], fixBtn = "";
+        let page, photo, lots, note = [];
+        let fixBtn = null, fixInput = null;
         const list = await ghGet(a.path);
         if (!Array.isArray(list)) {
           page = '<span class="bad">НЕТ</span>'; photo = "—"; lots = "—";
           note.push("нет папки/страницы");
           ghostList.push(a.slug);
-          fixBtn = "призрак";
         } else {
           const names = list.map(f => f.name);
           const hasIndex = names.includes("index.html");
@@ -119,25 +123,33 @@
           photo = imgs.length ? '<span class="ok">' + imgs.length + '</span>' : '<span class="bad">НЕТ</span>';
           if (!imgs.length) {
             note.push("нет фото");
-            fixBtn = '<button class="gray small" data-fix="' + esc(a.path) + '">+ фото</button>' +
-              '<input type="file" accept="image/*" multiple hidden data-file="' + esc(a.path) + '">';
+            fixBtn = document.createElement("button");
+            fixBtn.className = "gray small";
+            fixBtn.textContent = "+ фото";
+            fixInput = document.createElement("input");
+            fixInput.type = "file"; fixInput.accept = "image/*"; fixInput.multiple = true; fixInput.hidden = true;
+            fixBtn.onclick = () => fixInput.click();
+            fixInput.onchange = () => fixPhotos(a.path, fixInput.files);
           }
           const lotN = names.filter(n => /^lot-\d+\.html$/.test(n)).length;
           lots = lotN ? lotN : '<span class="bad">0</span>';
           if (!lotN) note.push("нет лотов");
         }
         if (note.length) problems++;
-        rows += "<tr><td>" + esc(a.where) + "<br><b>" + esc(a.title) + "</b><div class='path'>" + a.path + "</div></td>" +
+        const tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + esc(a.where) + "<br><b>" + esc(a.title) + "</b><div class='path'>" + a.path + "</div></td>" +
           "<td>" + page + "</td><td>" + photo + "</td><td>" + lots + "</td>" +
-          "<td>" + (note.length ? '<span class="bad">' + note.join(", ") + "</span>" : '<span class="ok">ок</span>') + "</td>" +
-          "<td>" + fixBtn + "<br><a href='" + SITE + a.path + "' target='_blank'>открыть</a></td></tr>";
+          "<td>" + (note.length ? '<span class="bad">' + note.join(", ") + "</span>" : '<span class="ok">ок</span>') + "</td>";
+        const td = document.createElement("td");
+        if (fixBtn) { td.appendChild(fixBtn); td.appendChild(fixInput); td.appendChild(document.createElement("br")); }
+        const link = document.createElement("a");
+        link.href = SITE + a.path; link.target = "_blank"; link.textContent = "открыть";
+        td.appendChild(link);
+        tr.appendChild(td);
+        table.appendChild(tr);
       }
-      $("out").innerHTML = "<p>Всего: <b>" + awards.length + "</b>, с проблемами: <b class='bad'>" + problems + "</b>, призраков: <b>" + ghostList.length + "</b></p>" +
-        "<table><tr><th>Награда</th><th>Страница</th><th>Фото</th><th>Лоты</th><th>Проблемы</th><th>Действие</th></tr>" + rows + "</table>";
+      $("sum").innerHTML = "Всего: <b>" + awards.length + "</b>, с проблемами: <b class='bad'>" + problems + "</b>, призраков: <b>" + ghostList.length + "</b>";
       $("ghosts").disabled = ghostList.length === 0;
-      $("out").querySelectorAll("[data-fix]").forEach(b => b.onclick = () =>
-        $("out").querySelector('[data-file="' + b.dataset.fix + '"]').click());
-      $("out").querySelectorAll("[data-file]").forEach(inp => inp.onchange = () => fixPhotos(inp.dataset.file, inp.files));
       show("ok", "Готово. Проблемных: " + problems + ", призраков: " + ghostList.length + ".");
     } catch (e) {
       show("err", "Ошибка: " + e.message);
@@ -164,7 +176,7 @@
       })(ex.cat);
       const newSrc = src.slice(0, ex.start) + JSON.stringify(ex.cat, null, 2) + src.slice(ex.end + 1);
       await putText("catalog.js", newSrc, "Удалены призраки: " + removed, cj.sha);
-      show("ok", "✅ Удалено призраков: " + removed + ". Нажмите «Запустить диагностику» ещё раз для проверки.");
+      show("ok", "✅ Удалено призраков: " + removed + ". Запустите диагностику ещё раз.");
       $("ghosts").disabled = true;
     } catch (e) { show("err", "Ошибка: " + e.message); }
   };
@@ -180,7 +192,6 @@
         await ghPut(path + f.name, b64, "Фото: " + f.name, old ? old.sha : null);
         names.push(f.name);
       }
-      // лоты: заменяем заглушки по порядку
       const list = await ghGet(path);
       const lotFiles = list.filter(f => /^lot-\d+\.html$/.test(f.name))
         .sort((a, b) => parseInt(a.name.match(/\d+/)[0]) - parseInt(b.name.match(/\d+/)[0]));
@@ -195,7 +206,6 @@
           await putText(path + lf.name, html, "Фото лота: " + name, j.sha);
         }
       }
-      // статья: главное фото + превью пустых
       const ij = await ghGet(path + "index.html");
       if (ij) {
         let html = b64text(ij.content);
