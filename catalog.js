@@ -278,6 +278,18 @@ const catalog = [
             "slug": "military-order-of-christ"
           }
         ]
+      },
+      {
+        "type": "country",
+        "title": "Россия",
+        "path": "europe/russia",
+        "flag": "russia",
+        "awards": [
+          {
+            "title": "Медаль «За беспорочную службу в полиции»",
+            "slug": "medal-for-irreproachable-service-in-the-police"
+          }
+        ]
       }
     ]
   },
