@@ -28,6 +28,7 @@
   .award-list li { background: #fff; border: 1px solid #e0d9cc; border-radius: 8px; margin-bottom: 10px; }
   .award-list a { display: block; padding: 14px 16px; font-size: 16px; }
   .empty-note { background: #fff; border: 1px dashed #c9bfa8; border-radius: 8px; padding: 20px 16px; color: #8a7f68; font-size: 15px; }
+  .wear-note { font-size: 12px; color: #999; margin-top: 14px; }
   footer { background: #2b2b2b; color: #c9c2b5; text-align: center; padding: 20px 16px; font-size: 13px; }
   @media (max-width: 600px) {
     header .logo { font-size: 22px; }
@@ -50,6 +51,7 @@
 <footer><p>Sammler Awards — Каталог наград всего мира</p></footer>
 
 <script src="catalog.js"></script>
+<script src="wear.js"></script>
 <script>
 (function () {
   const path = new URLSearchParams(location.search).get("path") || "";
@@ -97,7 +99,6 @@
   titleEl.innerHTML = flagHTML(node) + "<span>" + node.title + "</span>";
   document.title = node.title + " — награды | Sammler Awards";
 
-  // Страна с землями внутри (Германские государства): карточки земель
   if (node.entries && node.entries.length) {
     const n = countAwards(node);
     countEl.textContent = n > 0 ? n + " " + plural(n) : "";
@@ -118,7 +119,6 @@
     return;
   }
 
-  // Земля/страна: перечень наград
   const awards = node.awards || [];
   countEl.textContent = awards.length > 0 ? awards.length + " " + plural(awards.length) : "";
 
@@ -127,9 +127,22 @@
     return;
   }
 
+  // сортировка по старшинству (wear.js), неизвестные — в конец по алфавиту
+  const order = (typeof wear !== "undefined" && wear[node.path]) ? wear[node.path] : null;
+  let sorted;
+  if (order) {
+    const rank = s => { const i = order.indexOf(s); return i === -1 ? 100000 : i; };
+    sorted = awards.slice().sort((a, b) => {
+      const ra = rank(a.slug), rb = rank(b.slug);
+      if (ra !== rb) return ra - rb;
+      return a.title.localeCompare(b.title, "ru");
+    });
+  } else {
+    sorted = awards.slice().sort((a, b) => a.title.localeCompare(b.title, "ru"));
+  }
+
   const ul = document.createElement("ul");
   ul.className = "award-list";
-  const sorted = awards.slice().sort((a, b) => a.title.localeCompare(b.title, "ru"));
   for (const aw of sorted) {
     const li = document.createElement("li");
     const a = document.createElement("a");
@@ -139,6 +152,12 @@
     ul.appendChild(li);
   }
   box.appendChild(ul);
+  if (order) {
+    const note = document.createElement("div");
+    note.className = "wear-note";
+    note.textContent = "Перечень в порядке старшинства (Order of Wear).";
+    box.appendChild(note);
+  }
 })();
 </script>
 </body>
