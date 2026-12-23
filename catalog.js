@@ -61,10 +61,6 @@ const catalog = [
             "awards": [
               {
                 "title": "Орден Церингенского льва",
-                "slug": "zahringer-lion"
-              },
-              {
-                "title": "Орден Церингенского льва",
                 "slug": "order-of-the-zahringer-lion"
               }
             ]
