@@ -22,9 +22,17 @@
   .continent-card .count { font-size: 13px; color: #777; margin-top: 4px; }
   .continent-card.empty { opacity: .55; }
   .continent-card.empty .name { color: #555; }
-  .news-item { background: #fff; border: 1px solid #e0d9cc; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+  .news-item { background: #fff; border: 1px solid #e0d9cc; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; }
   .news-item .date { font-size: 12px; color: #999; }
-  .news-item .text { font-size: 15px; margin-top: 4px; }
+  .news-item .text { font-size: 15px; margin-top: 2px; }
+  .news-item .kind { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px; color: #fff; margin-right: 6px; }
+  .kind.new { background: #3d5c2a; }
+  .kind.lot { background: #8b6f1a; }
+  .kind.upd { background: #33475b; }
+  .news-more { text-align: center; margin-top: 12px; }
+  .news-more button { background: none; border: 1px solid #c9bfa8; color: #8b1a1a; border-radius: 6px; padding: 10px 22px; font-size: 14px; font-family: Georgia, serif; cursor: pointer; }
+  .news-more button:disabled { opacity: .5; }
+  .news-end { text-align: center; font-size: 13px; color: #999; margin-top: 10px; }
   footer { background: #2b2b2b; color: #c9c2b5; text-align: center; padding: 20px 16px; font-size: 13px; }
   @media (max-width: 600px) {
     header .logo { font-size: 22px; }
@@ -45,18 +53,20 @@
   <div class="continents" id="continents"></div>
 
   <h2>Новости каталога</h2>
-  <div id="news">
-    <div class="news-item">
-      <div class="date">23 декабря 2026</div>
-      <div class="text">Каталог переезжает на новую схему: единый список наград и автоматическое пополнение галерей.</div>
-    </div>
+  <div id="news"><p style="color:#999;font-size:13px">Загружаю ленту…</p></div>
+  <div class="news-more" id="moreBox" style="display:none">
+    <button id="moreBtn">Показать ещё</button>
   </div>
+  <div class="news-end" id="endNote" style="display:none">Это вся лента.</div>
 </main>
 <footer><p>Sammler Awards — Каталог наград всего мира</p></footer>
 
 <script src="catalog.js"></script>
 <script>
 (function () {
+  const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  // --- континенты ---
   const box = document.getElementById("continents");
   for (const c of catalog) {
     const n = countAwards(c);
@@ -67,6 +77,95 @@
       '<div class="count">' + (n > 0 ? n + " " + plural(n) : "раздел готовится") + '</div>';
     box.appendChild(a);
   }
+
+  // --- новости из истории публикаций ---
+  const REPO = "ordensspange-tech/ordensspange-tech.github.io";
+  const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  const ruDate = iso => { const d = new Date(iso); return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); };
+
+  function toNews(msg) {
+    let m;
+    if ((m = msg.match(/^Награда: (.+)$/))) return { kind: "new", label: "новая награда", text: "Добавлена награда: " + m[1] };
+    if ((m = msg.match(/^Лот (\d+): (.+)$/))) return { kind: "lot", label: "экземпляр", text: "Новый экземпляр в награде «" + m[2] + "» (лот " + m[1] + ")" };
+    if ((m = msg.match(/^Обновлён (\d+): (.+)$/))) return { kind: "upd", label: "обновление", text: "Обновлён экземпляр в награде «" + m[2] + "»" };
+    if ((m = msg.match(/^Галерея: \+(\d+)/))) return { kind: "lot", label: "галерея", text: "Галерея пополнена: +" + m[1] + " экземпляр(ов)" };
+    if ((m = msg.match(/^Обновлена награда: (.+)$/))) return { kind: "upd", label: "обновление", text: "Обновлена статья: " + m[1] };
+    if ((m = msg.match(/^Правка статьи: (.+)$/))) return { kind: "upd", label: "правка", text: "Отредактирована статья: " + m[1].split("/").filter(Boolean).pop() };
+    if (/^Фото статьи: /.test(msg)) return { kind: "upd", label: "фото", text: "Новое главное фото статьи" };
+    return null;
+  }
+
+  const nb = document.getElementById("news");
+  const moreBox = document.getElementById("moreBox");
+  const moreBtn = document.getElementById("moreBtn");
+  const endNote = document.getElementById("endNote");
+
+  let buffer = [];      // разобранные новости, ещё не показанные
+  let page = 1;         // следующая страница коммитов
+  let exhausted = false; // коммиты кончились
+  let shown = 0;
+  const FIRST = 5, STEP = 10, MAX_PAGES = 5;
+
+  async function fetchMore() {
+    if (exhausted) return;
+    const key = "saCommits" + page;
+    let commits = null;
+    const cached = sessionStorage.getItem(key);
+    if (cached) {
+      const c = JSON.parse(cached);
+      if (Date.now() - c.t < 10 * 60 * 1000) commits = c.data;
+    }
+    if (!commits) {
+      const r = await fetch("https://api.github.com/repos/" + REPO + "/commits?per_page=100&page=" + page);
+      if (!r.ok) throw new Error("GitHub " + r.status);
+      commits = await r.json();
+      sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), data: commits }));
+    }
+    if (commits.length < 100 || page >= MAX_PAGES) exhausted = true;
+    page++;
+    for (const c of commits) {
+      const n = toNews((c.commit.message || "").split("\n")[0]);
+      if (n) buffer.push({ ...n, date: c.commit.committer.date });
+    }
+  }
+
+  function render(count) {
+    const take = buffer.splice(0, count);
+    for (const it of take) {
+      const div = document.createElement("div");
+      div.className = "news-item";
+      div.innerHTML = '<div class="date">' + ruDate(it.date) + '</div>' +
+        '<div class="text"><span class="kind ' + it.kind + '">' + it.label + '</span>' + esc(it.text) + '</div>';
+      nb.appendChild(div);
+      shown++;
+    }
+  }
+
+  async function fill(target) {
+    while (buffer.length < target && !exhausted) await fetchMore();
+    render(Math.min(target, buffer.length));
+    if (buffer.length || !exhausted) { moreBox.style.display = "block"; endNote.style.display = "none"; }
+    else { moreBox.style.display = "none"; endNote.style.display = shown ? "block" : "none"; }
+  }
+
+  moreBtn.onclick = async () => {
+    moreBtn.disabled = true;
+    moreBtn.textContent = "Загружаю…";
+    try { await fill(STEP); }
+    catch (e) { endNote.textContent = "Лента временно недоступна."; endNote.style.display = "block"; }
+    moreBtn.disabled = false;
+    moreBtn.textContent = "Показать ещё";
+  };
+
+  (async () => {
+    try {
+      nb.innerHTML = "";
+      await fill(FIRST);
+      if (!shown) nb.innerHTML = '<p style="color:#999;font-size:13px">Пока новостей нет.</p>';
+    } catch (e) {
+      nb.innerHTML = '<p style="color:#999;font-size:13px">Лента временно недоступна.</p>';
+    }
+  })();
 })();
 </script>
 </body>
