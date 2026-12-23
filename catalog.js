@@ -220,6 +220,18 @@ const catalog = [
                 "slug": "friedrich-order"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Саксен-Кобург-Гота",
+            "path": "europe/germany/saxe-coburg-and-gotha",
+            "flag": "saxe-coburg-and-gotha",
+            "awards": [
+              {
+                "title": "Военный крест Карла Эдуарда",
+                "slug": "carl-eduard-war-cross"
+              }
+            ]
           }
         ]
       },
