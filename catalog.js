@@ -209,7 +209,7 @@ const catalog = [
             "slug": "naval-general-service-medal-1915"
           },
           {
-            "title": "Медаль за общую службу (1918) с планками «CYPRUS» и «NEAR EAST»",
+            "title": "Медаль за общую службу (1918)",
             "slug": "general-service-medal-1918"
           }
         ]
