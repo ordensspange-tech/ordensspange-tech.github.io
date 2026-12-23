@@ -186,6 +186,14 @@ const catalog = [
               {
                 "title": "Орден Красного орла",
                 "slug": "order-of-the-red-eagle"
+              },
+              {
+                "title": "Железный крест",
+                "slug": "iron-cross"
+              },
+              {
+                "title": "Королевский орден Короны (Пруссия)",
+                "slug": "royal-order-of-the-crown"
               }
             ]
           },
@@ -198,6 +206,18 @@ const catalog = [
               {
                 "title": "Крест «За военные заслуги» (Мекленбург-Шверин)",
                 "slug": "military-merit-cross"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Вюртемберг",
+            "path": "europe/germany/wuerttemberg",
+            "flag": "wuerttemberg",
+            "awards": [
+              {
+                "title": "Орден Фридриха",
+                "slug": "friedrich-order"
               }
             ]
           }
@@ -268,6 +288,10 @@ const catalog = [
           {
             "title": "Орден Елизаветы",
             "slug": "order-of-elizabeth"
+          },
+          {
+            "title": "Орден Франца Иосифа",
+            "slug": "order-of-franz-joseph"
           }
         ]
       },
