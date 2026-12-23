@@ -42,8 +42,6 @@
   .memo b { color: #1f3347; }
   .chip { display: inline-block; background: #f3efe6; border: 1px solid #c9bfa8; border-radius: 6px; padding: 3px 8px; font-size: 12px; margin: 4px 6px 0 0; font-family: monospace; }
   .chip .x { color: #8b1a1a; cursor: pointer; font-weight: bold; margin-left: 6px; }
-  #edPhotoBox { width: 200px; aspect-ratio: 4/3; background: #ebe5d8; border: 1px dashed #c9bfa8; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #8a7f68; font-size: 13px; margin-top: 8px; }
-  #edPhotoBox img { width: 100%; height: 100%; object-fit: contain; }
   a { color: #8b1a1a; }
 </style>
 </head>
@@ -54,9 +52,8 @@
   <div class="memo">
     <b>Правила:</b><br>
     • CSV → «Разобрать» → «+ фото лота» → «Опубликовать». Всё само, поле очищается после публикации.<br>
-    • Импортёр сам видит, есть ли статья: существующая статья НЕ перезаписывается, только пополняется галерея. Помнить ничего не нужно.<br>
-    • ✕ у award-строки — принудительно пропустить/обновить статью (обычно не нужно).<br>
-    • Правки текста и фото — в «Редакторе».<br>
+    • Существующая статья НЕ перезаписывается и НЕ переименовывается лотами. Помнить ничего не нужно.<br>
+    • Правки текста и фото — в редакторе (editor.html).<br>
     • Сайт обновляется 1–3 минуты.
   </div>
 
@@ -84,28 +81,12 @@
   <h2>5. Сервис</h2>
   <button class="gray" id="scanBtn">Просканировать репозиторий → внести/выверить награды в каталоге</button>
   <div class="status" id="scanStatus"></div>
-  <p class="hint">Найдёт все папки наград, внесёт новые и обновит названия существующих из заголовков страниц.</p>
+  <p class="hint">Найдёт все папки наград, внесёт новые и вернёт названия из заголовков статей (если лот их переименовал).</p>
 
   <label style="margin-top:16px">Папка награды для чистки галереи</label>
   <input type="text" id="cleanPath" placeholder="europe/germany/.../slug/">
   <button class="gray" id="cleanBtn">Почистить галерею</button>
   <div class="status" id="cleanStatus"></div>
-
-  <h2>6. Редактор статьи</h2>
-  <label>Награда</label>
-  <select id="edSelect"></select>
-  <button class="gray" id="edLoad">Загрузить статью</button>
-  <div class="status" id="edStatus"></div>
-  <div id="edBody" style="display:none">
-    <label style="margin-top:12px">Главное фото</label>
-    <div id="edPhotoBox">нет фото</div>
-    <button class="gray small" id="edPhotoBtn">Новое фото</button>
-    <input type="file" id="edPhoto" accept="image/*" hidden>
-    <label style="margin-top:12px">Текст статьи (абзацы разделяйте пустой строкой)</label>
-    <textarea id="edText" style="min-height:260px"></textarea>
-    <button id="edSave">Сохранить</button>
-    <p class="hint">Меняются только текст и главное фото. Галерея и лоты не трогаются.</p>
-  </div>
 
 </main>
 <script>
@@ -255,7 +236,6 @@
       else { good++; tmp.push(rec); }
     }
 
-    // узнаём пути стран и проверяем существование статей
     if (tok() && tmp.length) {
       try {
         const { src } = await loadCat();
@@ -268,10 +248,10 @@
           if (rec.type === "award") {
             const ij = await ghGet(rec.path + "index.html");
             rec.exists = !!ij;
-            if (rec.exists) rec.skip = true; // защищаем существующую статью
+            if (rec.exists) rec.skip = true;
           }
         }
-      } catch (e) { /* без токена — просто покажем строки */ }
+      } catch (e) { }
     } else {
       for (const rec of tmp) rec.path = "europe/" + rec.country + "/" + (rec.state ? rec.state + "/" : "") + rec.award + "/";
     }
@@ -509,12 +489,18 @@
       const recs = groups[path];
       const any = recs[0];
       const award = recs.find(r => r.type === "award");
-      const title = (award || any).title;
       const node = ensureNode(ex.cat, any.country, any.state, any.country_ru, any.state_ru);
       if (!node.awards) node.awards = [];
       const exAw = node.awards.find(a => a.slug === any.award);
-      if (!exAw) { node.awards.push({ title, slug: any.award }); changes.push("добавлена: " + title); }
-      else if (exAw.title !== title) { exAw.title = title; changes.push("название обновлено: " + title); }
+      if (!exAw) {
+        const t = (award || any).title;
+        node.awards.push({ title: t, slug: any.award });
+        changes.push("добавлена: " + t);
+      } else if (award && exAw.title !== award.title) {
+        // название меняет ТОЛЬКО award-строка, лоты — никогда
+        exAw.title = award.title;
+        changes.push("название обновлено: " + award.title);
+      }
     }
     if (!changes.length) return [];
     await saveCatalog(src, ex, ex.cat, sha, "Каталог: " + changes.join("; "));
@@ -559,7 +545,7 @@
       }
       if (added || renamed) {
         await saveCatalog(src, ex, ex.cat, sha, "Скан: +" + added + ", названий " + renamed);
-        show("scanStatus", "ok", "✅ Найдено: " + found.length + ". Добавлено: " + added + ", выверено: " + renamed + ".");
+        show("scanStatus", "ok", "✅ Найдено: " + found.length + ". Добавлено: " + added + ", названий выверено: " + renamed + ".");
       } else show("scanStatus", "ok", "Найдено: " + found.length + ". Всё в каталоге.");
     } catch (e) { show("scanStatus", "err", "Ошибка: " + e.message); }
     $("scanBtn").disabled = false;
@@ -582,16 +568,13 @@
       }
       const groups = {};
       for (const rec of active) (groups[rec.path] = groups[rec.path] || []).push(rec);
-      // учтём и пропущенные award-строки: их лоты должны пополнить галерею
-      for (const rec of parsed.filter(r => r.skip && r.type === "award")) {
-        // ничего не публикуем по award, но лоты той же награды уже в active
-      }
 
       for (const path of Object.keys(groups)) {
         const recs = groups[path];
         const award = recs.find(r => r.type === "award");
         const lots = recs.filter(r => r.type === "lot");
-        const title = (award || lots[0]).title;
+        // название статьи для крошек лотов: из существующей статьи, не из лота
+        let title = (award || lots[0]).title;
 
         const listing = await ghGet(path);
         const files = Array.isArray(listing) ? listing.map(f => f.name) : [];
@@ -616,6 +599,8 @@
           const j = await ghGet(path + "index.html");
           indexSha = j.sha; indexHtml = b64text(j.content);
           [...indexHtml.matchAll(/<img src="([^"]+\.(?:jpe?g|png|webp|gif))"/gi)].forEach(x => usedPhotos.add(x[1]));
+          const hm = indexHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+          if (hm) title = hm[1].replace(/<[^>]+>/g, "").trim(); // настоящее название награды
         }
         const freeImages = files.filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f) && !usedPhotos.has(f)).sort();
 
@@ -665,8 +650,8 @@
           const mainPhoto = award.photoList.length ? award.photoList[0].name
             : (plan.length && plan[0].rec.photoList.length ? plan[0].rec.photoList[0].name : null);
           show("pubStatus", "ok", "Создаю статью…");
-          await putText(path + "index.html", awardHTML(award, plan, mainPhoto, []), "Награда: " + title);
-          res.innerHTML += '<div class="row"><span class="tag award">статья</span>' + link(SITE + path, esc(title)) + "</div>";
+          await putText(path + "index.html", awardHTML(award, plan, mainPhoto, []), "Награда: " + award.title);
+          res.innerHTML += '<div class="row"><span class="tag award">статья</span>' + link(SITE + path, esc(award.title)) + "</div>";
         } else if (hasIndex && plan.length) {
           show("pubStatus", "ok", "Пополняю галерею (статья сохранена)…");
           await putText(path + "index.html", mergeGallery(indexHtml, plan), "Галерея: +" + plan.filter(l => !l.update).length, indexSha);
@@ -716,77 +701,6 @@
       await putText(path + "index.html", html, "Чистка галереи: " + removed, j.sha);
       show("cleanStatus", "ok", "✅ Убрано: " + removed + ". Осталось: " + cleaned.length + ".");
     } catch (e) { show("cleanStatus", "err", "Ошибка: " + e.message); }
-  };
-
-  // ---------- редактор ----------
-  let edPath = null, edHtml = null, edNewPhoto = null;
-  async function loadCatalogList() {
-    const { src } = await loadCat();
-    const ex = extractCatalog(src);
-    const sel = $("edSelect"); sel.innerHTML = "";
-    function walk(nodes, trail) {
-      for (const n of nodes) {
-        const t = trail.concat(n.title);
-        if (n.awards) for (const a of n.awards) {
-          const o = document.createElement("option");
-          o.value = n.path + "/" + a.slug + "/"; o.textContent = t.join(" → ") + " → " + a.title;
-          sel.appendChild(o);
-        }
-        if (n.entries) walk(n.entries, t);
-      }
-    }
-    for (const c of ex.cat) walk(c.entries || [], [c.title]);
-  }
-  $("edLoad").onclick = async () => {
-    if (!tok()) return show("edStatus", "err", "Нет токена.");
-    try {
-      await loadCatalogList();
-      edPath = $("edSelect").value;
-      if (!edPath) return show("edStatus", "err", "Список пуст — просканируйте.");
-      const j = await ghGet(edPath + "index.html");
-      if (!j) return show("edStatus", "err", "Статья не найдена.");
-      edHtml = b64text(j.content); edNewPhoto = null;
-      const tm = edHtml.match(/<div class="photo-caption">[\s\S]*?<\/div>\s*([\s\S]*?)\s*<h2>/);
-      $("edText").value = tm ? [...tm[1].matchAll(/<p>([\s\S]*?)<\/p>/g)].map(x => x[1].replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"')).join("\n\n") : "";
-      const pm = edHtml.match(/<div class="main-photo-box">([\s\S]*?)<\/div>/);
-      const im = pm && pm[1].match(/<img src="([^"]+)"/);
-      $("edPhotoBox").innerHTML = im ? '<img src="' + im[1] + '">' : "нет фото";
-      $("edBody").style.display = "block";
-      show("edStatus", "ok", "Загружено: " + edPath);
-    } catch (e) { show("edStatus", "err", "Ошибка: " + e.message); }
-  };
-  $("edPhotoBtn").onclick = () => $("edPhoto").click();
-  $("edPhoto").onchange = () => {
-    const f = $("edPhoto").files[0]; if (!f) return;
-    edNewPhoto = f;
-    const rd = new FileReader();
-    rd.onload = () => { $("edPhotoBox").innerHTML = '<img src="' + rd.result + '">'; };
-    rd.readAsDataURL(f);
-  };
-  $("edSave").onclick = async () => {
-    if (!edPath || !edHtml) return show("edStatus", "err", "Сначала загрузите статью.");
-    try {
-      let photoName = null;
-      const pm = edHtml.match(/<div class="main-photo-box">([\s\S]*?)<\/div>/);
-      const im = pm && pm[1].match(/<img src="([^"]+)"/);
-      if (im) photoName = im[1];
-      if (edNewPhoto) {
-        photoName = edNewPhoto.name;
-        show("edStatus", "ok", "Загружаю фото…");
-        const b64 = await fileB64(edNewPhoto);
-        const old = await ghGet(edPath + photoName);
-        await ghPut(edPath + photoName, b64, "Фото статьи: " + photoName, old ? old.sha : null);
-      }
-      let html = edHtml;
-      if (photoName) html = html.replace(/<div class="main-photo-box">[\s\S]*?<\/div>/,
-        '<div class="main-photo-box"><img src="' + esc(photoName) + '" alt="" onerror="this.parentNode.textContent=\'Фото загружается\'"></div>');
-      html = html.replace(/(<div class="photo-caption">[\s\S]*?<\/div>\s*)[\s\S]*?(\s*<h2>)/, "$1\n  " + paras($("edText").value) + "$2");
-      show("edStatus", "ok", "Сохраняю…");
-      const j = await ghGet(edPath + "index.html");
-      await putText(edPath + "index.html", html, "Правка: " + edPath, j.sha);
-      edHtml = html; edNewPhoto = null;
-      show("edStatus", "ok", "✅ Сохранено. Галерея и лоты не тронуты.");
-    } catch (e) { show("edStatus", "err", "Ошибка: " + e.message); }
   };
 })();
 </script>
