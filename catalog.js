@@ -199,6 +199,14 @@ const catalog = [
           {
             "title": "Крымская медаль (1854)",
             "slug": "crimea-medal"
+          },
+          {
+            "title": "Медаль за общую службу в Африке (1902)",
+            "slug": "africa-general-service-medal-1902"
+          },
+          {
+            "title": "Медаль за общую службу на флоте (1915)",
+            "slug": "naval-general-service-medal-1915"
           }
         ]
       }
