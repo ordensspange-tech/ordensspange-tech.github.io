@@ -49,7 +49,7 @@
   <div class="memo">
     <b>Правила:</b><br>
     • CSV → «Разобрать» → «+ фото лота» → «Опубликовать». Всё само.<br>
-    • Правки текста и главного фото существующей статьи — в «Редакторе» внизу, НЕ через CSV.<br>
+    • Правки текста и фото существующей статьи — в «Редакторе», НЕ через CSV.<br>
     • Повторная публикация безопасна: лот узнаётся по ссылке аукциона.<br>
     • Ссылки открываются в новой вкладке. Сайт обновляется 1–3 минуты.
   </div>
@@ -76,9 +76,9 @@
   <div id="result"></div>
 
   <h2>5. Сервис</h2>
-  <button class="gray" id="scanBtn">Просканировать репозиторий → внести все награды в каталог</button>
+  <button class="gray" id="scanBtn">Просканировать репозиторий → внести/выверить награды в каталоге</button>
   <div class="status" id="scanStatus"></div>
-  <p class="hint">Найдёт все папки наград в europe/ и внесёт в списки стран.</p>
+  <p class="hint">Найдёт все папки наград, внесёт новые и обновит названия существующих из заголовков страниц.</p>
 
   <label style="margin-top:16px">Папка награды для чистки галереи</label>
   <input type="text" id="cleanPath" placeholder="europe/germany/.../slug/">
@@ -263,11 +263,10 @@
   @media (max-width: 600px) { header .logo { font-size: 22px; } h1 { font-size: 20px; } h2 { font-size: 17px; } p { font-size: 15px; } .gallery { grid-template-columns: repeat(3, 1fr); } }`;
 
   const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const js = s => String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
   const paras = s => String(s || "").split(/\n+/).filter(x => x.trim()).map(x => "<p>" + esc(x.trim()) + "</p>").join("\n  ");
   const up = n => "../".repeat(n);
-  const STATE_RU = { bavaria:"Бавария", hanover:"Ганновер", saxony:"Саксония", baden:"Баден", anhalt:"Ангальт", brunswick:"Брауншвейг", frankfurt:"Франкфурт", prussia:"Пруссия", wurttemberg:"Вюртемберг", "hanseatic-cities":"Ганзейские города", mecklenburg:"Мекленбург", hesse:"Гессен", oldenburg:"Ольденбург", hohenzollern:"Гогенцоллерн", lippe:"Липпе", waldeck:"Вальдек", schaumburg:"Шаумбург", reuss:"Ройсс", schwarzburg:"Шварцбург" };
-  const COUNTRY_RU = { germany:"Германия", france:"Франция", uk:"Великобритания", "austria-hungary":"Австро-Венгрия" };
+  const STATE_RU = { bavaria:"Бавария", hanover:"Ганновер", saxony:"Саксония", baden:"Баден", anhalt:"Ангальт", brunswick:"Брауншвейг", frankfurt:"Франкфурт", prussia:"Пруссия", wurttemberg:"Вюртемберг", "hanseatic-cities":"Ганзейские города", mecklenburg:"Мекленбург", hesse:"Гессен", "hesse-kassel":"Гессен-Кассель", "hesse-darmstadt":"Гессен-Дармштадт", oldenburg:"Ольденбург", hohenzollern:"Гогенцоллерн", lippe:"Липпе", waldeck:"Вальдек", schaumburg:"Шаумбург", reuss:"Ройсс", schwarzburg:"Шварцбург", weimar:"Саксен-Веймар", coburg:"Саксен-Кобург", meiningen:"Саксен-Мейнинген", altenburg:"Саксен-Альтенбург" };
+  const COUNTRY_RU = { germany:"Германские государства", france:"Франция", uk:"Великобритания", "austria-hungary":"Австро-Венгрия", bulgaria:"Болгария", russia:"Россия", italy:"Италия", spain:"Испания", belgium:"Бельгия", netherlands:"Нидерланды", denmark:"Дания", sweden:"Швеция", norway:"Норвегия", romania:"Румыния", serbia:"Сербия", greece:"Греция", portugal:"Португалия", poland:"Польша", finland:"Финляндия" };
 
   function crumbsAward(rec) {
     const u = up(rec.state ? 4 : 3);
@@ -399,109 +398,83 @@
     return html.replace(gm[0], '<div class="gallery">' + inner + "\n  </div>");
   }
 
-  // ---------- автокаталог ----------
-  function blockFrom(src, startIdx) {
-    let start = src.lastIndexOf("{", startIdx);
-    let depth = 0, end = -1;
+  // ---------- каталог (JSON) ----------
+  function extractCatalog(src) {
+    const key = "const catalog =";
+    const ki = src.indexOf(key);
+    if (ki === -1) throw new Error("const catalog не найден");
+    const start = src.indexOf("[", ki);
+    let depth = 0, inStr = false, escp = false, end = -1;
     for (let i = start; i < src.length; i++) {
-      if (src[i] === "{") depth++;
-      else if (src[i] === "}") { depth--; if (depth === 0) { end = i; break; } }
-    }
-    if (end === -1) return null;
-    return { start, end, body: src.slice(start, end + 1) };
-  }
-  function findNodeBlock(src, path) {
-    const ki = src.indexOf('path: "' + path + '"');
-    if (ki === -1) return null;
-    return blockFrom(src, ki);
-  }
-  function findContinent(src, id) {
-    const ki = src.indexOf('id: "' + id + '"');
-    if (ki === -1) return null;
-    return blockFrom(src, ki);
-  }
-  function insertIntoEntries(src, block, objText) {
-    const body = block.body;
-    const ei = body.indexOf("entries: [");
-    if (ei === -1) {
-      let newBody = body.slice(0, body.length - 1).trimEnd();
-      if (!newBody.endsWith(",")) newBody += ",";
-      newBody += '\n        entries: [\n          ' + objText + '\n        ]\n      }';
-      return src.slice(0, block.start) + newBody + src.slice(block.end + 1);
-    }
-    const open = ei + "entries: [".length;
-    let depth = 0, close = -1;
-    for (let i = open; i < body.length; i++) {
-      if (body[i] === "[") depth++;
-      else if (body[i] === "]") { if (depth === 0) { close = i; break; } depth--; }
-    }
-    if (close === -1) return src;
-    const inner = body.slice(open, close).trim();
-    const insert = inner ? ",\n          " + objText : "\n          " + objText + "\n        ";
-    const newBody = body.slice(0, close) + insert + body.slice(close);
-    return src.slice(0, block.start) + newBody + src.slice(block.end + 1);
-  }
-  function addAwardToNode(src, block, title, slug) {
-    const body = block.body;
-    if (body.indexOf('slug: "' + slug + '"') !== -1) return src;
-    const entry = '{ title: "' + js(title) + '", slug: "' + js(slug) + '" }';
-    const ai = body.indexOf("awards: [");
-    let newBody;
-    if (ai === -1) {
-      newBody = body.slice(0, body.length - 1).trimEnd();
-      if (!newBody.endsWith(",")) newBody += ",";
-      newBody += '\n            awards: [\n              ' + entry + '\n            ]\n          }';
-    } else {
-      const open = ai + "awards: [".length;
-      let depth = 0, close = -1;
-      for (let i = open; i < body.length; i++) {
-        if (body[i] === "[") depth++;
-        else if (body[i] === "]") { if (depth === 0) { close = i; break; } depth--; }
+      const ch = src[i];
+      if (inStr) {
+        if (escp) escp = false;
+        else if (ch === "\\") escp = true;
+        else if (ch === '"') inStr = false;
+        continue;
       }
-      if (close === -1) return src;
-      const inner = body.slice(open, close).trim();
-      const insert = inner ? ",\n              " + entry : "\n              " + entry + "\n            ";
-      newBody = body.slice(0, close) + insert + body.slice(close);
+      if (ch === '"') inStr = true;
+      else if (ch === "[") depth++;
+      else if (ch === "]") { depth--; if (depth === 0) { end = i; break; } }
     }
-    return src.slice(0, block.start) + newBody + src.slice(block.end + 1);
+    if (end === -1) throw new Error("массив catalog не закрыт");
+    return { cat: JSON.parse(src.slice(start, end + 1)), start, end };
   }
-  function ensureNode(src, country, state, countryRu, stateRu) {
+  function saveCatalog(src, ex, cat, sha, msg) {
+    const newSrc = src.slice(0, ex.start) + JSON.stringify(cat, null, 2) + src.slice(ex.end + 1);
+    return putText("catalog.js", newSrc, msg, sha);
+  }
+  function findNode(cat, path) {
+    function walk(nodes) {
+      for (const n of nodes) {
+        if (n.path === path) return n;
+        if (n.entries) { const r = walk(n.entries); if (r) return r; }
+      }
+      return null;
+    }
+    for (const c of cat) { const r = walk(c.entries || []); if (r) return r; }
+    return null;
+  }
+  function ensureNode(cat, country, state, countryRu, stateRu) {
+    const europe = cat.find(c => c.id === "europe");
     const nodePath = "europe/" + country + (state ? "/" + state : "");
-    if (findNodeBlock(src, nodePath)) return src;
+    let node = findNode(cat, nodePath);
+    if (node) return node;
     if (country === "germany" && state) {
-      let g = findNodeBlock(src, "europe/germany");
+      let g = findNode(cat, "europe/germany");
       if (!g) {
-        const eu = findContinent(src, "europe");
-        if (!eu) throw new Error("Европа не найдена");
-        src = insertIntoEntries(src, eu, '{\n        type: "group", title: "Германские государства", path: "europe/germany", flag: "germany",\n        entries: []\n      }');
-        g = findNodeBlock(src, "europe/germany");
+        g = { type: "country", title: "Германские государства", path: "europe/germany", flag: "germany", entries: [] };
+        europe.entries.push(g);
       }
-      return insertIntoEntries(src, g, '{ type: "state", title: "' + js(stateRu || STATE_RU[state] || state) + '", path: "' + nodePath + '", flag: "' + js(state) + '", awards: [] }');
+      if (!g.entries) g.entries = [];
+      node = { type: "state", title: stateRu || STATE_RU[state] || state, path: nodePath, flag: state, awards: [] };
+      g.entries.push(node);
+      return node;
     }
-    const eu = findContinent(src, "europe");
-    if (!eu) throw new Error("Европа не найдена");
-    return insertIntoEntries(src, eu, '{ type: "country", title: "' + js(countryRu || COUNTRY_RU[country] || country) + '", path: "' + nodePath + '", flag: "' + js(country) + '", awards: [] }');
+    node = { type: "country", title: countryRu || COUNTRY_RU[country] || country, path: nodePath, flag: country, awards: [] };
+    europe.entries.push(node);
+    return node;
   }
+
   async function updateCatalog(groups) {
     const j = await ghGet("catalog.js");
     if (!j) throw new Error("catalog.js не найден");
-    let src = b64text(j.content);
+    const src = b64text(j.content);
+    const ex = extractCatalog(src);
     const changes = [];
     for (const path of Object.keys(groups)) {
       const recs = groups[path];
       const any = recs[0];
       const award = recs.find(r => r.type === "award");
       const title = (award || any).title;
-      src = ensureNode(src, any.country, any.state, any.country_ru, any.state_ru);
-      const nodePath = "europe/" + any.country + (any.state ? "/" + any.state : "");
-      const block = findNodeBlock(src, nodePath);
-      if (!block) throw new Error("узел " + nodePath + " не создан");
-      const before = src;
-      src = addAwardToNode(src, block, title, any.award);
-      if (src !== before) changes.push("добавлена: " + title);
+      const node = ensureNode(ex.cat, any.country, any.state, any.country_ru, any.state_ru);
+      if (!node.awards) node.awards = [];
+      const exAw = node.awards.find(a => a.slug === any.award);
+      if (!exAw) { node.awards.push({ title, slug: any.award }); changes.push("добавлена: " + title); }
+      else if (exAw.title !== title) { exAw.title = title; changes.push("название обновлено: " + title); }
     }
     if (!changes.length) return [];
-    await putText("catalog.js", src, "Каталог: " + changes.join("; "), j.sha);
+    await saveCatalog(src, ex, ex.cat, j.sha, "Каталог: " + changes.join("; "));
     return changes;
   }
 
@@ -517,7 +490,6 @@
         if (!Array.isArray(list)) return;
         const subs = list.filter(f => f.type === "dir");
         const hasIndex = list.some(f => f.name === "index.html");
-        // награда = папка с index.html и БЕЗ вложенных папок, глубже страны
         if (hasIndex && subs.length === 0 && depth >= 2) {
           const parts = dir.split("/");
           const country = parts[1];
@@ -531,8 +503,9 @@
       await walk("europe", 1);
 
       const j = await ghGet("catalog.js");
-      let src = b64text(j.content);
-      let added = 0;
+      const src = b64text(j.content);
+      const ex = extractCatalog(src);
+      let added = 0, renamed = 0;
       for (const f of found) {
         let title = f.slug;
         try {
@@ -541,19 +514,17 @@
           const hm = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
           if (hm) title = hm[1].replace(/<[^>]+>/g, "").trim();
         } catch (e) { }
-        src = ensureNode(src, f.country, f.state, "", "");
-        const nodePath = "europe/" + f.country + (f.state ? "/" + f.state : "");
-        const block = findNodeBlock(src, nodePath);
-        if (!block) continue;
-        const before = src;
-        src = addAwardToNode(src, block, title, f.slug);
-        if (src !== before) added++;
+        const node = ensureNode(ex.cat, f.country, f.state, "", "");
+        if (!node.awards) node.awards = [];
+        const exAw = node.awards.find(a => a.slug === f.slug);
+        if (!exAw) { node.awards.push({ title, slug: f.slug }); added++; }
+        else if (exAw.title !== title) { exAw.title = title; renamed++; }
       }
-      if (added) {
-        await putText("catalog.js", src, "Скан: добавлено наград " + added, j.sha);
-        show("scanStatus", "ok", "✅ Найдено наград: " + found.length + ", внесено: " + added + ". Списки обновятся через 1–3 минуты.");
+      if (added || renamed) {
+        await saveCatalog(src, ex, ex.cat, j.sha, "Скан: +" + added + " наград, названий обновлено " + renamed);
+        show("scanStatus", "ok", "✅ Найдено: " + found.length + ". Добавлено: " + added + ", названий выверено: " + renamed + ". Списки обновятся через 1–3 минуты.");
       } else {
-        show("scanStatus", "ok", "Найдено наград: " + found.length + ". Все уже в каталоге.");
+        show("scanStatus", "ok", "Найдено: " + found.length + ". Всё уже в каталоге и названия совпадают.");
       }
     } catch (e) {
       show("scanStatus", "err", "Ошибка: " + e.message);
@@ -738,12 +709,11 @@
   };
 
   // ---------- редактор ----------
-  let edPath = null, edHtml = null, edSha = null, edNewPhoto = null;
+  let edPath = null, edHtml = null, edNewPhoto = null;
 
   async function loadCatalogList() {
     const j = await ghGet("catalog.js");
-    const src = b64text(j.content);
-    const cat = (new Function(src + "\nreturn catalog;"))();
+    const ex = extractCatalog(b64text(j.content));
     const sel = $("edSelect");
     sel.innerHTML = "";
     function walk(nodes, trail) {
@@ -758,19 +728,18 @@
         if (n.entries) walk(n.entries, t);
       }
     }
-    for (const c of cat) walk(c.entries || [], [c.title]);
+    for (const c of ex.cat) walk(c.entries || [], [c.title]);
   }
 
   $("edLoad").onclick = async () => {
     if (!tok()) return show("edStatus", "err", "Нет токена.");
     try {
-      if (!$("edSelect").options.length) await loadCatalogList();
+      await loadCatalogList();
       edPath = $("edSelect").value;
       if (!edPath) return show("edStatus", "err", "Список пуст — сначала просканируйте репозиторий.");
       const j = await ghGet(edPath + "index.html");
       if (!j) return show("edStatus", "err", "Статья не найдена.");
-      edHtml = b64text(j.content); edSha = j.sha; edNewPhoto = null;
-      // текст: абзацы между photo-caption и <h2>
+      edHtml = b64text(j.content); edNewPhoto = null;
       const tm = edHtml.match(/<div class="photo-caption">[\s\S]*?<\/div>\s*([\s\S]*?)\s*<h2>/);
       const text = tm ? [...tm[1].matchAll(/<p>([\s\S]*?)<\/p>/g)].map(x => x[1].replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"')).join("\n\n") : "";
       $("edText").value = text;
@@ -807,12 +776,10 @@
         await ghPut(edPath + photoName, b64, "Фото статьи: " + photoName, old ? old.sha : null);
       }
       let html = edHtml;
-      // главное фото
       if (photoName) {
         html = html.replace(/<div class="main-photo-box">[\s\S]*?<\/div>/,
           '<div class="main-photo-box"><img src="' + esc(photoName) + '" alt="" onerror="this.parentNode.textContent=\'Фото загружается\'"></div>');
       }
-      // текст
       const newText = paras($("edText").value);
       html = html.replace(/(<div class="photo-caption">[\s\S]*?<\/div>\s*)[\s\S]*?(\s*<h2>)/, "$1\n  " + newText + "$2");
       show("edStatus", "ok", "Сохраняю…");
