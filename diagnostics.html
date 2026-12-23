@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Диагностика — Sammler Awards</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; line-height: 1.5; color: #222; background: #f7f5f0; }
+  header { background: #2b2b2b; color: #f7f5f0; padding: 16px; text-align: center; }
+  main { max-width: 900px; margin: 20px auto 48px; padding: 0 16px; }
+  button { background: #8b1a1a; color: #fff; border: 0; border-radius: 6px; padding: 12px 20px; font-size: 16px; font-family: Georgia, serif; }
+  .status { margin: 12px 0; padding: 10px 12px; border-radius: 6px; font-size: 14px; display: none; }
+  .status.ok { display: block; background: #e6f0e0; border: 1px solid #9dbb8a; color: #3d5c2a; }
+  .status.err { display: block; background: #f6e3e0; border: 1px solid #cf9a90; color: #7c2d1f; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+  th, td { border: 1px solid #e0d9cc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #efe9dc; }
+  .bad { color: #b3261e; font-weight: bold; }
+  .ok { color: #3d5c2a; }
+  .path { font-family: monospace; font-size: 11px; color: #777; word-break: break-all; }
+  a { color: #8b1a1a; }
+</style>
+</head>
+<body>
+<header><div style="font-size:22px;font-weight:bold">Sammler Awards — Диагностика</div></header>
+<main>
+  <p>Проверит все награды каталога: есть ли страница, главное фото, лоты. Ничего не меняет.</p>
+  <button id="run">Запустить диагностику</button>
+  <div class="status" id="st"></div>
+  <div id="out"></div>
+</main>
+<script>
+(function () {
+  const REPO = "ordensspange-tech/ordensspange-tech.github.io";
+  const API = "https://api.github.com/repos/" + REPO + "/contents/";
+  const SITE = "https://ordensspange-tech.github.io/";
+  const tok = () => localStorage.getItem("saToken") || "";
+  const H = () => ({ Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json" });
+  const $ = id => document.getElementById(id);
+  function show(cls, t) { const e = $("st"); e.className = "status " + cls; e.textContent = t; }
+  async function ghGet(p) {
+    const r = await fetch(API + p + "?ref=main&t=" + Date.now(), { headers: H() });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("GET " + p + " → " + r.status);
+    return r.json();
+  }
+  const b64text = s => decodeURIComponent(escape(atob(String(s).replace(/\n/g, ""))));
+  function extractCatalog(src) {
+    const ki = src.indexOf("const catalog =");
+    const start = src.indexOf("[", ki);
+    let d = 0, inStr = false, esc = false, end = -1;
+    for (let i = start; i < src.length; i++) {
+      const c = src[i];
+      if (inStr) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true;
+      else if (c === "[") d++;
+      else if (c === "]") { d--; if (!d) { end = i; break; } }
+    }
+    return JSON.parse(src.slice(start, end + 1));
+  }
+
+  $("run").onclick = async () => {
+    if (!tok()) return show("err", "Нет токена. Откройте импортёр, сохраните ключ, вернитесь сюда.");
+    $("run").disabled = true;
+    show("ok", "Читаю каталог…");
+    try {
+      const cj = await ghGet("catalog.js");
+      const cat = extractCatalog(b64text(cj.content));
+      const awards = [];
+      (function walk(nodes, trail) {
+        for (const n of nodes) {
+          const t = trail.concat(n.title);
+          if (n.awards) for (const a of n.awards) awards.push({ path: n.path + "/" + a.slug + "/", title: a.title, where: t.join(" → ") });
+          if (n.entries) walk(n.entries, t);
+        }
+      })(cat.flatMap(c => c.entries || []), []);
+
+      let rows = "", problems = 0;
+      for (let i = 0; i < awards.length; i++) {
+        const a = awards[i];
+        show("ok", "Проверяю " + (i + 1) + "/" + awards.length + ": " + a.title);
+        let page = "—", photo = "—", lots = "—", note = [];
+        const list = await ghGet(a.path);
+        if (!Array.isArray(list)) {
+          page = '<span class="bad">НЕТ</span>';
+          note.push("нет папки/страницы");
+        } else {
+          const names = list.map(f => f.name);
+          const hasIndex = names.includes("index.html");
+          page = hasIndex ? '<span class="ok">есть</span>' : '<span class="bad">НЕТ</span>';
+          if (!hasIndex) note.push("нет index.html");
+          const imgs = names.filter(n => /\.(jpe?g|png|webp|gif)$/i.test(n));
+          photo = imgs.length ? '<span class="ok">' + imgs.length + '</span>' : '<span class="bad">НЕТ</span>';
+          if (!imgs.length) note.push("нет фото");
+          const lotN = names.filter(n => /^lot-\d+\.html$/.test(n)).length;
+          lots = lotN ? lotN : '<span class="bad">0</span>';
+          if (!lotN) note.push("нет лотов");
+        }
+        if (note.length) problems++;
+        rows += "<tr><td>" + a.where + "<br><b>" + a.title + "</b><div class='path'>" + a.path + "</div></td>" +
+          "<td>" + page + "</td><td>" + photo + "</td><td>" + lots + "</td>" +
+          "<td>" + (note.length ? '<span class="bad">' + note.join(", ") + "</span>" : '<span class="ok">ок</span>') + "</td>" +
+          "<td><a href='" + SITE + a.path + "' target='_blank'>открыть</a></td></tr>";
+      }
+      $("out").innerHTML = "<p>Всего наград: <b>" + awards.length + "</b>, с проблемами: <b class='bad'>" + problems + "</b></p>" +
+        "<table><tr><th>Награда</th><th>Страница</th><th>Фото</th><th>Лоты</th><th>Проблемы</th><th></th></tr>" + rows + "</table>";
+      show("ok", "Готово. Проблемных: " + problems + " из " + awards.length + ".");
+    } catch (e) {
+      show("err", "Ошибка: " + e.message);
+    }
+    $("run").disabled = false;
+  };
+})();
+</script>
+</body>
+</html>
