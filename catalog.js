@@ -209,8 +209,32 @@ const catalog = [
             "slug": "naval-general-service-medal-1915"
           },
           {
-            "title": "Медаль за общую службу (1918)",
+            "title": "Медаль за общую службу (1918) с планками «CYPRUS» и «NEAR EAST»",
             "slug": "general-service-medal-1918"
+          }
+        ]
+      },
+      {
+        "type": "country",
+        "title": "Люксембург",
+        "path": "europe/luxembourg",
+        "flag": "luxembourg",
+        "awards": [
+          {
+            "title": "Орден Дубовой короны",
+            "slug": "order-of-the-oak-crown"
+          }
+        ]
+      },
+      {
+        "type": "country",
+        "title": "Австрия",
+        "path": "europe/austria",
+        "flag": "austria",
+        "awards": [
+          {
+            "title": "Орден Елизаветы",
+            "slug": "order-of-elizabeth"
           }
         ]
       }
