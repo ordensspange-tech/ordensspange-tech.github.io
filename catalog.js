@@ -290,6 +290,18 @@ const catalog = [
             "slug": "medal-for-irreproachable-service-in-the-police"
           }
         ]
+      },
+      {
+        "type": "country",
+        "title": "Боливия",
+        "path": "europe/bolivia",
+        "flag": "bolivia",
+        "awards": [
+          {
+            "title": "Национальный орден Кондора Анд",
+            "slug": "national-order-of-the-condor-of-the-andes"
+          }
+        ]
       }
     ]
   },
