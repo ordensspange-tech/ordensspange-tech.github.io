@@ -185,6 +185,18 @@ const catalog = [
             "slug": "mexico-expedition-medal"
           }
         ]
+      },
+      {
+        "type": "country",
+        "title": "Великобритания",
+        "path": "europe/united-kingdom",
+        "flag": "united-kingdom",
+        "awards": [
+          {
+            "title": "Медаль за общую службу в Индии (1854)",
+            "slug": "india-general-service-medal-1854"
+          }
+        ]
       }
     ]
   },
