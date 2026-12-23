@@ -10,10 +10,12 @@
   body { font-family: Georgia, serif; line-height: 1.5; color: #222; background: #f7f5f0; }
   header { background: #2b2b2b; color: #f7f5f0; padding: 16px; text-align: center; }
   main { max-width: 900px; margin: 20px auto 48px; padding: 0 16px; }
+  h2 { font-size: 17px; margin: 22px 0 8px; border-bottom: 2px solid #d9d2c5; padding-bottom: 5px; }
   button { background: #8b1a1a; color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; font-size: 15px; font-family: Georgia, serif; margin: 4px 6px 4px 0; }
   button.gray { background: #6b6455; }
   button.small { padding: 5px 10px; font-size: 12px; }
   button:disabled { opacity: .5; }
+  select, input[type=text] { width: 100%; padding: 9px; font-size: 14px; border: 1px solid #c9bfa8; border-radius: 6px; background: #fff; margin-bottom: 6px; }
   .status { margin: 12px 0; padding: 10px 12px; border-radius: 6px; font-size: 14px; display: none; }
   .status.ok { display: block; background: #e6f0e0; border: 1px solid #9dbb8a; color: #3d5c2a; }
   .status.err { display: block; background: #f6e3e0; border: 1px solid #cf9a90; color: #7c2d1f; }
@@ -29,11 +31,23 @@
 <body>
 <header><div style="font-size:22px;font-weight:bold">Sammler Awards — Диагностика</div></header>
 <main>
-  <p>Проверка всех наград: страница, фото, лоты. Кнопки чинят найденное.</p>
   <button id="run">Запустить диагностику</button>
-  <button id="ghosts" class="gray" disabled>Удалить призраков из каталога</button>
+  <button id="ghosts" class="gray" disabled>Удалить призраков</button>
+  <button id="dedupe" class="gray">Удалить дубли стран/земель</button>
   <div class="status" id="st"></div>
   <div id="out"></div>
+
+  <h2>Слить награду (дубль → оригинал)</h2>
+  <p style="font-size:13px;color:#888">Лоты дубля переедут в оригинал, галерея пополнится, дубль исчезнет из списка.</p>
+  <button class="gray" id="mergeLoad">Загрузить список наград</button>
+  <div id="mergeBox" style="display:none">
+    <label style="font-size:13px;color:#555">Дубль (источник — его лоты переедут):</label>
+    <select id="mSrc"></select>
+    <label style="font-size:13px;color:#555">Оригинал (цель — куда переедут):</label>
+    <select id="mDst"></select>
+    <button id="mergeBtn">Слить</button>
+  </div>
+  <div class="status" id="mSt"></div>
 </main>
 <script>
 (function () {
@@ -43,7 +57,8 @@
   const tok = () => localStorage.getItem("saToken") || "";
   const H = () => ({ Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json" });
   const $ = id => document.getElementById(id);
-  function show(cls, t) { const e = $("st"); e.className = "status " + cls; e.textContent = t; }
+  function show(id, cls, t) { const e = $(id); e.className = "status " + cls; e.textContent = t; }
+  const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   async function ghGet(p) {
     const r = await fetch(API + p + "?ref=main&t=" + Date.now(), { headers: H() });
     if (r.status === 404) return null;
@@ -65,7 +80,6 @@
     rd.onerror = rej;
     rd.readAsDataURL(f);
   });
-  const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   function extractCatalog(src) {
     const ki = src.indexOf("const catalog =");
     const start = src.indexOf("[", ki);
@@ -79,41 +93,44 @@
     }
     return { cat: JSON.parse(src.slice(start, end + 1)), start, end };
   }
+  async function saveCat(src, ex, cat, sha, msg) {
+    const newSrc = src.slice(0, ex.start) + JSON.stringify(cat, null, 2) + src.slice(ex.end + 1);
+    await putText("catalog.js", newSrc, msg, sha);
+  }
+  function allAwards(cat) {
+    const out = [];
+    (function walk(nodes, trail) {
+      for (const n of nodes) {
+        const t = trail.concat(n.title);
+        if (n.awards) for (const a of n.awards) out.push({ path: n.path + "/" + a.slug + "/", title: a.title, where: t.join(" → "), slug: a.slug, node: n });
+        if (n.entries) walk(n.entries, t);
+      }
+    })(cat.flatMap(c => c.entries || []), []);
+    return out;
+  }
 
   let ghostList = [];
 
   $("run").onclick = async () => {
-    if (!tok()) return show("err", "Нет токена. Откройте импортёр, сохраните ключ, вернитесь сюда.");
+    if (!tok()) return show("st", "err", "Нет токена. Откройте импортёр, сохраните ключ, вернитесь.");
     $("run").disabled = true;
-    show("ok", "Читаю каталог…");
+    show("st", "ok", "Читаю каталог…");
     try {
       const cj = await ghGet("catalog.js");
-      const cat = extractCatalog(b64text(cj.content)).cat;
-      const awards = [];
-      (function walk(nodes, trail) {
-        for (const n of nodes) {
-          const t = trail.concat(n.title);
-          if (n.awards) for (const a of n.awards) awards.push({ path: n.path + "/" + a.slug + "/", title: a.title, where: t.join(" → "), slug: a.slug });
-          if (n.entries) walk(n.entries, t);
-        }
-      })(cat.flatMap(c => c.entries || []), []);
-
+      const awards = allAwards(extractCatalog(b64text(cj.content)).cat);
       ghostList = [];
       const out = $("out");
       out.innerHTML = "<p id='sum'></p><table><tr><th>Награда</th><th>Страница</th><th>Фото</th><th>Лоты</th><th>Проблемы</th><th>Действие</th></tr></table>";
       const table = out.querySelector("table");
       let problems = 0;
-
       for (let i = 0; i < awards.length; i++) {
         const a = awards[i];
-        show("ok", "Проверяю " + (i + 1) + "/" + awards.length + ": " + a.title);
-        let page, photo, lots, note = [];
-        let fixBtn = null, fixInput = null;
+        show("st", "ok", "Проверяю " + (i + 1) + "/" + awards.length + ": " + a.title);
+        let page, photo, lots, note = [], fixBtn = null, fixInput = null;
         const list = await ghGet(a.path);
         if (!Array.isArray(list)) {
           page = '<span class="bad">НЕТ</span>'; photo = "—"; lots = "—";
-          note.push("нет папки/страницы");
-          ghostList.push(a.slug);
+          note.push("нет папки/страницы"); ghostList.push(a.slug);
         } else {
           const names = list.map(f => f.name);
           const hasIndex = names.includes("index.html");
@@ -124,8 +141,7 @@
           if (!imgs.length) {
             note.push("нет фото");
             fixBtn = document.createElement("button");
-            fixBtn.className = "gray small";
-            fixBtn.textContent = "+ фото";
+            fixBtn.className = "gray small"; fixBtn.textContent = "+ фото";
             fixInput = document.createElement("input");
             fixInput.type = "file"; fixInput.accept = "image/*"; fixInput.multiple = true; fixInput.hidden = true;
             fixBtn.onclick = () => fixInput.click();
@@ -150,10 +166,8 @@
       }
       $("sum").innerHTML = "Всего: <b>" + awards.length + "</b>, с проблемами: <b class='bad'>" + problems + "</b>, призраков: <b>" + ghostList.length + "</b>";
       $("ghosts").disabled = ghostList.length === 0;
-      show("ok", "Готово. Проблемных: " + problems + ", призраков: " + ghostList.length + ".");
-    } catch (e) {
-      show("err", "Ошибка: " + e.message);
-    }
+      show("st", "ok", "Готово. Проблемных: " + problems + ", призраков: " + ghostList.length + ".");
+    } catch (e) { show("st", "err", "Ошибка: " + e.message); }
     $("run").disabled = false;
   };
 
@@ -166,19 +180,137 @@
       let removed = 0;
       (function walk(nodes) {
         for (const n of nodes) {
-          if (n.awards) {
-            const before = n.awards.length;
-            n.awards = n.awards.filter(a => !ghostList.includes(a.slug));
-            removed += before - n.awards.length;
-          }
+          if (n.awards) { const b = n.awards.length; n.awards = n.awards.filter(a => !ghostList.includes(a.slug)); removed += b - n.awards.length; }
           if (n.entries) walk(n.entries);
         }
       })(ex.cat);
-      const newSrc = src.slice(0, ex.start) + JSON.stringify(ex.cat, null, 2) + src.slice(ex.end + 1);
-      await putText("catalog.js", newSrc, "Удалены призраки: " + removed, cj.sha);
-      show("ok", "✅ Удалено призраков: " + removed + ". Запустите диагностику ещё раз.");
+      await saveCat(src, ex, ex.cat, cj.sha, "Удалены призраки: " + removed);
+      show("st", "ok", "✅ Удалено призраков: " + removed + ". Запустите диагностику ещё раз.");
       $("ghosts").disabled = true;
-    } catch (e) { show("err", "Ошибка: " + e.message); }
+    } catch (e) { show("st", "err", "Ошибка: " + e.message); }
+  };
+
+  $("dedupe").onclick = async () => {
+    try {
+      const cj = await ghGet("catalog.js");
+      const src = b64text(cj.content);
+      const ex = extractCatalog(src);
+      let merged = 0;
+      function dedupeList(list) {
+        const byTitle = {}, keep = [];
+        for (const n of list) {
+          if (n.entries) n.entries = dedupeList(n.entries);
+          const key = (n.title || "").trim().toLowerCase();
+          if (byTitle[key]) {
+            const t = byTitle[key];
+            if (n.awards) { if (!t.awards) t.awards = []; for (const a of n.awards) if (!t.awards.some(x => x.slug === a.slug)) t.awards.push(a); }
+            if (n.entries) { if (!t.entries) t.entries = []; for (const c of n.entries) if (!t.entries.some(x => x.title === c.title)) t.entries.push(c); }
+            merged++;
+          } else { byTitle[key] = n; keep.push(n); }
+        }
+        return keep;
+      }
+      for (const c of ex.cat) if (c.entries) c.entries = dedupeList(c.entries);
+      if (!merged) return show("st", "ok", "Дублей стран/земель нет.");
+      await saveCat(src, ex, ex.cat, cj.sha, "Слиты дубли стран: " + merged);
+      show("st", "ok", "✅ Дублей слито: " + merged + ".");
+    } catch (e) { show("st", "err", "Ошибка: " + e.message); }
+  };
+
+  // ---------- слияние наград ----------
+  let mAwards = [];
+  $("mergeLoad").onclick = async () => {
+    if (!tok()) return show("mSt", "err", "Нет токена.");
+    try {
+      const cj = await ghGet("catalog.js");
+      mAwards = allAwards(extractCatalog(b64text(cj.content)).cat);
+      for (const sel of [$("mSrc"), $("mDst")]) {
+        sel.innerHTML = "";
+        for (const a of mAwards) {
+          const o = document.createElement("option");
+          o.value = a.path; o.textContent = a.where + " → " + a.title;
+          sel.appendChild(o);
+        }
+      }
+      $("mergeBox").style.display = "block";
+      show("mSt", "ok", "Выберите дубля (сверху) и оригинал (снизу), нажмите «Слить».");
+    } catch (e) { show("mSt", "err", "Ошибка: " + e.message); }
+  };
+
+  $("mergeBtn").onclick = async () => {
+    const srcPath = $("mSrc").value, dstPath = $("mDst").value;
+    if (!srcPath || !dstPath || srcPath === dstPath) return show("mSt", "err", "Выберите разные награды.");
+    if (!confirm("Слить?\n\nДубль: " + srcPath + "\n→ Оригинал: " + dstPath + "\n\nЛоты дубля переедут в оригинал, дубль исчезнет из списка.")) return;
+    $("mergeBtn").disabled = true;
+    try {
+      const srcList = await ghGet(srcPath);
+      const dstList = await ghGet(dstPath);
+      if (!Array.isArray(srcList) || !Array.isArray(dstList)) throw new Error("папка не найдена");
+      const dstNames = dstList.map(f => f.name);
+      let maxLot = 0;
+      for (const n of dstNames) { const m = n.match(/^lot-(\d+)\.html$/); if (m) maxLot = Math.max(maxLot, +m[1]); }
+
+      // название оригинала
+      let dstTitle = dstPath.split("/").filter(Boolean).pop();
+      const dij = await ghGet(dstPath + "index.html");
+      let dstHtml = null, dstSha = null;
+      if (dij) {
+        dstHtml = b64text(dij.content); dstSha = dij.sha;
+        const hm = dstHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+        if (hm) dstTitle = hm[1].replace(/<[^>]+>/g, "").trim();
+      }
+
+      const srcLots = srcList.filter(f => /^lot-\d+\.html$/.test(f.name))
+        .sort((a, b) => parseInt(a.name.match(/\d+/)[0]) - parseInt(b.name.match(/\d+/)[0]));
+      const newThumbs = [];
+      let k = 0;
+      for (const lf of srcLots) {
+        show("mSt", "ok", "Переношу " + lf.name + "…");
+        const j = await ghGet(srcPath + lf.name);
+        let html = b64text(j.content);
+        k++;
+        const num = maxLot + k;
+        // крошка на оригинал
+        html = html.replace(/<a href="index\.html">← К награде «[\s\S]*?»<\/a>/,
+          '<a href="index.html">← К награде «' + esc(dstTitle) + '»</a>');
+        // фото: копируем файлы лота в папку оригинала
+        const imgs = [...html.matchAll(/<img src="([^"]+\.(?:jpe?g|png|webp|gif))"/gi)].map(x => x[1]);
+        for (const img of imgs) {
+          if (dstNames.includes(img)) continue;
+          const ij = await ghGet(srcPath + img);
+          if (ij) { await ghPut(dstPath + img, ij.content.replace(/\n/g, ""), "Фото при слиянии: " + img); dstNames.push(img); }
+        }
+        await putText(dstPath + "lot-" + num + ".html", html, "Слияние: лот " + num + " из " + srcPath);
+        const ph = imgs.length ? imgs[0] : null;
+        newThumbs.push('<a href="lot-' + num + '.html" target="_blank" rel="noopener">' +
+          (ph ? '<img src="' + esc(ph) + '" alt="" onerror="this.remove()">' : "") + "</a>");
+      }
+
+      // галерея оригинала
+      if (dstHtml && newThumbs.length) {
+        const gm = dstHtml.match(/<div class="gallery">([\s\S]*?)<\/div>/);
+        if (gm) {
+          const inner = gm[1].trimEnd() + "\n    " + newThumbs.join("\n    ");
+          dstHtml = dstHtml.replace(gm[0], '<div class="gallery">' + inner + "\n  </div>");
+          await putText(dstPath + "index.html", dstHtml, "Слияние: галерея +" + newThumbs.length, dstSha);
+        }
+      }
+
+      // убрать дубль из каталога
+      const cj = await ghGet("catalog.js");
+      const src = b64text(cj.content);
+      const ex = extractCatalog(src);
+      const srcSlug = srcPath.split("/").filter(Boolean).pop();
+      (function walk(nodes) {
+        for (const n of nodes) {
+          if (n.awards) n.awards = n.awards.filter(a => a.slug !== srcSlug);
+          if (n.entries) walk(n.entries);
+        }
+      })(ex.cat);
+      await saveCat(src, ex, ex.cat, cj.sha, "Слияние: " + srcSlug + " → " + dstPath);
+      show("mSt", "ok", "✅ Слито: лотов перенесено " + k + ". Дубль исчезнет из списка через 1–3 минуты.");
+    } catch (e) { show("mSt", "err", "Ошибка: " + e.message); }
+    $("mergeBtn").disabled = false;
   };
 
   async function fixPhotos(path, files) {
@@ -186,7 +318,7 @@
     try {
       const names = [];
       for (const f of files) {
-        show("ok", "Загружаю " + f.name + "…");
+        show("st", "ok", "Загружаю " + f.name + "…");
         const b64 = await fileB64(f);
         const old = await ghGet(path + f.name);
         await ghPut(path + f.name, b64, "Фото: " + f.name, old ? old.sha : null);
@@ -218,8 +350,8 @@
         });
         await putText(path + "index.html", html, "Фото статьи и галереи", ij.sha);
       }
-      show("ok", "✅ Фото загружены и привязаны: " + path + ". Обновите диагностику.");
-    } catch (e) { show("err", "Ошибка: " + e.message); }
+      show("st", "ok", "✅ Фото загружены: " + path);
+    } catch (e) { show("st", "err", "Ошибка: " + e.message); }
   }
 })();
 </script>
