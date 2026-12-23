@@ -30,6 +30,7 @@
   .row .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 4px; color: #fff; margin-right: 6px; }
   .tag.award { background: #3d5c2a; }
   .tag.lot { background: #8b6f1a; }
+  .tag.cat { background: #33475b; }
   .row .path { font-family: monospace; font-size: 12px; color: #777; word-break: break-all; margin-top: 4px; }
   .hint { font-size: 13px; color: #888; margin-top: 6px; }
   .memo { background: #eef2f6; border: 1px solid #b9c6d2; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #33475b; }
@@ -45,9 +46,10 @@
 
   <div class="memo">
     <b>Правила:</b><br>
-    • CSV → «Разобрать» → у каждого лота «+ фото лота» → «Опубликовать». Всё само.<br>
-    • «Фото статьи» — главное фото; не выбрано → первое фото первого лота.<br>
-    • Повторная публикация безопасна: лот узнаётся по ссылке аукциона, обновляется, превью в галерее заменяется (не дублируется).<br>
+    • CSV → «Разобрать» → у лота «+ фото лота» → «Опубликовать». Страницы, фото и каталог обновляются сами.<br>
+    • Новая награда сама появится в списке своей страны, счётчики вырастут сами.<br>
+    • Ссылки результата открываются в новой вкладке — импортёр остаётся здесь.<br>
+    • Повторная публикация безопасна: лот узнаётся по ссылке аукциона и обновляется.<br>
     • Сайт обновляется 1–3 минуты. 404 сразу после публикации — подождите.
   </div>
 
@@ -59,7 +61,7 @@
   <div class="status" id="testStatus"></div>
 
   <h2>2. CSV от Gemini</h2>
-  <textarea id="csv" placeholder="type;country;state;category;award;year;title;description;condition;price;auction;auction_url;photos"></textarea>
+  <textarea id="csv" placeholder="type;country;country_ru;state;state_ru;category;award;year;title;description;condition;price;auction;auction_url;photos"></textarea>
   <input type="file" id="csvFile" accept=".csv,.txt" style="margin-top:8px">
   <button id="parseBtn">Разобрать CSV</button>
   <div class="status" id="parseStatus"></div>
@@ -77,7 +79,7 @@
   <input type="text" id="cleanPath" placeholder="europe/germany/.../slug/">
   <button class="gray" id="cleanBtn">Почистить галерею</button>
   <div class="status" id="cleanStatus"></div>
-  <p class="hint">Убирает одинаковые превью (по ссылке лота) и пустые превью без фото. Ничего больше не трогает.</p>
+  <p class="hint">Убирает одинаковые превью (по ссылке лота) и пустые превью без фото.</p>
 
 </main>
 <script>
@@ -92,6 +94,7 @@
   const tok = () => $("token").value.trim();
   const H = () => ({ Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json" });
   function show(id, cls, text) { const el = $(id); el.className = "status " + cls; el.textContent = text; }
+  const link = (href, text) => '<a href="' + href + '" target="_blank" rel="noopener">' + text + "</a>";
 
   $("saveToken").onclick = () => { localStorage.setItem("saToken", tok()); show("testStatus", "ok", "Ключ сохранён."); };
 
@@ -242,22 +245,22 @@
   const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const paras = s => String(s || "").split(/\n+/).filter(x => x.trim()).map(x => "<p>" + esc(x.trim()) + "</p>").join("\n  ");
   const up = n => "../".repeat(n);
-  const STATE_RU = { bavaria:"Бавария", hanover:"Ганновер", saxony:"Саксония", baden:"Баден", anhalt:"Ангальт", brunswick:"Брауншвейг", frankfurt:"Франкфурт", prussia:"Пруссия", wurttemberg:"Вюртемберг", "hanseatic-cities":"Ганзейские города" };
-  const COUNTRY_RU = { germany:"Германия", france:"Франция", uk:"Великобритания" };
+  const STATE_RU = { bavaria:"Бавария", hanover:"Ганновер", saxony:"Саксония", baden:"Баден", anhalt:"Ангальт", brunswick:"Брауншвейг", frankfurt:"Франкфурт", prussia:"Пруссия", wurttemberg:"Вюртемберг", "hanseatic-cities":"Ганзейские города", mecklenburg:"Мекленбург", hesse:"Гессен", oldenburg:"Ольденбург", hohenzollern:"Гогенцоллерн", lippe:"Липпе", waldeck:"Вальдек", schaumburg:"Шаумбург", reuss:"Ройсс", schwarzburg:"Шварцбург" };
+  const COUNTRY_RU = { germany:"Германия", france:"Франция", uk:"Великобритания", "austria-hungary":"Австро-Венгрия" };
 
   function crumbsAward(rec) {
     const u = up(rec.state ? 4 : 3);
     let h = '<a href="' + u + 'index.html">Главная</a> → <a href="' + u + 'europe.html">Европа</a>';
     if (rec.country === "germany") h += ' → <a href="' + u + 'country.html?path=europe/germany">Германские государства</a>';
-    else h += " → <span>" + esc(COUNTRY_RU[rec.country] || rec.country) + "</span>";
-    if (rec.state) h += ' → <span>' + esc(STATE_RU[rec.state] || rec.state) + "</span>";
+    else h += ' → <a href="' + u + 'country.html?path=europe/' + rec.country + '">' + esc(rec.country_ru || COUNTRY_RU[rec.country] || rec.country) + "</a>";
+    if (rec.state) h += ' → <span>' + esc(rec.state_ru || STATE_RU[rec.state] || rec.state) + "</span>";
     h += " → <span>" + esc(rec.title) + "</span>";
     return h;
   }
 
   const thumbHTML = l => {
     const ph = l.rec.photoList.length ? l.rec.photoList[0].name : null;
-    return '<a href="lot-' + l.num + '.html">' +
+    return '<a href="lot-' + l.num + '.html" target="_blank" rel="noopener">' +
       (ph ? '<img src="' + esc(ph) + '" alt="' + esc(l.rec.title) + '" onerror="this.remove()">' : "") + "</a>";
   };
 
@@ -301,7 +304,7 @@
     const meta = [];
     if (rec.condition) meta.push("<b>Сохранность:</b> " + esc(rec.condition));
     if (rec.price) meta.push("<b>Цена:</b> €" + esc(rec.price));
-    if (rec.auction) meta.push("<b>Аукцион:</b> " + esc(rec.auction) + (rec.auction_url ? ' (<a href="' + esc(rec.auction_url) + '" rel="nofollow">лот</a>)' : ""));
+    if (rec.auction) meta.push("<b>Аукцион:</b> " + esc(rec.auction) + (rec.auction_url ? ' (<a href="' + esc(rec.auction_url) + '" rel="nofollow" target="_blank">лот</a>)' : ""));
     const photos = rec.photoList.length
       ? rec.photoList.map(p =>
           '<div class="lot-photo"><img src="' + esc(p.name) + '" alt="' + esc(rec.title) + '" onerror="this.parentNode.textContent=\'Фото загружается\'"></div>'
@@ -358,20 +361,78 @@
     rd.readAsDataURL(f);
   });
 
-  // вставка/замена превью в галерее существующей статьи
   function mergeGallery(html, plan) {
     const gm = html.match(/<div class="gallery">([\s\S]*?)<\/div>/);
     if (!gm) return html;
     let inner = gm[1];
     for (const l of plan) {
-      const re = new RegExp('<a href="lot-' + l.num + '\\.html">[\\s\\S]*?</a>', "g");
+      const re = new RegExp('<a href="lot-' + l.num + '\\.html"[^>]*>[\\s\\S]*?</a>', "g");
       if (re.test(inner)) {
-        inner = inner.replace(re, thumbHTML(l));       // обновлённый лот: заменить
+        inner = inner.replace(re, thumbHTML(l));
       } else if (!l.update) {
-        inner = inner.trimEnd() + "\n    " + thumbHTML(l); // новый лот: добавить
+        inner = inner.trimEnd() + "\n    " + thumbHTML(l);
       }
     }
     return html.replace(gm[0], '<div class="gallery">' + inner + "\n  </div>");
+  }
+
+  // ---------- автокаталог ----------
+  async function updateCatalog(groups) {
+    const j = await ghGet("catalog.js");
+    if (!j) throw new Error("catalog.js не найден в корне");
+    const src = b64text(j.content);
+    const m = src.match(/const catalog = (\[[\s\S]*?\]);\s*\n\s*\/\//);
+    if (!m) throw new Error("не удалось разобрать catalog.js");
+    const cat = JSON.parse(m[1]);
+    const europe = cat.find(c => c.id === "europe");
+    const changes = [];
+
+    function findNode(path) {
+      function walk(nodes) {
+        for (const n of nodes) {
+          if (n.path === path) return n;
+          if (n.entries) { const r = walk(n.entries); if (r) return r; }
+        }
+        return null;
+      }
+      return walk(europe.entries);
+    }
+
+    for (const path of Object.keys(groups)) {
+      const recs = groups[path];
+      const any = recs[0];
+      const award = recs.find(r => r.type === "award");
+      const title = (award || any).title;
+      const nodePath = path.replace(/[^/]+\/$/, ""); // папка страны/земли без slug
+
+      let node = findNode(nodePath);
+      if (!node) {
+        if (any.country === "germany" && any.state) {
+          let group = findNode("europe/germany");
+          if (!group) {
+            group = { type: "group", title: "Германские государства", path: "europe/germany", flag: "germany", entries: [] };
+            europe.entries.push(group);
+          }
+          node = { type: "state", title: any.state_ru || STATE_RU[any.state] || any.state, path: nodePath, flag: any.state, awards: [] };
+          group.entries.push(node);
+          changes.push("создана земля: " + node.title);
+        } else {
+          node = { type: "country", title: any.country_ru || COUNTRY_RU[any.country] || any.country, path: nodePath, flag: any.country, awards: [] };
+          europe.entries.push(node);
+          changes.push("создана страна: " + node.title);
+        }
+      }
+      if (!node.awards) node.awards = [];
+      if (!node.awards.some(a => a.slug === any.award)) {
+        node.awards.push({ title, slug: any.award });
+        changes.push("в каталог добавлена: " + title);
+      }
+    }
+
+    if (!changes.length) return [];
+    const newSrc = src.replace(m[1], JSON.stringify(cat, null, 2));
+    await putText("catalog.js", newSrc, "Каталог: " + changes.join("; "), j.sha);
+    return changes;
   }
 
   $("publishBtn").onclick = async () => {
@@ -437,7 +498,6 @@
           plan.push({ rec: r, num, update: !!existing[num] });
         }
 
-        // 1) фото
         for (const r of recs) {
           for (const p of r.photoList) {
             if (files.includes(p.name) && !p.file) continue;
@@ -468,16 +528,14 @@
           }
         }
 
-        // 2) лоты
         for (const l of plan) {
           show("pubStatus", "ok", (l.update ? "Обновляю" : "Создаю") + " лот " + l.num + "…");
           await putText(path + "lot-" + l.num + ".html", lotHTML(l.rec, title),
             (l.update ? "Обновлён" : "Лот") + " " + l.num + ": " + title,
             l.update ? existing[l.num].sha : null);
-          res.innerHTML += '<div class="row"><span class="tag lot">лот ' + l.num + (l.update ? " ↻" : "") + '</span><a href="' + SITE + path + "lot-" + l.num + '.html">' + esc(l.rec.title) + "</a></div>";
+          res.innerHTML += '<div class="row"><span class="tag lot">лот ' + l.num + (l.update ? " ↻" : "") + "</span>" + link(SITE + path + "lot-" + l.num + ".html", esc(l.rec.title)) + "</div>";
         }
 
-        // 3) статья
         if (award) {
           const mainPhoto = award.photoList.length ? award.photoList[0].name
             : (plan.length && plan[0].rec.photoList.length ? plan[0].rec.photoList[0].name : null);
@@ -486,24 +544,33 @@
             await putText(path + "index.html", awardHTML(award, plan, mainPhoto, []), "Награда: " + title);
           } else {
             show("pubStatus", "ok", "Обновляю статью…");
-            // галерея: существующие превью без номеров plan-лотов + свежие превью plan
             const gm = indexHtml.match(/<div class="gallery">([\s\S]*?)<\/div>/);
             let keep = [];
             if (gm) {
-              keep = [...gm[1].matchAll(/<a href="lot-(\d+)\.html">[\s\S]*?<\/a>/g)]
+              keep = [...gm[1].matchAll(/<a href="lot-(\d+)\.html"[^>]*>[\s\S]*?<\/a>/g)]
                 .filter(x => !plan.some(p => p.num === +x[1]))
                 .map(x => x[0]);
             }
             await putText(path + "index.html", awardHTML(award, plan, mainPhoto, keep), "Обновлена награда: " + title, indexSha);
           }
-          res.innerHTML += '<div class="row"><span class="tag award">статья</span><a href="' + SITE + path + '">' + esc(title) + "</a></div>";
+          res.innerHTML += '<div class="row"><span class="tag award">статья</span>' + link(SITE + path, esc(title)) + "</div>";
         } else if (hasIndex && plan.length) {
           show("pubStatus", "ok", "Пополняю галерею…");
           const merged = mergeGallery(indexHtml, plan);
           await putText(path + "index.html", merged, "Галерея: +" + plan.filter(l => !l.update).length + " новых", indexSha);
-          res.innerHTML += '<div class="row"><span class="tag award">галерея</span>Обновлена — <a href="' + SITE + path + '">статья</a></div>';
+          res.innerHTML += '<div class="row"><span class="tag award">галерея</span>Обновлена — ' + link(SITE + path, "статья") + "</div>";
         }
       }
+
+      // автокаталог
+      show("pubStatus", "ok", "Обновляю каталог…");
+      const changes = await updateCatalog(groups);
+      if (changes.length) {
+        res.innerHTML += '<div class="row"><span class="tag cat">каталог</span>' + changes.map(esc).join("; ") + "</div>";
+      } else {
+        res.innerHTML += '<div class="row"><span class="tag cat">каталог</span>Награды уже в списках — без изменений.</div>';
+      }
+
       show("pubStatus", "ok", "✅ Опубликовано. Сайт обновится через 1–3 минуты.");
     } catch (e) {
       show("pubStatus", "err", "Ошибка: " + e.message);
@@ -511,7 +578,6 @@
     $("publishBtn").disabled = false;
   };
 
-  // ---------- чистка галереи ----------
   $("cleanBtn").onclick = async () => {
     let path = $("cleanPath").value.trim().replace(/^\/+|\/+$/g, "");
     if (!path) return show("cleanStatus", "err", "Укажите папку награды.");
@@ -525,7 +591,7 @@
       if (!gm) return show("cleanStatus", "err", "Галерея не найдена.");
       const seen = new Set();
       let removed = 0;
-      const cleaned = [...gm[1].matchAll(/<a href="lot-(\d+)\.html">[\s\S]*?<\/a>/g)]
+      const cleaned = [...gm[1].matchAll(/<a href="lot-(\d+)\.html"[^>]*>[\s\S]*?<\/a>/g)]
         .filter(x => {
           const num = x[1];
           const hasImg = /<img /.test(x[0]);
