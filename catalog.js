@@ -328,6 +328,10 @@ const catalog = [
           {
             "title": "Медаль «За беспорочную службу в полиции»",
             "slug": "medal-for-irreproachable-service-in-the-police"
+          },
+          {
+            "title": "Императорский и Царский орден Святого Станислава",
+            "slug": "order-of-saint-stanislaus"
           }
         ]
       },
