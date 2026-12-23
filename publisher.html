@@ -243,6 +243,7 @@
   @media (max-width: 600px) { header .logo { font-size: 22px; } h1 { font-size: 20px; } h2 { font-size: 17px; } p { font-size: 15px; } .gallery { grid-template-columns: repeat(3, 1fr); } }`;
 
   const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const js = s => String(s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
   const paras = s => String(s || "").split(/\n+/).filter(x => x.trim()).map(x => "<p>" + esc(x.trim()) + "</p>").join("\n  ");
   const up = n => "../".repeat(n);
   const STATE_RU = { bavaria:"Бавария", hanover:"Ганновер", saxony:"Саксония", baden:"Баден", anhalt:"Ангальт", brunswick:"Брауншвейг", frankfurt:"Франкфурт", prussia:"Пруссия", wurttemberg:"Вюртемберг", "hanseatic-cities":"Ганзейские города", mecklenburg:"Мекленбург", hesse:"Гессен", oldenburg:"Ольденбург", hohenzollern:"Гогенцоллерн", lippe:"Липпе", waldeck:"Вальдек", schaumburg:"Шаумбург", reuss:"Ройсс", schwarzburg:"Шварцбург" };
@@ -376,63 +377,124 @@
     return html.replace(gm[0], '<div class="gallery">' + inner + "\n  </div>");
   }
 
-  // ---------- автокаталог ----------
+  // ---------- автокаталог: текстовая правка catalog.js ----------
+  // Находит узел по path:"..." и возвращает границы его объекта {start,end}
+  function findNodeBlock(src, path) {
+    const key = 'path: "' + path + '"';
+    const ki = src.indexOf(key);
+    if (ki === -1) return null;
+    // начало объекта: ближайшая '{' перед ключом
+    let start = src.lastIndexOf("{", ki);
+    // конец: балансируем скобки от start
+    let depth = 0, end = -1;
+    for (let i = start; i < src.length; i++) {
+      if (src[i] === "{") depth++;
+      else if (src[i] === "}") { depth--; if (depth === 0) { end = i; break; } }
+    }
+    if (end === -1) return null;
+    return { start, end, body: src.slice(start, end + 1) };
+  }
+
+  // Вставляет запись в массив awards узла (или создаёт awards)
+  function addAwardToNode(src, block, title, slug) {
+    const body = block.body;
+    if (body.indexOf('slug: "' + slug + '"') !== -1) return src; // уже есть
+    const entry = '{ title: "' + js(title) + '", slug: "' + js(slug) + '" }';
+    const ai = body.indexOf("awards: [");
+    let newBody;
+    if (ai === -1) {
+      // нет awards — добавляем перед закрывающей скобкой
+      newBody = body.slice(0, body.length - 1).trimEnd();
+      if (!newBody.endsWith(",")) newBody += ",";
+      newBody += '\n            awards: [\n              ' + entry + '\n            ]\n          }';
+    } else {
+      const open = ai + "awards: [".length;
+      // ищем закрывающую ] массива awards
+      let depth = 0, close = -1;
+      for (let i = open; i < body.length; i++) {
+        if (body[i] === "[") depth++;
+        else if (body[i] === "]") { if (depth === 0) { close = i; break; } depth--; }
+      }
+      if (close === -1) return src;
+      const inner = body.slice(open, close).trim();
+      const insert = inner ? ",\n              " + entry : "\n              " + entry + "\n            ";
+      newBody = body.slice(0, close) + insert + body.slice(close);
+    }
+    return src.slice(0, block.start) + newBody + src.slice(block.end + 1);
+  }
+
   async function updateCatalog(groups) {
     const j = await ghGet("catalog.js");
     if (!j) throw new Error("catalog.js не найден в корне");
-    const src = b64text(j.content);
-    const m = src.match(/const catalog = (\[[\s\S]*?\]);\s*\n\s*\/\//);
-    if (!m) throw new Error("не удалось разобрать catalog.js");
-    const cat = JSON.parse(m[1]);
-    const europe = cat.find(c => c.id === "europe");
+    let src = b64text(j.content);
     const changes = [];
-
-    function findNode(path) {
-      function walk(nodes) {
-        for (const n of nodes) {
-          if (n.path === path) return n;
-          if (n.entries) { const r = walk(n.entries); if (r) return r; }
-        }
-        return null;
-      }
-      return walk(europe.entries);
-    }
 
     for (const path of Object.keys(groups)) {
       const recs = groups[path];
       const any = recs[0];
       const award = recs.find(r => r.type === "award");
       const title = (award || any).title;
-      const nodePath = path.replace(/[^/]+\/$/, ""); // папка страны/земли без slug
+      const nodePath = path.replace(/[^/]+\/$/, "");
 
-      let node = findNode(nodePath);
-      if (!node) {
+      let block = findNodeBlock(src, nodePath);
+      if (!block) {
+        // создаём узел
         if (any.country === "germany" && any.state) {
-          let group = findNode("europe/germany");
-          if (!group) {
-            group = { type: "group", title: "Германские государства", path: "europe/germany", flag: "germany", entries: [] };
-            europe.entries.push(group);
+          let g = findNodeBlock(src, "europe/germany");
+          if (!g) {
+            // создаём группу в europe.entries
+            const eu = findNodeBlock(src, "europe");
+            if (!eu) throw new Error("Европа не найдена в catalog.js");
+            const groupObj = '{\n        type: "group", title: "Германские государства", path: "europe/germany", flag: "germany",\n        entries: []\n      }';
+            src = insertIntoEntries(src, eu, groupObj);
+            g = findNodeBlock(src, "europe/germany");
           }
-          node = { type: "state", title: any.state_ru || STATE_RU[any.state] || any.state, path: nodePath, flag: any.state, awards: [] };
-          group.entries.push(node);
-          changes.push("создана земля: " + node.title);
+          const stateObj = '{ type: "state", title: "' + js(any.state_ru || STATE_RU[any.state] || any.state) + '", path: "' + js(nodePath) + '", flag: "' + js(any.state) + '", awards: [] }';
+          src = insertIntoEntries(src, g, stateObj);
+          changes.push("создана земля: " + (any.state_ru || STATE_RU[any.state] || any.state));
         } else {
-          node = { type: "country", title: any.country_ru || COUNTRY_RU[any.country] || any.country, path: nodePath, flag: any.country, awards: [] };
-          europe.entries.push(node);
-          changes.push("создана страна: " + node.title);
+          const eu = findNodeBlock(src, "europe");
+          if (!eu) throw new Error("Европа не найдена в catalog.js");
+          const countryObj = '{ type: "country", title: "' + js(any.country_ru || COUNTRY_RU[any.country] || any.country) + '", path: "' + js(nodePath) + '", flag: "' + js(any.country) + '", awards: [] }';
+          src = insertIntoEntries(src, eu, countryObj);
+          changes.push("создана страна: " + (any.country_ru || COUNTRY_RU[any.country] || any.country));
         }
+        block = findNodeBlock(src, nodePath);
+        if (!block) throw new Error("не удалось создать узел " + nodePath);
       }
-      if (!node.awards) node.awards = [];
-      if (!node.awards.some(a => a.slug === any.award)) {
-        node.awards.push({ title, slug: any.award });
-        changes.push("в каталог добавлена: " + title);
-      }
+
+      const before = src;
+      src = addAwardToNode(src, block, title, any.award);
+      if (src !== before) changes.push("в каталог добавлена: " + title);
     }
 
     if (!changes.length) return [];
-    const newSrc = src.replace(m[1], JSON.stringify(cat, null, 2));
-    await putText("catalog.js", newSrc, "Каталог: " + changes.join("; "), j.sha);
+    await putText("catalog.js", src, "Каталог: " + changes.join("; "), j.sha);
     return changes;
+  }
+
+  // вставляет объект в массив entries узла (баланс скобок)
+  function insertIntoEntries(src, block, objText) {
+    const body = block.body;
+    const ei = body.indexOf("entries: [");
+    if (ei === -1) {
+      // нет entries — добавляем
+      let newBody = body.slice(0, body.length - 1).trimEnd();
+      if (!newBody.endsWith(",")) newBody += ",";
+      newBody += '\n        entries: [\n          ' + objText + '\n        ]\n      }';
+      return src.slice(0, block.start) + newBody + src.slice(block.end + 1);
+    }
+    const open = ei + "entries: [".length;
+    let depth = 0, close = -1;
+    for (let i = open; i < body.length; i++) {
+      if (body[i] === "[") depth++;
+      else if (body[i] === "]") { if (depth === 0) { close = i; break; } depth--; }
+    }
+    if (close === -1) return src;
+    const inner = body.slice(open, close).trim();
+    const insert = inner ? ",\n          " + objText : "\n          " + objText + "\n        ";
+    const newBody = body.slice(0, close) + insert + body.slice(close);
+    return src.slice(0, block.start) + newBody + src.slice(block.end + 1);
   }
 
   $("publishBtn").onclick = async () => {
@@ -562,7 +624,6 @@
         }
       }
 
-      // автокаталог
       show("pubStatus", "ok", "Обновляю каталог…");
       const changes = await updateCatalog(groups);
       if (changes.length) {
