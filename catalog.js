@@ -266,6 +266,18 @@ const catalog = [
             "slug": "order-of-elizabeth"
           }
         ]
+      },
+      {
+        "type": "country",
+        "title": "Португалия",
+        "path": "europe/portugal",
+        "flag": "portugal",
+        "awards": [
+          {
+            "title": "Военный орден Христа",
+            "slug": "military-order-of-christ"
+          }
+        ]
       }
     ]
   },
