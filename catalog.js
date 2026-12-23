@@ -5,49 +5,225 @@
 
 const catalog = [
   {
-    "id": "europe", "title": "Европа", "page": "europe.html",
+    "id": "europe",
+    "title": "Европа",
+    "page": "europe.html",
     "entries": [
-      { "type": "country", "title": "Австро-Венгрия", "path": "europe/austria-hungary", "flag": "austria-hungary", "awards": [] },
-      { "type": "country", "title": "Болгария", "path": "europe/bulgaria", "flag": "bulgaria", "awards": [] },
-      { "type": "country", "title": "Великобритания", "path": "europe/uk", "flag": "uk", "awards": [] },
       {
-        "type": "country", "title": "Германские государства", "path": "europe/germany", "flag": "germany",
-        "entries": [
-          { "type": "state", "title": "Ангальт", "path": "europe/germany/anhalt", "flag": "anhalt", "awards": [
-            { "title": "Военная памятная медаль Ангальта", "slug": "war-commemorative-medal" }
-          ] },
-          { "type": "state", "title": "Баден", "path": "europe/germany/baden", "flag": "baden", "awards": [
-            { "title": "Орден Церингенского льва", "slug": "zahringer-lion" }
-          ] },
-          { "type": "state", "title": "Бавария", "path": "europe/germany/bavaria", "flag": "bavaria", "awards": [
-            { "title": "Королевский орден «За военные заслуги»", "slug": "military-merit-order" },
-            { "title": "Памятная медаль ветеранам", "slug": "veteran-commemorative-medal" }
-          ] },
-          { "type": "state", "title": "Брауншвейг", "path": "europe/germany/brunswick", "flag": "brunswick", "awards": [
-            { "title": "Крест «За военные заслуги» 1914", "slug": "war-merit-cross-1914" }
-          ] },
-          { "type": "state", "title": "Ганновер", "path": "europe/germany/hanover", "flag": "hanover", "awards": [
-            { "title": "Медаль Ватерлоо", "slug": "waterloo-medal-hanover" },
-            { "title": "Медаль Королевского германского легиона", "slug": "kings-german-legion-war-medal" }
-          ] },
-          { "type": "state", "title": "Ганзейские города", "path": "europe/germany/hanseatic-cities", "flag": "hanseatic-cities", "awards": [
-            { "title": "Медаль Ганзейского легиона 1813/1814", "slug": "hanseatic-legion-war-medal-1813-1814" }
-          ] },
-          { "type": "state", "title": "Гессен-Кассель", "path": "europe/germany/hesse-kassel", "flag": "hesse-kassel", "awards": [] },
-          { "type": "state", "title": "Саксония", "path": "europe/germany/saxony", "flag": "saxony", "awards": [] },
-          { "type": "state", "title": "Франкфурт", "path": "europe/germany/frankfurt", "flag": "frankfurt", "awards": [] }
+        "type": "country",
+        "title": "Австро-Венгрия",
+        "path": "europe/austria-hungary",
+        "flag": "austria-hungary",
+        "awards": []
+      },
+      {
+        "type": "country",
+        "title": "Болгария",
+        "path": "europe/bulgaria",
+        "flag": "bulgaria",
+        "awards": [
+          {
+            "title": "Почётный знак «Красный Крест» (Княжество Болгария)",
+            "slug": "red-cross-decoration-bulgaria"
+          }
         ]
       },
-      { "type": "country", "title": "Франция", "path": "europe/france", "flag": "france", "awards": [
-        { "title": "Королевский и Военный орден Святого Людовика", "slug": "saint-louis" },
-        { "title": "Медаль Мексиканской экспедиции 1862–1863", "slug": "mexico-expedition-medal" }
-      ] }
+      {
+        "type": "country",
+        "title": "Великобритания",
+        "path": "europe/uk",
+        "flag": "uk",
+        "awards": []
+      },
+      {
+        "type": "country",
+        "title": "Германские государства",
+        "path": "europe/germany",
+        "flag": "germany",
+        "entries": [
+          {
+            "type": "state",
+            "title": "Ангальт",
+            "path": "europe/germany/anhalt",
+            "flag": "anhalt",
+            "awards": [
+              {
+                "title": "Военная памятная медаль Ангальта",
+                "slug": "war-commemorative-medal"
+              },
+              {
+                "title": "Железная военная памятная медаль за 1813–1815 гг.",
+                "slug": "war-commemorative-medal-1813-1815"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Баден",
+            "path": "europe/germany/baden",
+            "flag": "baden",
+            "awards": [
+              {
+                "title": "Орден Церингенского льва",
+                "slug": "zahringer-lion"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Бавария",
+            "path": "europe/germany/bavaria",
+            "flag": "bavaria",
+            "awards": [
+              {
+                "title": "Королевский орден «За военные заслуги»",
+                "slug": "military-merit-order"
+              },
+              {
+                "title": "Памятная медаль ветеранам",
+                "slug": "veteran-commemorative-medal"
+              },
+              {
+                "title": "Памятный знак ветеранов за кампании 1790–1812 гг.",
+                "slug": "veteran-commemorative-sign-1790-1812"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Брауншвейг",
+            "path": "europe/germany/brunswick",
+            "flag": "brunswick",
+            "awards": [
+              {
+                "title": "Крест «За военные заслуги» 1914",
+                "slug": "war-merit-cross-1914"
+              },
+              {
+                "title": "Серебряная медаль «За военные заслуги» 1815 г.",
+                "slug": "military-merit-medal-1815"
+              },
+              {
+                "title": "Крест «За военные заслуги» (Герцогство Брауншвейг)",
+                "slug": "war-merit-cross-brunswick"
+              },
+              {
+                "title": "Медаль Ватерлоо 1818 г. (Брауншвейг)",
+                "slug": "waterloo-medal-1818"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Ганновер",
+            "path": "europe/germany/hanover",
+            "flag": "hanover",
+            "awards": [
+              {
+                "title": "Медаль Ватерлоо (Королевство Ганновер)",
+                "slug": "waterloo-medal-hanover"
+              },
+              {
+                "title": "Военная памятная медаль для добровольцев Королевского германского легиона",
+                "slug": "kings-german-legion-war-medal"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Ганзейские города",
+            "path": "europe/germany/hanseatic-cities",
+            "flag": "hanseatic-cities",
+            "awards": [
+              {
+                "title": "Общая военная памятная медаль для Ганзейского легиона 1813/1814 гг.",
+                "slug": "hanseatic-legion-war-medal-1813-1814"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Гессен-Кассель",
+            "path": "europe/germany/hesse-kassel",
+            "flag": "hesse-kassel",
+            "awards": [
+              {
+                "title": "Военная памятная медаль 1814/1815 гг. (Гессен-Кассель)",
+                "slug": "war-commemorative-medal-1814-1815-hesse-kassel"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Саксония",
+            "path": "europe/germany/saxony",
+            "flag": "saxony",
+            "awards": []
+          },
+          {
+            "type": "state",
+            "title": "Франкфурт",
+            "path": "europe/germany/frankfurt",
+            "flag": "frankfurt",
+            "awards": [
+              {
+                "title": "Военная памятная медаль для офицеров и нижних чинов города 1815 г.",
+                "slug": "city-war-commemorative-medal-1815"
+              },
+              {
+                "title": "Почётный крест для офицеров линейных войск 1814–1815 гг.",
+                "slug": "officers-cross-of-honor-1814-1815"
+              },
+              {
+                "title": "Военная памятная медаль для отряда добровольцев 1814 г.",
+                "slug": "volunteer-corps-medal-1814"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "country",
+        "title": "Франция",
+        "path": "europe/france",
+        "flag": "france",
+        "awards": [
+          {
+            "title": "Орден Святого Людовика",
+            "slug": "saint-louis"
+          },
+          {
+            "title": "Медаль Мексиканской экспедиции 1862–1863 гг.",
+            "slug": "mexico-expedition-medal"
+          }
+        ]
+      }
     ]
   },
-  { "id": "asia", "title": "Азия", "page": "asia.html", "entries": [] },
-  { "id": "africa", "title": "Африка", "page": "africa.html", "entries": [] },
-  { "id": "america", "title": "Америка", "page": "america.html", "entries": [] },
-  { "id": "oceania", "title": "Австралия и Океания", "page": "oceania.html", "entries": [] }
+  {
+    "id": "asia",
+    "title": "Азия",
+    "page": "asia.html",
+    "entries": []
+  },
+  {
+    "id": "africa",
+    "title": "Африка",
+    "page": "africa.html",
+    "entries": []
+  },
+  {
+    "id": "america",
+    "title": "Америка",
+    "page": "america.html",
+    "entries": []
+  },
+  {
+    "id": "oceania",
+    "title": "Австралия и Океания",
+    "page": "oceania.html",
+    "entries": []
+  }
 ];
 
 function countAwards(node) {
