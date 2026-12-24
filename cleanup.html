@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чистка — v1</title>
+<style>
+body{font-family:Georgia,serif;background:#faf7f2;color:#2b2b2b;margin:0;padding:20px;max-width:680px;margin:auto}
+h1{font-size:22px}h2{font-size:18px;margin-top:26px}
+button{font-family:Georgia,serif;font-size:16px;background:#6b6152;color:#fff;border:0;border-radius:8px;padding:13px 20px;cursor:pointer;margin:6px 6px 0 0}
+button.main{background:#8e1f2f}
+button:disabled{opacity:.45}
+input{width:100%;padding:10px;font-size:15px;margin:8px 0;box-sizing:border-box}
+#log{white-space:pre-wrap;margin-top:16px;font-size:13px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;word-break:break-word}
+.card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:8px 0;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Чистка — v1</h1>
+<input id="tok" type="password" placeholder="GitHub-токен (если не сохранён)">
+<h2>1. Баден: два Церингенских льва</h2>
+<button class="main" onclick="showLions()">Показать обоих львов</button>
+<div id="lions"></div>
+<button id="delLion" disabled onclick="delLion()">Удалить выбранного</button>
+<h2>2. Силезский орёл (эксперимент)</h2>
+<input id="spath" placeholder="URL статьи или путь">
+<button onclick="delByPath()">Удалить эту статью и папку</button>
+<div id="log">Версия 1. Без подтверждения ничего не удаляется.</div>
+<script>
+const OWNER='ordensspange-tech',REPO='ordensspange-tech.github.io';
+const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+const log=m=>{document.getElementById('log').textContent+=m+'\n';};
+let lions=[],dedupOnly=false;
+function token(){let t=localStorage.getItem('saToken')||document.getElementById('tok').value.trim();if(!t)throw new Error('Нет токена');localStorage.setItem('saToken',t);return t;}
+function b64dec(s){const bin=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));}
+function b64enc(s){const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.slice(i,i+8192));return btoa(bin);}
+async function ghGet(path,t){const r=await fetch(API+path,{headers:{Authorization:'token '+t}});if(!r.ok)throw new Error(path+': HTTP '+r.status);const j=await r.json();return{sha:j.sha,text:b64dec(j.content)};}
+async function ghPut(path,text,sha,msg,t){const r=await fetch(API+path,{method:'PUT',headers:{Authorization:'token '+t,'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64enc(text),sha})});if(!r.ok)throw new Error('PUT '+r.status);}
+async function listRec(path,t){
+  const r=await fetch(API+path,{headers:{Authorization:'token '+t}});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error(path+': HTTP '+r.status);
+  const j=await r.json();let out=[];
+  for(const it of j){if(it.type==='dir')out=out.concat(await listRec(it.path,t));else out.push({path:it.path,sha:it.sha});}
+  return out;
+}
+function extract(text){
+  const eq=text.indexOf('=');let start=-1;
+  for(let i=eq+1;i<text.length;i++){if(text[i]==='{'||text[i]==='['){start=i;break;}}
+  if(start<0)throw new Error('Не нашёл данные');
+  let depth=0,q=null,esc=false;
+  for(let i=start;i<text.length;i++){
+    const c=text[i];
+    if(esc){esc=false;continue;}
+    if(q){if(c==='\\')esc=true;else if(c===q)q=null;continue;}
+    if(c==='"'||c==="'"||c==='`'){q=c;continue;}
+    if(c==='{'||c==='[')depth++;
+    else if(c==='}'||c===']'){depth--;if(depth===0)return{start,end:i,obj:JSON.parse(text.slice(start,i+1))};}
+  }
+  throw new Error('Несбалансированные скобки');
+}
+function eachNode(v,fn){if(Array.isArray(v)){v.forEach(x=>eachNode(x,fn));return;}if(v&&typeof v==='object'){fn(v);Object.values(v).forEach(x=>eachNode(x,fn));}}
+function childArrays(n){return Object.keys(n).filter(k=>Array.isArray(n[k])&&n[k].length&&typeof n[k][0]==='object');}
+function awardPath(a,n){return a.path||(a.slug&&n.path?n.path+'/'+a.slug:null);}
+async function showLions(){
+  document.getElementById('lions').innerHTML='';document.getElementById('delLion').disabled=true;lions=[];dedupOnly=false;
+  try{
+    const t=token();log('Читаю catalog.js…');
+    const cat=await ghGet('catalog.js',t);const ex=extract(cat.text);
+    const found=[];
+    eachNode(ex.obj,n=>{childArrays(n).forEach(k=>{n[k].forEach(a=>{if(/церинген/i.test(a.title||'')){const p=awardPath(a,n);if(p)found.push(p);}});});
+    if(!found.length){log('Львов в каталоге не нашёл.');return;}
+    const counts={};found.forEach(p=>counts[p]=(counts[p]||0)+1);
+    const uniq=Object.keys(counts);
+    if(uniq.length===1){dedupOnly=true;log('Обе карточки ведут в ОДНУ папку — это дубль записи, папку трогать не буду, уберу лишнюю запись.');}
+    for(const p of uniq){
+      log('Папка '+p+'…');
+      const files=await listRec(p,t);
+      const lots=files?files.filter(f=>/lot-\d+\.html$/.test(f.path)).length:0;
+      const pics=files?files.filter(f=>/\.(jpe?g|png|webp)$/i.test(f.path)).length:0;
+      lions.push({path:p,count:counts[p],files,lots,pics});
+    }
+    const box=document.getElementById('lions');
+    lions.forEach((L,i)=>{
+      const d=document.createElement('div');d.className='card';
+      d.innerHTML='<label><input type="radio" name="lion" value="'+i+'" style="width:auto"> <b>'+L.path+'</b><br>файлов: '+(L.files?L.files.length:0)+', лотов: '+L.lots+', фото: '+L.pics+(L.count>1?'<br>записей в каталоге: '+L.count:'')+'</label>';
+      box.appendChild(d);
+    });
+    if(!dedupOnly){
+      let min=0;lions.forEach((L,i)=>{if(L.pics<lions[min].pics||(L.pics===lions[min].pics&&L.lots<lions[min].lots))min=i;});
+      box.querySelectorAll('input')[min].checked=true;
+      log('К удалению预选 пустой. ОСТАВЬ того, у кого есть фото! Проверь кружок перед кнопкой.');
+    }
+    document.getElementById('delLion').disabled=false;
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+async function removeCatalog(path,keepFirst){
+  const t=token();
+  const cat=await ghGet('catalog.js',t);const ex=extract(cat.text);let removed=0;
+  eachNode(ex.obj,n=>{childArrays(n).forEach(k=>{
+    const seen=new Set();const before=n[k].length;
+    n[k]=n[k].filter(a=>{const p=awardPath(a,n);if(p!==path)return true;if(keepFirst){if(seen.has(p))return false;seen.add(p);return true;}return false;});
+    removed+=before-n[k].length;
+  });});
+  if(removed){
+    const nt=cat.text.slice(0,ex.start)+JSON.stringify(ex.obj,null,2)+cat.text.slice(ex.end+1);
+    await ghPut('catalog.js',nt,cat.sha,'Удаление награды: '+path,t);
+    log('Каталог: убрано записей '+removed+' ✅');
+  }else log('В каталоге записи нет.');
+}
+async function deleteAward(path){
+  const t=token();
+  const files=await listRec(path,t);
+  if(!files){log('Папки '+path+' нет — чищу только каталог.');}
+  else{
+    if(!confirm('Удалить папку '+path+' ('+files.length+' файлов) и запись в каталоге?')){log('Отменено.');return;}
+    for(const f of files){
+      const r=await fetch(API+f.path,{method:'DELETE',headers:{Authorization:'token '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'Удаление награды: '+path,sha:f.sha})});
+      if(!r.ok)throw new Error('DELETE '+f.path+': '+r.status);
+      log('удалён '+f.path);
+    }
+  }
+  await removeCatalog(path,false);
+  log('Готово: '+path);
+}
+async function delLion(){
+  try{
+    if(dedupOnly){await removeCatalog(lions[0].path,true);log('Готово: лишняя запись убрана, папка цела.');}
+    else{
+      const sel=document.querySelector('input[name="lion"]:checked');
+      if(!sel){log('Выбери льва кружком.');return;}
+      await deleteAward(lions[+sel.value].path);
+    }
+    document.getElementById('delLion').disabled=true;
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+async function delByPath(){
+  const p=document.getElementById('spath').value.trim().replace(/^https?:\/\/[^\/]+\//,'').replace(/[?#].*$/,'').replace(/^\/+|\/+$/g,'').replace(/\/index\.html$/,'');
+  if(!p){log('Вставь URL статьи.');return;}
+  try{await deleteAward(p);}catch(e){log('ОШИБКА: '+e.message);}
+}
+</script>
+</body>
+</html>
