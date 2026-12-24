@@ -187,6 +187,10 @@ const catalog = [
               {
                 "title": "Военный орден Святого Генриха (Саксония)",
                 "slug": "military-order-of-st-henry"
+              },
+              {
+                "title": "Орден Заслуг (Саксония)",
+                "slug": "order-of-merit-saxony"
               }
             ]
           },
