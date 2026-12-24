@@ -276,6 +276,26 @@ const catalog = [
                 "slug": "silver-medal-of-honour-for-loyalty-and-merit"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Рейсс младшей линии",
+            "path": "europe/germany/reuss-younger-line",
+            "flag": "reuss-younger-line",
+            "awards": [
+              {
+                "title": "Памятный знак к серебряной свадьбе 1909 года (Рейсс младшей линии)",
+                "slug": "silver-wedding-anniversary-badge-1909"
+              },
+              {
+                "title": "Почётный знак пожарной охраны 1894 года (Рейсс младшей линии)",
+                "slug": "fire-brigade-honour-badge-1894"
+              },
+              {
+                "title": "Почётный знак для рабочих и прислуги (Рейсс младшей линии)",
+                "slug": "honour-badge-for-workers-and-servants"
+              }
+            ]
           }
         ]
       },
