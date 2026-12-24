@@ -439,6 +439,10 @@ const catalog = [
           {
             "title": "Орден Скандербега (Албания)",
             "slug": "order-of-skanderbeg"
+          },
+          {
+            "title": "Почётное звание «Герой Социалистического Труда» (Албания)",
+            "slug": "hero-of-socialist-labour-albania"
           }
         ]
       }
