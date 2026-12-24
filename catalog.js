@@ -417,6 +417,30 @@ const catalog = [
             "slug": "national-order-of-the-condor-of-the-andes"
           }
         ]
+      },
+      {
+        "type": "country",
+        "title": "Албания",
+        "path": "europe/albania",
+        "flag": "albania",
+        "awards": [
+          {
+            "title": "Орден Чёрного орла (Албания)",
+            "slug": "order-of-the-black-eagle-albania"
+          },
+          {
+            "title": "Орден Храбрости (Албания)",
+            "slug": "order-of-bravery-albania"
+          },
+          {
+            "title": "Орден Верности («Беса») (Албания)",
+            "slug": "order-of-fidelity-besa"
+          },
+          {
+            "title": "Орден Скандербега (Албания)",
+            "slug": "order-of-skanderbeg"
+          }
+        ]
       }
     ]
   },
