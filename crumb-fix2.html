@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Крошки — v2</title>
+<style>
+body{font-family:Georgia,serif;background:#faf7f2;color:#2b2b2b;margin:0;padding:20px;max-width:680px;margin:auto}
+button{font-size:16px;background:#8e1f2f;color:#fff;border:0;border-radius:8px;padding:13px 20px;margin:6px 6px 0 0}
+button:disabled{opacity:.45}
+input{width:100%;padding:10px;font-size:15px;margin:8px 0;box-sizing:border-box}
+#log{white-space:pre-wrap;margin-top:14px;font-size:13px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;word-break:break-word}
+</style>
+</head>
+<body>
+<h1>Крошки — v2</h1>
+<input id="path" placeholder="URL статьи или путь">
+<input id="tok" type="password" placeholder="GitHub-токен">
+<button onclick="preview()">Показать</button>
+<button id="save" disabled onclick="save()">Сохранить</button>
+<div id="log">v2 загружена.</div>
+<script>
+window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
+var OWNER='ordensspange-tech',REPO='ordensspange-tech.github.io';
+var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
+var RU={europe:'Европа',asia:'Азия',africa:'Африка',america:'Америка',oceania:'Океания'};
+var state=null;
+function log(m){document.getElementById('log').textContent+=m+'\n';}
+function token(){var t=localStorage.getItem('saToken')||document.getElementById('tok').value.trim();if(!t)throw new Error('Нет токена');localStorage.setItem('saToken',t);return t;}
+function b64dec(s){var bin=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(bin,function(c){return c.charCodeAt(0);}));}
+function b64enc(s){var b=new TextEncoder().encode(s),bin='';for(var i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.slice(i,i+8192));return btoa(bin);}
+async function ghGet(p,t){var h=t?{Authorization:'token '+t}:{};var r=await fetch(API+p,{headers:h});if(!r.ok)throw new Error(p+': HTTP '+r.status);var j=await r.json();return{sha:j.sha,text:b64dec(j.content)};}
+async function ghPut(p,txt,sha,msg,t){var r=await fetch(API+p,{method:'PUT',headers:{Authorization:'token '+t,'Content-Type':'application/json'},body:JSON.stringify({message:msg,content:b64enc(txt),sha:sha})});if(!r.ok)throw new Error('PUT '+r.status);}
+function extract(text){var eq=text.indexOf('='),start=-1;for(var i=eq+1;i<text.length;i++){if(text[i]==='{'||text[i]==='['){start=i;break;}}if(start<0)throw new Error('Нет данных');var depth=0,q=null,esc=false;for(var i=start;i<text.length;i++){var c=text[i];if(esc){esc=false;continue;}if(q){if(c==='\\')esc=true;else if(c===q)q=null;continue;}if(c==='"'||c==="'"||c==='`'){q=c;continue;}if(c==='{'||c==='[')depth++;else if(c==='}'||c===']'){depth--;if(depth===0)return JSON.parse(text.slice(start,i+1));}}throw new Error('Скобки');}
+function childArrays(n){return Object.keys(n).filter(function(k){return Array.isArray(n[k])&&n[k].length&&typeof n[k][0]==='object';});}
+function findNode(data,path){
+  var res=null;
+  function rec(v,prefix){
+    if(res)return;
+    if(Array.isArray(v)){v.forEach(function(x){rec(x,prefix);});return;}
+    if(!v||typeof v!=='object')return;
+    var p=v.path||((v.slug&&prefix)?prefix+'/'+v.slug:null);
+    if(p===path){res=v;return;}
+    childArrays(v).forEach(function(k){v[k].forEach(function(c){rec(c,p||prefix);});});
+  }
+  rec(data,'');
+  return res;
+}
+function continentName(data,slug){
+  var name=null;
+  function rec(v){if(name)return;if(Array.isArray(v)){v.forEach(rec);return;}if(!v||typeof v!=='object')return;if(v.title&&(v.id===slug||v.slug===slug||v.path===slug))name=v.title;Object.keys(v).forEach(function(k){rec(v[k]);});}
+  rec(data);
+  return name||RU[slug]||slug;
+}
+async function preview(){
+  document.getElementById('save').disabled=true;state=null;
+  try{
+    var p=document.getElementById('path').value.trim().replace(/^https?:\/\/[^\/]+\//,'').replace(/[?#].*$/,'').replace(/^\/+|\/+$/g,'').replace(/\/index\.html$/,'');
+    if(!p)throw new Error('Вставь URL статьи');
+    var t=localStorage.getItem('saToken')||document.getElementById('tok').value.trim();
+    log('Читаю '+p+'/index.html…');
+    var f=await ghGet(p+'/index.html',t);
+    var doc=new DOMParser().parseFromString(f.text,'text/html');
+    var home=[].slice.call(doc.querySelectorAll('a[href]')).filter(function(a){return /(^|\/)index\.html$/.test(a.getAttribute('href'))&&/главная/i.test(a.textContent);})[0];
+    if(!home)throw new Error('Крошки не найдены.');
+    var box=home.parentElement;
+    log('Было: '+box.textContent.replace(/\s+/g,' ').trim());
+    var cat=await ghGet('catalog.js',t),data=extract(cat.text);
+    var segs=p.split('/');
+    var items=[{title:'Главная',href:'/index.html'}];
+    var pref=[];
+    for(var i=0;i<segs.length-1;i++){
+      pref.push(segs[i]);var pp=pref.join('/');
+      var title,href;
+      if(i===0){title=continentName(data,segs[0]);href='/'+segs[0]+'.html';}
+      else{
+        var node=findNode(data,pp);
+        title=node&&node.title?node.title:segs[i];
+        var page=(node&&node.page)?node.page:'country.html?path='+pp;
+        href='/'+page;
+      }
+      items.push({title:title,href:href});
+    }
+    var h1=doc.querySelector('h1');
+    var award=h1?h1.textContent.replace(/\s+/g,' ').trim():segs[segs.length-1];
+    var html='';
+    items.forEach(function(it,i){if(i)html+=' → ';html+='<a href="'+it.href+'">'+it.title+'</a>';log(it.title+' ⇒ '+it.href);});
+    html+=' → '+award;
+    log('Награда (без ссылки): '+award);
+    state={p:p,sha:f.sha,doc:doc,box:box,html:html};
+    document.getElementById('save').disabled=false;
+    log('Проверь ссылки выше. Если верно — «Сохранить».');
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+async function save(){
+  if(!state)return;
+  try{
+    var t=token();
+    state.box.innerHTML=state.html;
+    var dt=state.doc.doctype;
+    var html=(dt?'<!DOCTYPE '+dt.name+'>\n':'')+state.doc.documentElement.outerHTML;
+    await ghPut(state.p+'/index.html',html,state.sha,'Правка статьи: '+state.p,t);
+    log('Сохранено ✅ Обнови статью через 1–3 мин.');
+    document.getElementById('save').disabled=true;state=null;
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+</script>
+</body>
+</html>
