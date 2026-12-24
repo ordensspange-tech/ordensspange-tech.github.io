@@ -31,9 +31,30 @@ const catalog = [
       {
         "type": "country",
         "title": "Великобритания",
-        "path": "europe/uk",
+        "path": "europe/united-kingdom",
         "flag": "uk",
-        "awards": []
+        "awards": [
+          {
+            "title": "Медаль за общую службу в Африке (1902)",
+            "slug": "africa-general-service-medal-1902"
+          },
+          {
+            "title": "Крымская медаль (1854)",
+            "slug": "crimea-medal"
+          },
+          {
+            "title": "Медаль за общую службу (1918)",
+            "slug": "general-service-medal-1918"
+          },
+          {
+            "title": "Медаль за общую службу в Индии (1854)",
+            "slug": "india-general-service-medal-1854"
+          },
+          {
+            "title": "Медаль за общую службу на флоте (1915)",
+            "slug": "naval-general-service-medal-1915"
+          }
+        ]
       },
       {
         "type": "country",
@@ -388,34 +409,6 @@ const catalog = [
           {
             "title": "Национальный орден Кондора Анд",
             "slug": "national-order-of-the-condor-of-the-andes"
-          }
-        ]
-      },
-      {
-        "type": "country",
-        "title": "united-kingdom",
-        "path": "europe/united-kingdom",
-        "flag": "united-kingdom",
-        "awards": [
-          {
-            "title": "Медаль за общую службу в Африке (1902)",
-            "slug": "africa-general-service-medal-1902"
-          },
-          {
-            "title": "Крымская медаль (1854)",
-            "slug": "crimea-medal"
-          },
-          {
-            "title": "Медаль за общую службу (1918)",
-            "slug": "general-service-medal-1918"
-          },
-          {
-            "title": "Медаль за общую службу в Индии (1854)",
-            "slug": "india-general-service-medal-1854"
-          },
-          {
-            "title": "Медаль за общую службу на флоте (1915)",
-            "slug": "naval-general-service-medal-1915"
           }
         ]
       }
