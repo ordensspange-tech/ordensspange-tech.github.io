@@ -442,6 +442,18 @@ const catalog = [
             "slug": "national-order-of-the-ivory-coast"
           }
         ]
+      },
+      {
+        "type": "country",
+        "title": "Эфиопия",
+        "path": "africa/ethiopia",
+        "flag": "ethiopia",
+        "awards": [
+          {
+            "title": "Орден Звезды Эфиопии",
+            "slug": "order-of-the-star-of-ethiopia"
+          }
+        ]
       }
     ]
   },
