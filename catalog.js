@@ -83,10 +83,6 @@ const catalog = [
               {
                 "title": "Орден Церингенского льва",
                 "slug": "order-of-the-zahringer-lion"
-              },
-              {
-                "title": "Орден Церингенского льва",
-                "slug": "zahringer-lion"
               }
             ]
           },
