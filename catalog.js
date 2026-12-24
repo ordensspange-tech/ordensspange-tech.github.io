@@ -232,6 +232,18 @@ const catalog = [
                 "slug": "carl-eduard-war-cross"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Рейсс",
+            "path": "europe/germany/reuss",
+            "flag": "reuss",
+            "awards": [
+              {
+                "title": "Княжеский почётный крест Рейсса",
+                "slug": "princely-reuss-honour-cross"
+              }
+            ]
           }
         ]
       },
