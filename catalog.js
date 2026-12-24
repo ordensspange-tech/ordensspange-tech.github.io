@@ -242,6 +242,10 @@ const catalog = [
               {
                 "title": "Княжеский почётный крест Рейсса",
                 "slug": "princely-reuss-honour-cross"
+              },
+              {
+                "title": "Крест заслуг и медаль «За искусство и науку» (Рейсс)",
+                "slug": "merit-cross-and-medal-for-art-and-science"
               }
             ]
           }
