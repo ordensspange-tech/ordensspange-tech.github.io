@@ -505,6 +505,30 @@ const catalog = [
             "slug": "order-of-merit-of-duarte-sanchez-and-mella"
           }
         ]
+      },
+      {
+        "type": "country",
+        "title": "Бразилия",
+        "path": "america/brazil",
+        "flag": "brazil",
+        "awards": [
+          {
+            "title": "Императорский орден Розы (Бразилия)",
+            "slug": "imperial-order-of-the-rose"
+          },
+          {
+            "title": "Национальный орден Южного Креста (Бразилия)",
+            "slug": "national-order-of-the-southern-cross"
+          },
+          {
+            "title": "Орден Военных заслуг (Бразилия)",
+            "slug": "order-of-military-merit-brazil"
+          },
+          {
+            "title": "Орден Риу-Бранку (Бразилия)",
+            "slug": "order-of-rio-branco"
+          }
+        ]
       }
     ]
   },
