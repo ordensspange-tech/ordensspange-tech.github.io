@@ -158,6 +158,14 @@ const catalog = [
               {
                 "title": "Орден Альбрехта",
                 "slug": "albert-order"
+              },
+              {
+                "title": "Орден Рутовой короны (Саксония)",
+                "slug": "order-of-the-rue-crown"
+              },
+              {
+                "title": "Военный орден Святого Генриха (Саксония)",
+                "slug": "military-order-of-st-henry"
               }
             ]
           },
