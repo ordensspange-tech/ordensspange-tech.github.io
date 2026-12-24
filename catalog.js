@@ -452,6 +452,10 @@ const catalog = [
           {
             "title": "Орден Звезды Эфиопии",
             "slug": "order-of-the-star-of-ethiopia"
+          },
+          {
+            "title": "Военная медаль заслуг ордена Святого Георгия (Эфиопия)",
+            "slug": "st-george-military-medal-of-merit"
           }
         ]
       }
