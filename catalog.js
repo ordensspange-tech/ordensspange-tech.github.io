@@ -62,6 +62,10 @@ const catalog = [
               {
                 "title": "Орден Церингенского льва",
                 "slug": "order-of-the-zahringer-lion"
+              },
+              {
+                "title": "Орден Церингенского льва",
+                "slug": "zahringer-lion"
               }
             ]
           },
@@ -248,6 +252,30 @@ const catalog = [
                 "slug": "merit-cross-and-medal-for-art-and-science"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Рейсс старшей линии",
+            "path": "europe/germany/reuss-elder-line",
+            "flag": "reuss-elder-line",
+            "awards": [
+              {
+                "title": "Почётный знак пожарной охраны 1905 года (Рейсс старшей линии)",
+                "slug": "fire-brigade-honour-badge-1905"
+              },
+              {
+                "title": "Почётный знак для служащих частных предприятий, рабочих и прислуги (Рейсс старшей линии)",
+                "slug": "honour-badge-for-private-employees-workers-and-servants"
+              },
+              {
+                "title": "Медаль «Merito ac Dignitati» (Рейсс старшей линии)",
+                "slug": "medal-merito-ac-dignitati"
+              },
+              {
+                "title": "Серебряная почётная медаль «За верность и заслуги» (Рейсс старшей линии)",
+                "slug": "silver-medal-of-honour-for-loyalty-and-merit"
+              }
+            ]
           }
         ]
       },
@@ -332,6 +360,34 @@ const catalog = [
           {
             "title": "Национальный орден Кондора Анд",
             "slug": "national-order-of-the-condor-of-the-andes"
+          }
+        ]
+      },
+      {
+        "type": "country",
+        "title": "united-kingdom",
+        "path": "europe/united-kingdom",
+        "flag": "united-kingdom",
+        "awards": [
+          {
+            "title": "Медаль за общую службу в Африке (1902)",
+            "slug": "africa-general-service-medal-1902"
+          },
+          {
+            "title": "Крымская медаль (1854)",
+            "slug": "crimea-medal"
+          },
+          {
+            "title": "Медаль за общую службу (1918)",
+            "slug": "general-service-medal-1918"
+          },
+          {
+            "title": "Медаль за общую службу в Индии (1854)",
+            "slug": "india-general-service-medal-1854"
+          },
+          {
+            "title": "Медаль за общую службу на флоте (1915)",
+            "slug": "naval-general-service-medal-1915"
           }
         ]
       }
