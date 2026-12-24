@@ -430,13 +430,39 @@ const catalog = [
     "id": "africa",
     "title": "Африка",
     "page": "africa.html",
-    "entries": []
+    "entries": [
+      {
+        "type": "country",
+        "title": "Кот-д'Ивуар",
+        "path": "africa/ivory-coast",
+        "flag": "ivory-coast",
+        "awards": [
+          {
+            "title": "Национальный орден Кот-д'Ивуара",
+            "slug": "national-order-of-the-ivory-coast"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "america",
     "title": "Америка",
     "page": "america.html",
-    "entries": []
+    "entries": [
+      {
+        "type": "country",
+        "title": "Доминиканская Республика",
+        "path": "america/dominican-republic",
+        "flag": "dominican-republic",
+        "awards": [
+          {
+            "title": "Орден Заслуг Дуарте, Санчеса и Меллы (Доминиканская Республика)",
+            "slug": "order-of-merit-of-duarte-sanchez-and-mella"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "oceania",
