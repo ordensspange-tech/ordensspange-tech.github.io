@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Европа — награды европейских стран и государств | Sammler Awards</title>
-<meta name="description" content="Ордена и медали Европы: германские государства (Бавария, Саксония, Ганновер), Франция, Великобритания, Австро-Венгрия и другие страны. Каталоги наград с галереями.">
+<title>Континент | Sammler Awards</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: Georgia, "Times New Roman", serif; line-height: 1.65; color: #222; background: #f7f5f0; }
@@ -39,8 +38,8 @@
   <div class="subtitle">Каталог наград всего мира</div>
 </header>
 <main>
-  <div class="breadcrumbs"><a href="index.html">Главная</a> → <span>Европа</span></div>
-  <h1>Европа</h1>
+  <div class="breadcrumbs"><a href="index.html">Главная</a> → <span id="crumb"></span></div>
+  <h1 id="title"></h1>
   <div id="content"></div>
 </main>
 <footer><p>Sammler Awards — Каталог наград всего мира</p></footer>
@@ -48,34 +47,45 @@
 <script src="catalog.js"></script>
 <script>
 (function () {
-  const europe = catalog.find(c => c.id === "europe");
+  // континент определяется по имени файла: africa.html → africa
+  const slug = (location.pathname.split("/").pop() || "europe.html").replace(/\.html?$/, "") || "europe";
+  const node = catalog.find(c => c.id === slug || c.path === slug);
   const box = document.getElementById("content");
+  const name = node ? node.title : slug;
+  document.getElementById("title").textContent = name;
+  document.getElementById("crumb").textContent = name;
+  document.title = name + " — награды | Sammler Awards";
 
-  function card(node) {
-    const n = countAwards(node);
+  if (!node || !node.entries || !node.entries.length) {
+    box.innerHTML = '<p style="color:#777">Раздел готовится.</p>';
+    return;
+  }
+
+  function card(n) {
+    const cnt = countAwards(n);
     const a = document.createElement("a");
-    a.className = "card" + (n === 0 ? " empty" : "");
-    a.href = node.page || ("country.html?path=" + encodeURIComponent(node.path));
-    a.innerHTML = flagHTML(node) +
-      '<span><span class="name">' + node.title + '</span><br>' +
-      '<span class="count">' + (n > 0 ? n + " " + plural(n) : "раздел готовится") + '</span></span>';
+    a.className = "card" + (cnt === 0 ? " empty" : "");
+    a.href = n.page || ("country.html?path=" + encodeURIComponent(n.path));
+    a.innerHTML = flagHTML(n) +
+      '<span><span class="name">' + n.title + '</span><br>' +
+      '<span class="count">' + (cnt > 0 ? cnt + " " + plural(cnt) : "раздел готовится") + '</span></span>';
     return a;
   }
 
   const singles = document.createElement("div");
   singles.className = "cards";
 
-  for (const node of europe.entries) {
-    if (node.type === "group") {
+  for (const n of node.entries) {
+    if (n.type === "group") {
       const h = document.createElement("h2");
-      h.textContent = node.title;
+      h.textContent = n.title;
       box.appendChild(h);
       const grid = document.createElement("div");
       grid.className = "cards";
-      for (const s of node.entries) grid.appendChild(card(s));
+      for (const s of n.entries) grid.appendChild(card(s));
       box.appendChild(grid);
     } else {
-      singles.appendChild(card(node));
+      singles.appendChild(card(n));
     }
   }
 
