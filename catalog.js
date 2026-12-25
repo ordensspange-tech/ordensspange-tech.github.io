@@ -325,6 +325,18 @@ const catalog = [
                 "slug": "honour-badge-for-workers-and-servants"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Вюртемберг",
+            "path": "europe/germany/wurttemberg",
+            "flag": "wurttemberg",
+            "awards": [
+              {
+                "title": "Крест Вильгельма (Вюртемберг)",
+                "slug": "wilhelm-cross-wurttemberg"
+              }
+            ]
           }
         ],
         "awards": [
