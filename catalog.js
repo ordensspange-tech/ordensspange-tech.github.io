@@ -403,6 +403,14 @@ const catalog = [
           {
             "title": "Императорский и Царский орден Святого Станислава",
             "slug": "order-of-saint-stanislaus"
+          },
+          {
+            "title": "Императорский орден Святого Равноапостольного Князя Владимира",
+            "slug": "order-of-st-vladimir"
+          },
+          {
+            "title": "Императорский орден Святой Анны",
+            "slug": "order-of-st-anne"
           }
         ]
       },
