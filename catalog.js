@@ -61,6 +61,10 @@ const catalog = [
           {
             "title": "Медаль Королевы за Южную Африку",
             "slug": "queens-south-africa-medal"
+          },
+          {
+            "title": "Коронационная медаль короля Георга V (1911)",
+            "slug": "king-george-v-coronation-medal-1911"
           }
         ]
       },
