@@ -577,6 +577,18 @@ const catalog = [
             "slug": "order-of-rio-branco"
           }
         ]
+      },
+      {
+        "type": "country",
+        "title": "Парагвай",
+        "path": "america/paraguay",
+        "flag": "paraguay",
+        "awards": [
+          {
+            "title": "Национальный орден Заслуг",
+            "slug": "national-order-of-merit"
+          }
+        ]
       }
     ]
   },
