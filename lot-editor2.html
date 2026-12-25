@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Редактор лотов — v2</title>
+<style>
+body{font-family:Georgia,serif;background:#faf7f2;color:#2b2b2b;margin:0;padding:20px;max-width:700px;margin:auto}
+h1{font-size:22px}h2{font-size:17px;margin-top:22px}
+button{font-size:15px;background:#8e1f2f;color:#fff;border:0;border-radius:8px;padding:11px 16px;margin:6px 6px 0 0}
+button.gray{background:#6b6152}
+input[type=text],input[type=password]{width:100%;padding:10px;font-size:15px;margin:8px 0;box-sizing:border-box}
+textarea{width:100%;min-height:120px;padding:10px;font-size:14px;box-sizing:border-box;font-family:Georgia,serif}
+#log{white-space:pre-wrap;margin-top:14px;font-size:13px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;word-break:break-word}
+.item{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:8px 0;font-size:14px;cursor:pointer}
+.item small{color:#888;display:block;margin-top:4px;word-break:break-all}
+.ok{color:#2e7d32}.bad{color:#b26a00}
+#prev{max-width:100%;border-radius:8px;margin:8px 0;display:none}
+</style>
+</head>
+<body>
+<h1>Редактор лотов — v2</h1>
+<input id="tok" type="password" placeholder="GitHub-токен">
+<input id="q" type="text" placeholder="Название награды (например: африк, крым)" oninput="search()">
+<div id="awards"></div>
+<div id="lots"></div>
+<div id="editor" style="display:none">
+  <h2 id="lotTitle"></h2>
+  <img id="prev">
+  <div><input id="file" type="file" accept="image/*"></div>
+  <h2>Описание лота</h2>
+  <textarea id="desc"></textarea>
+  <button onclick="saveLot()">Сохранить лот</button>
+  <button class="gray" onclick="closeLot()">Закрыть</button>
+</div>
+<div id="log">lot-editor v2. Введи часть названия.</div>
+<script>
+window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
+var OWNER='ordensspange-tech',REPO='ordensspange-tech.github.io';
+var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
+var awards=[],cur=null;
+function log(m){document.getElementById('log').textContent+=m+'\n';}
+function token(){var t=localStorage.getItem('saToken')||document.getElementById('tok').value.trim();if(!t)throw new Error('Нет токена');localStorage.setItem('saToken',t);return t;}
+function dec(s){var bin=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(bin,function(c){return c.charCodeAt(0);}));}
+function enc(s){var b=new TextEncoder().encode(s),bin='';for(var i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.slice(i,i+8192));return btoa(bin);}
+async function ghGet(p,t){var r=await fetch(API+p,{headers:{Authorization:'token '+t}});if(!r.ok)throw new Error(p+': '+r.status);var j=await r.json();return{sha:j.sha,text:dec(j.content)};}
+async function put(p,content,sha,msg,t){
+  var body={message:msg,content:content};if(sha)body.sha=sha;
+  var r=await fetch(API+p,{method:'PUT',headers:{Authorization:'token '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.status===422&&!sha){
+    // файл уже существует — берём его ключ и перезаписываем
+    var g=await fetch(API+p,{headers:{Authorization:'token '+t}});
+    if(g.ok){var gj=await g.json();body.sha=gj.sha;
+      r=await fetch(API+p,{method:'PUT',headers:{Authorization:'token '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});}
+  }
+  if(!r.ok)throw new Error('PUT '+p+': '+r.status+' '+(await r.text()).slice(0,150));
+}
+function extract(text){var eq=text.indexOf('='),start=-1;for(var i=eq+1;i<text.length;i++){if(text[i]==='{'||text[i]==='['){start=i;break;}}if(start<0)throw new Error('Нет данных');var depth=0,q=null,esc=false;for(var i=start;i<text.length;i++){var c=text[i];if(esc){esc=false;continue;}if(q){if(c==='\\')esc=true;else if(c===q)q=null;continue;}if(c==='"'||c==="'"||c==='`'){q=c;continue;}if(c==='{'||c==='[')depth++;else if(c==='}'||c===']'){depth--;if(depth===0)return JSON.parse(text.slice(start,i+1));}}throw new Error('Скобки');}
+function childArrays(n){return Object.keys(n).filter(function(k){return Array.isArray(n[k])&&n[k].length&&typeof n[k][0]==='object';});}
+function collect(data){var out=[];function rec(v,prefix){if(Array.isArray(v)){v.forEach(function(x){rec(x,prefix);});return;}if(!v||typeof v!=='object')return;var p=v.path||((v.slug&&prefix)?prefix+'/'+v.slug:null);if(v.title&&p&&p.split('/').length>=3&&!childArrays(v).length)out.push({title:v.title,path:p});childArrays(v).forEach(function(k){v[k].forEach(function(c){rec(c,p||prefix);});});}rec(data,'');return out;}
+async function loadAwards(){if(awards.length)return;var t=token();log('Загружаю каталог…');var f=await ghGet('catalog.js',t);awards=collect(extract(f.text));log('Наград: '+awards.length);}
+async function search(){
+  var q=document.getElementById('q').value.trim().toLowerCase();
+  var box=document.getElementById('awards');box.innerHTML='';
+  document.getElementById('lots').innerHTML='';closeLot();
+  if(q.length<2)return;
+  try{await loadAwards();
+    awards.filter(function(a){return a.title.toLowerCase().indexOf(q)>=0||a.path.indexOf(q)>=0;}).slice(0,15).forEach(function(a){
+      var d=document.createElement('div');d.className='item';
+      d.innerHTML='<b>'+a.title+'</b><small>'+a.path+'</small>';
+      d.onclick=function(){openAward(a);};box.appendChild(d);
+    });
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+function descParagraphs(doc){
+  return [].slice.call(doc.querySelectorAll('p')).filter(function(p){
+    if(p.closest('footer,header,nav'))return false;
+    var tx=p.textContent.trim();
+    if(tx.length<40)return false;
+    if(/Sammler Awards/.test(tx))return false;
+    return true;
+  });
+}
+async function openAward(a){
+  document.getElementById('awards').innerHTML='';closeLot();
+  var box=document.getElementById('lots');box.innerHTML='';
+  try{
+    var t=token();log('Читаю лоты: '+a.path);
+    var r=await fetch(API+a.path,{headers:{Authorization:'token '+t}});
+    if(!r.ok)throw new Error(a.path+': '+r.status);
+    var list=await r.json();
+    var lots=list.filter(function(f){return /^lot-\d+\.html$/.test(f.name);}).sort(function(x,y){return(+x.name.match(/\d+/))-(+y.name.match(/\d+/));});
+    if(!lots.length){log('Лотов нет.');return;}
+    var h=document.createElement('h2');h.textContent=a.title;box.appendChild(h);
+    for(var i=0;i<lots.length;i++){
+      var lf=await ghGet(a.path+'/'+lots[i].name,t);
+      var doc=new DOMParser().parseFromString(lf.text,'text/html');
+      var img=[].slice.call(doc.querySelectorAll('img')).filter(function(im){return /\.(jpe?g|png|webp)$/i.test(im.getAttribute('src')||'');})[0];
+      var h1=doc.querySelector('h1');
+      var d=document.createElement('div');d.className='item';
+      d.innerHTML='<b>'+lots[i].name+'</b> — '+(h1?h1.textContent.trim():'')+'<br><span class="'+(img?'ok':'bad')+'">'+(img?'фото есть ✓':'ФОТО НЕТ — нажми, чтобы добавить')+'</span>';
+      d.onclick=(function(name){return function(){openLot(a,name);};})(lots[i].name);
+      box.appendChild(d);
+    }
+    log('Готово. Нажми лот.');
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+async function openLot(a,name){
+  try{
+    var t=token();log('Открываю '+name+'…');
+    var f=await ghGet(a.path+'/'+name,t);
+    var doc=new DOMParser().parseFromString(f.text,'text/html');
+    var img=[].slice.call(doc.querySelectorAll('img')).filter(function(im){return /\.(jpe?g|png|webp)$/i.test(im.getAttribute('src')||'');})[0];
+    var ps=descParagraphs(doc);
+    var desc=ps.length?ps[0]:null;
+    cur={a:a,name:name,sha:f.sha,doc:doc,img:img,descEl:desc};
+    document.getElementById('lotTitle').textContent=(doc.querySelector('h1')||{textContent:name}).textContent.trim();
+    var prev=document.getElementById('prev');
+    if(img){prev.src='https://ordensspange-tech.github.io/'+a.path+'/'+img.getAttribute('src');prev.style.display='block';}
+    else{prev.style.display='none';}
+    document.getElementById('desc').value=desc?desc.textContent.trim():'';
+    document.getElementById('editor').style.display='block';
+    document.getElementById('file').value='';
+    log(desc?'Описание найдено.':'Описание не найдено — текст не будет меняться.');
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+function closeLot(){cur=null;document.getElementById('editor').style.display='none';}
+function readAndShrink(file){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var max=1600,w=img.width,h=img.height;
+        if(w>max||h>max){var k=max/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k);}
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        res(c.toDataURL('image/jpeg',0.85).split(',')[1]);
+      };
+      img.onerror=function(){rej(new Error('Файл не читается как изображение — выбери заново'));};
+      img.src=fr.result;
+    };
+    fr.onerror=function(){rej(new Error('Не удалось прочитать файл — выбери заново'));};
+    fr.readAsDataURL(file);
+  });
+}
+async function saveLot(){
+  if(!cur)return;
+  try{
+    var t=token();
+    var file=document.getElementById('file').files[0];
+    var newB64=null,newName=null;
+    if(file){
+      log('Сжимаю фото…');
+      newB64=await readAndShrink(file);
+      newName=file.name.replace(/\.(png|webp|jpeg)$/i,'.jpg').replace(/[^\w.\-]/g,'_');
+      if(!/\.(jpe?g)$/i.test(newName))newName+='.jpg';
+    }
+    var doc=cur.doc;
+    if(newB64){
+      await put(cur.a.path+'/'+newName,newB64,null,'Фото лота: '+cur.a.path+'/'+cur.name,t);
+      log('фото загружено: '+newName);
+      if(cur.img){cur.img.setAttribute('src',newName);}
+      else{
+        var im=doc.createElement('img');im.setAttribute('src',newName);im.setAttribute('alt',document.getElementById('lotTitle').textContent);im.setAttribute('style','max-width:100%');
+        var h1=doc.querySelector('h1');
+        if(h1&&h1.nextSibling)h1.parentNode.insertBefore(im,h1.nextSibling);else doc.body.insertBefore(im,doc.body.firstChild);
+      }
+      try{
+        var ai=await ghGet(cur.a.path+'/index.html',t);
+        var adoc=new DOMParser().parseFromString(ai.text,'text/html');
+        var changed=false;
+        var mainImg=[].slice.call(adoc.querySelectorAll('img')).filter(function(x){return /\.(jpe?g|png|webp)$/i.test(x.getAttribute('src')||'');})[0];
+        if(!mainImg){var h1a=adoc.querySelector('h1');if(h1a){var im2=adoc.createElement('img');im2.setAttribute('src',newName);im2.setAttribute('style','max-width:100%');h1a.parentNode.insertBefore(im2,h1a.nextSibling);changed=true;}}
+        var link=[].slice.call(adoc.querySelectorAll('a[href]')).filter(function(x){return x.getAttribute('href')===cur.name;})[0];
+        if(link&&!link.querySelector('img')){var im3=adoc.createElement('img');im3.setAttribute('src',newName);im3.setAttribute('style','width:100%;height:100%;object-fit:cover');link.appendChild(im3);changed=true;}
+        if(changed){var dt=adoc.doctype;var html=(dt?'<!DOCTYPE '+dt.name+'>\n':'')+adoc.documentElement.outerHTML;
+          await put(cur.a.path+'/index.html',enc(html),ai.sha,'Галерея: +1 фото: '+cur.a.path,t);log('галерея/статья обновлены');}
+      }catch(e){log('статья: '+e.message);}
+    }
+    var newDesc=document.getElementById('desc').value.trim();
+    if(cur.descEl&&newDesc&&cur.descEl.textContent.trim()!==newDesc){cur.descEl.textContent=newDesc;log('описание обновлено');}
+    var dt2=doc.doctype;var html2=(dt2?'<!DOCTYPE '+dt2.name+'>\n':'')+doc.documentElement.outerHTML;
+    await put(cur.a.path+'/'+cur.name,enc(html2),cur.sha,'Обновлён лот: '+cur.a.path+'/'+cur.name,t);
+    log('ЛОТ СОХРАНЁН ✅');
+    closeLot();
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+</script>
+</body>
+</html>
