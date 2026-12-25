@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Publisher 2 — v4.1</title>
+<title>Publisher 2 — v4.2</title>
 <style>
 body{font-family:Georgia,serif;background:#faf7f2;color:#2b2b2b;margin:0;padding:20px;max-width:720px;margin:auto}
 h1{font-size:22px}
@@ -23,7 +23,7 @@ small{color:#888;word-break:break-all}
 </style>
 </head>
 <body>
-<h1>Publisher 2 — v4.1</h1>
+<h1>Publisher 2 — v4.2</h1>
 <input id="tok" type="password" placeholder="GitHub-токен">
 <select id="cont">
 <option value="europe">Европа</option><option value="africa">Африка</option>
@@ -33,7 +33,7 @@ small{color:#888;word-break:break-all}
 <button onclick="parseCsv()">Разобрать CSV</button>
 <div id="preview"></div>
 <button id="pub" disabled onclick="publish()">Опубликовать</button>
-<div id="log">publisher2 v4.1. Фото — в аккуратной рамке, не выше 320px. Пачка фото, №1 — главное.</div>
+<div id="log">publisher2 v4.2. В карточке — селект «Статья»: выбери существующую или создай новую. Фото пачкой, рамка 320px.</div>
 <script>
 window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
 var OWNER='ordensspange-tech',REPO='ordensspange-tech.github.io';
@@ -42,6 +42,7 @@ var CONT_RU={europe:'Европа',africa:'Африка',america:'Америка
 var PH_STYLE='max-width:100%;max-height:320px;display:block;margin:0 auto;border:1px dashed #c9bfa8;border-radius:6px;background:#f3efe6;padding:10px;box-sizing:border-box';
 var GROUPS=[],loading=false;
 function log(m){document.getElementById('log').textContent+=m+'\n';}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function token(){var t=localStorage.getItem('saToken')||document.getElementById('tok').value.trim();if(!t)throw new Error('Нет токена');localStorage.setItem('saToken',t);return t;}
 function dec(s){var bin=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(bin,function(c){return c.charCodeAt(0);}));}
 function enc(s){var b=new TextEncoder().encode(s),bin='';for(var i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.slice(i,i+8192));return btoa(bin);}
@@ -97,6 +98,21 @@ function attachPhoto(input,gi,li){input.addEventListener('change',async function
   }catch(e){st.textContent='ОШИБКА: '+e.message;st.style.color='#b71c1c';}
   input.value='';
 });}
+async function setArticle(gi,sel){
+  var g=GROUPS[gi];
+  g.slug=sel.value;g.key=g.base+'/'+g.slug;
+  var rm=document.getElementById('rm-'+gi);if(rm)rm.style.display='none';
+  document.getElementById('pth-'+gi).textContent=g.key+'/';
+  var bd=document.getElementById('bd-'+gi);bd.className='badge';bd.textContent='проверяю…';
+  try{
+    var t=token();
+    var idx=await ghGetOrNull(g.key+'/index.html',t);
+    g.exists=!!idx;
+    bd.className='badge '+(g.exists?'old':'new');
+    bd.textContent=g.exists?'статья есть — текст сохранится':'создастся';
+    log('«'+g.title+'» → '+g.key+(g.exists?' (существующая)':' (новая)'));
+  }catch(e){bd.textContent='ошибка проверки: '+e.message;}
+}
 async function parseCsv(){
   if(loading)return;loading=true;
   GROUPS=[];document.getElementById('preview').innerHTML='';document.getElementById('pub').disabled=true;
@@ -112,7 +128,7 @@ async function parseCsv(){
       var base=cont+'/'+country+(state?'/'+state:'');
       var key=base+'/'+slug;
       if(type==='award'){
-        if(!map[key]){map[key]={key:key,cont:cont,country:country,cru:cru,state:state,sru:sru,slug:slug,year:year,title:title,desc:r[9],lots:[],photos:[],exists:false,remap:null};order.push(key);}
+        if(!map[key]){map[key]={key:key,base:base,cont:cont,country:country,cru:cru,state:state,sru:sru,slug:slug,origSlug:slug,year:year,title:title,desc:r[9],lots:[],photos:[],exists:false,remap:null,options:[]};order.push(key);}
       }else if(type==='lot'){
         var g=map[key];if(!g){errors.push('лот без award: '+slug);return;}
         g.lots.push({title:title,desc:r[9],cond:r[10],price:r[11],auction:r[12],url:r[13],photos:[]});
@@ -129,9 +145,10 @@ async function parseCsv(){
       var parent=cn;
       if(g.state&&cn)parent=findState(cn,cPath+'/'+g.state)||cn;
       if(parent&&parent.awards){
+        g.options=parent.awards.slice();
         parent.awards.forEach(function(a){
           if(normNoYear(a.title)===normNoYear(g.title)&&a.slug!==g.slug){
-            g.remap=cPath+(g.state?'/'+g.state:'')+'/'+a.slug;
+            g.remap=g.base+'/'+a.slug;
             g.slug=a.slug;
           }
         });
@@ -142,11 +159,17 @@ async function parseCsv(){
       g.exists=!!idx;
       var gi=GROUPS.length-1;
       var d=document.createElement('div');d.className='card';
-      var html='<b>'+g.title+'</b><span class="badge '+(g.exists?'old':'new')+'">'+(g.exists?'статья есть — текст сохранится':'создастся')+'</span>';
-      if(g.remap)html+='<span class="badge warn">дубль→существующий путь</span>';
-      html+='<br><small>'+g.key+'/</small><br>Фото статьи: <input type="file" accept="image/*" multiple data-g="'+gi+'" data-l="-1"><span></span><div class="phlist" id="ph-'+gi+'--1"></div>';
+      var html='<b>'+esc(g.title)+'</b><span id="bd-'+gi+'" class="badge '+(g.exists?'old':'new')+'">'+(g.exists?'статья есть — текст сохранится':'создастся')+'</span><span id="rm-'+gi+'" class="badge warn"'+(g.remap?'':' style="display:none"')+'>дубль→существующий путь</span>';
+      html+='<br><small id="pth-'+gi+'">'+g.key+'/</small>';
+      html+='<br>Статья: <select id="sel-'+gi+'" onchange="setArticle('+gi+',this)">';
+      html+='<option value="'+esc(g.origSlug)+'"'+(g.slug===g.origSlug?' selected':'')+'>— создать новую —</option>';
+      g.options.forEach(function(a){
+        html+='<option value="'+esc(a.slug)+'"'+(g.slug===a.slug?' selected':'')+'>'+esc(a.title)+'</option>';
+      });
+      html+='</select>';
+      html+='Фото статьи: <input type="file" accept="image/*" multiple data-g="'+gi+'" data-l="-1"><span></span><div class="phlist" id="ph-'+gi+'--1"></div>';
       g.lots.forEach(function(l,j){
-        html+='<div class="lotrow">Лот '+(j+1)+': '+l.title+'<br><input type="file" accept="image/*" multiple data-g="'+gi+'" data-l="'+j+'"><span></span><div class="phlist" id="ph-'+gi+'-'+j+'"></div></div>';
+        html+='<div class="lotrow">Лот '+(j+1)+': '+esc(l.title)+'<br><input type="file" accept="image/*" multiple data-g="'+gi+'" data-l="'+j+'"><span></span><div class="phlist" id="ph-'+gi+'-'+j+'"></div></div>';
       });
       d.innerHTML=html;box.appendChild(d);
       renderPhotos(gi,-1);
@@ -156,7 +179,7 @@ async function parseCsv(){
       attachPhoto(inp,+inp.dataset.g,+inp.dataset.l);
     });
     document.getElementById('pub').disabled=!GROUPS.length;
-    log('Разобрано наград: '+GROUPS.length+'. Добавляй фото (можно пачкой) → Опубликовать.');
+    log('Разобрано наград: '+GROUPS.length+'. Проверь селект «Статья» в карточках, добавляй фото → Опубликовать.');
   }catch(e){log('ОШИБКА: '+e.message);}
   loading=false;
 }
@@ -305,4 +328,3 @@ async function publish(){
 </script>
 </body>
 </html>
- 
