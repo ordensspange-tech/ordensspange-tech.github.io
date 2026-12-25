@@ -433,6 +433,42 @@ const catalog = [
                 "slug": "war-honour-cross-for-heroic-deeds"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Ангальт-Дессау",
+            "path": "europe/germany/anhalt-dessau",
+            "flag": "anhalt-dessau",
+            "awards": [
+              {
+                "title": "Полевой крест за 1813–1815 гг.",
+                "slug": "campaign-cross-for-1813-1815"
+              },
+              {
+                "title": "Лента за кампанию 1815 года",
+                "slug": "campaign-ribbon-1815"
+              },
+              {
+                "title": "Крест за выслугу для офицеров (Ангальт-Дессау)",
+                "slug": "service-award-cross-for-officers-anhalt-dessau"
+              },
+              {
+                "title": "Знаки за выслугу для унтер-офицеров и солдат (Ангальт-Дессау)",
+                "slug": "service-awards-anhalt-dessau"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Ангальт-Кётен",
+            "path": "europe/germany/anhalt-kothen",
+            "flag": "anhalt-kothen",
+            "awards": [
+              {
+                "title": "Орден Заслуг (Ангальт-Кётен)",
+                "slug": "order-of-merit-anhalt-kothen"
+              }
+            ]
           }
         ],
         "awards": [
