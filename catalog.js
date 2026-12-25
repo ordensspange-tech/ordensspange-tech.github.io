@@ -53,6 +53,10 @@ const catalog = [
           {
             "title": "Медаль за общую службу на флоте (1915)",
             "slug": "naval-general-service-medal-1915"
+          },
+          {
+            "title": "Медаль за общую службу в Индии (1909)",
+            "slug": "india-general-service-medal-1909"
           }
         ]
       },
