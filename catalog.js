@@ -73,6 +73,10 @@ const catalog = [
           {
             "title": "Знак отличия для офицеров Добровольческого резерва Королевского ВМФ (VRD)",
             "slug": "decoration-for-officers-of-the-royal-naval-volunteer-reserve"
+          },
+          {
+            "title": "Военная медаль Территориальных сил",
+            "slug": "territorial-force-war-medal"
           }
         ]
       },
