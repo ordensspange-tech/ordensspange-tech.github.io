@@ -78,6 +78,23 @@ const catalog = [
             "title": "Военная медаль Территориальных сил",
             "slug": "territorial-force-war-medal"
           }
+        ],
+        "entries": [
+          {
+            "title": "Медаль за общую службу в Африке (1902)",
+            "path": "europe/united-kingdom/africa-general-service-medal",
+            "year": "1902"
+          },
+          {
+            "title": "Медаль Серебряного юбилея короля Георга V (1935)",
+            "path": "europe/united-kingdom/king-george-v-silver-jubilee-medal-1935",
+            "year": "1935"
+          },
+          {
+            "title": "Знак отличия для офицеров Добровольческого резерва Королевского ВМФ (VRD)",
+            "path": "europe/united-kingdom/decoration-for-officers-of-the-royal-naval-volunteer-reserve",
+            "year": "1908"
+          }
         ]
       },
       {
