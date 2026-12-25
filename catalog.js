@@ -467,6 +467,34 @@ const catalog = [
               {
                 "title": "Орден Заслуг (Ангальт-Кётен)",
                 "slug": "order-of-merit-anhalt-kothen"
+              },
+              {
+                "title": "Военные памятные монеты за кампании 1813–1815 гг.",
+                "slug": "war-commemorative-coins-1813-1815"
+              },
+              {
+                "title": "Медаль «За заслуги, привязанность и верность»",
+                "slug": "medal-for-merit-attachment-and-loyalty"
+              },
+              {
+                "title": "Крест за выслугу для офицеров (Ангальт-Кётен)",
+                "slug": "service-award-cross-for-officers-anhalt-kothen"
+              },
+              {
+                "title": "Пряжки за выслугу (Ангальт-Кётен)",
+                "slug": "service-award-clasps-anhalt-kothen"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Ангальт-Бернбург",
+            "path": "europe/germany/anhalt-bernburg",
+            "flag": "anhalt-bernburg",
+            "awards": [
+              {
+                "title": "Военный памятный знак за 1814–1815 гг.",
+                "slug": "war-commemorative-badge-for-1814-1815"
               }
             ]
           }
