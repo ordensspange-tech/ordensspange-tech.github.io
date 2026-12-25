@@ -14,7 +14,12 @@ const catalog = [
         "title": "Австро-Венгрия",
         "path": "europe/austria-hungary",
         "flag": "austria-hungary",
-        "awards": []
+        "awards": [
+          {
+            "title": "Императорский австрийский орден Франца Иосифа",
+            "slug": "order-of-franz-joseph"
+          }
+        ]
       },
       {
         "type": "country",
