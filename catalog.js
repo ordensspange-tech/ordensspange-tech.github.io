@@ -251,6 +251,10 @@ const catalog = [
               {
                 "title": "Королевский орден Короны (Пруссия)",
                 "slug": "royal-order-of-the-crown"
+              },
+              {
+                "title": "Королевский орден Дома Гогенцоллернов",
+                "slug": "royal-house-order-of-hohenzollern"
               }
             ]
           },
