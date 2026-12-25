@@ -131,6 +131,34 @@ const catalog = [
               {
                 "title": "Почётный знак «За верность в труде»",
                 "slug": "honor-badge-for-loyalty-in-work"
+              },
+              {
+                "title": "Памятный крест за многолетнюю верную службу для женской прислуги",
+                "slug": "commemorative-cross-for-long-service-of-female-servants"
+              },
+              {
+                "title": "Памятная медаль к 25-летию правления герцога Фридриха I",
+                "slug": "commemorative-medal-25th-anniversary-of-reign-1896"
+              },
+              {
+                "title": "Памятный знак в честь 90-летия вдовствующей герцогини Фридерики Ангальт-Бернбургской",
+                "slug": "commemorative-badge-90th-birthday-duchess-dowager-friedericke"
+              },
+              {
+                "title": "Почётный крест для повивальных бабок",
+                "slug": "honor-cross-for-midwives"
+              },
+              {
+                "title": "Крест за выслугу для офицеров (объединённый Ангальт)",
+                "slug": "service-award-cross-for-officers"
+              },
+              {
+                "title": "Пряжки за выслугу для унтер-офицеров и нижних чинов",
+                "slug": "service-award-clasps"
+              },
+              {
+                "title": "Награды за выслугу образца 1914 года",
+                "slug": "service-awards-1914"
               }
             ]
           },
