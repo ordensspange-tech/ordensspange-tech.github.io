@@ -111,6 +111,26 @@ const catalog = [
               {
                 "title": "Крест Марии",
                 "slug": "marie-cross"
+              },
+              {
+                "title": "Почётный знак за спасение из опасности",
+                "slug": "decoration-of-merit-for-saving-from-danger"
+              },
+              {
+                "title": "Памятный знак за 50-летнюю верную службу",
+                "slug": "commemorative-badge-for-50-years-of-faithful-service"
+              },
+              {
+                "title": "Памятная медаль 1867 года",
+                "slug": "commemorative-medal-1867"
+              },
+              {
+                "title": "Почётный знак для членов пожарных команд",
+                "slug": "fire-brigade-honor-badge"
+              },
+              {
+                "title": "Почётный знак «За верность в труде»",
+                "slug": "honor-badge-for-loyalty-in-work"
               }
             ]
           },
