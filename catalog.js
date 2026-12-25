@@ -159,6 +159,10 @@ const catalog = [
               {
                 "title": "Награды за выслугу образца 1914 года",
                 "slug": "service-awards-1914"
+              },
+              {
+                "title": "Спасательная медаль на ленте (Свободное государство Ангальт)",
+                "slug": "lifesaving-medal-on-ribbon-free-state-anhalt"
               }
             ]
           },
@@ -495,6 +499,22 @@ const catalog = [
               {
                 "title": "Военный памятный знак за 1814–1815 гг.",
                 "slug": "war-commemorative-badge-for-1814-1815"
+              },
+              {
+                "title": "Медаль за 50-летнюю верную службу (Ангальт-Бернбург)",
+                "slug": "medal-for-50-years-of-faithful-service-anhalt-bernburg"
+              },
+              {
+                "title": "Крест за выслугу и знаки за выслугу (Ангальт-Бернбург)",
+                "slug": "service-award-cross-and-badges-anhalt-bernburg"
+              },
+              {
+                "title": "Памятная медаль Александра Карла",
+                "slug": "alexander-carl-commemorative-coin"
+              },
+              {
+                "title": "Медаль «За заслуги в искусстве и науке» (Ангальт-Бернбург)",
+                "slug": "medal-for-merits-in-art-and-science-anhalt-bernburg"
               }
             ]
           }
