@@ -35,10 +35,6 @@ const catalog = [
         "flag": "uk",
         "awards": [
           {
-            "title": "Медаль за общую службу в Африке (1902)",
-            "slug": "africa-general-service-medal-1902"
-          },
-          {
             "title": "Крымская медаль (1854)",
             "slug": "crimea-medal"
           },
