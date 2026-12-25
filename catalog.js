@@ -57,6 +57,10 @@ const catalog = [
           {
             "title": "Медаль за общую службу в Индии (1909)",
             "slug": "india-general-service-medal-1909"
+          },
+          {
+            "title": "Медаль Королевы за Южную Африку",
+            "slug": "queens-south-africa-medal"
           }
         ]
       },
