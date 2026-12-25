@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слияние дублей — v1</title>
+<style>
+body{font-family:Georgia,serif;background:#faf7f2;color:#2b2b2b;margin:0;padding:20px;max-width:700px;margin:auto}
+button{font-size:16px;background:#8e1f2f;color:#fff;border:0;border-radius:8px;padding:12px 18px;margin:6px 6px 0 0}
+input{width:100%;padding:10px;font-size:15px;margin:8px 0;box-sizing:border-box}
+#log{white-space:pre-wrap;margin-top:14px;font-size:13px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;word-break:break-word}
+.pair{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0;font-size:14px}
+.pair label{display:block;margin:6px 0}
+.pair input{width:auto}
+</style>
+</head>
+<body>
+<h1>Слияние дублей — v1</h1>
+<input id="tok" type="password" placeholder="GitHub-токен">
+<button onclick="findDupes()">Найти дубли</button>
+<div id="pairs"></div>
+<div id="log">merge v1 загружена.</div>
+<script>
+window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
+var OWNER='ordensspange-tech',REPO='ordensspange-tech.github.io';
+var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
+function log(m){document.getElementById('log').textContent+=m+'\n';}
+function token(){var t=localStorage.getItem('saToken')||document.getElementById('tok').value.trim();if(!t)throw new Error('Нет токена');localStorage.setItem('saToken',t);return t;}
+function dec(s){var bin=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(bin,function(c){return c.charCodeAt(0);}));}
+function enc(s){var b=new TextEncoder().encode(s),bin='';for(var i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.slice(i,i+8192));return btoa(bin);}
+async function ghRaw(p,t){var r=await fetch(API+p,{headers:{Authorization:'token '+t}});if(!r.ok)throw new Error(p+': '+r.status);var j=await r.json();return{sha:j.sha,b64:j.content.replace(/\s/g,'')};}
+async function ghPut(p,b64,sha,msg,t){var body={message:msg,content:b64};if(sha)body.sha=sha;var r=await fetch(API+p,{method:'PUT',headers:{Authorization:'token '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('PUT '+p+': '+r.status);}
+async function ghDel(p,sha,t){var r=await fetch(API+p,{method:'DELETE',headers:{Authorization:'token '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'Удаление награды: '+p,sha:sha})});if(!r.ok)throw new Error('DEL '+p+': '+r.status);}
+async function listRec(p,t){var r=await fetch(API+p,{headers:{Authorization:'token '+t}});if(r.status===404)return[];if(!r.ok)throw new Error(p+': '+r.status);var j=await r.json(),out=[];for(var i=0;i<j.length;i++){if(j[i].type==='dir')out=out.concat(await listRec(j[i].path,t));else out.push({path:j[i].path,sha:j[i].sha});}return out;}
+function extract(text){var eq=text.indexOf('='),start=-1;for(var i=eq+1;i<text.length;i++){if(text[i]==='{'||text[i]==='['){start=i;break;}}if(start<0)throw new Error('Нет данных');var depth=0,q=null,esc=false;for(var i=start;i<text.length;i++){var c=text[i];if(esc){esc=false;continue;}if(q){if(c==='\\')esc=true;else if(c===q)q=null;continue;}if(c==='"'||c==="'"||c==='`'){q=c;continue;}if(c==='{'||c==='[')depth++;else if(c==='}'||c===']'){depth--;if(depth===0)return{start:start,end:i,obj:JSON.parse(text.slice(start,i+1))};}}throw new Error('Скобки');}
+function childArrays(n){return Object.keys(n).filter(function(k){return Array.isArray(n[k])&&n[k].length&&typeof n[k][0]==='object';});}
+function walk(v,arr,prefix,fn){if(Array.isArray(v)){v.forEach(function(x){walk(x,v,prefix,fn);});return;}if(!v||typeof v!=='object')return;var p=v.path||((v.slug&&prefix)?prefix+'/'+v.slug:null);fn(v,arr,p,prefix);childArrays(v).forEach(function(k){v[k].forEach(function(c){walk(c,v[k],p||prefix,fn);});});}
+function serialize(doc){var dt=doc.doctype;return(dt?'<!DOCTYPE '+dt.name+'>\n':'')+doc.documentElement.outerHTML;}
+var pairs=[];
+async function findDupes(){
+  document.getElementById('pairs').innerHTML='';pairs=[];
+  try{
+    var t=token();log('Читаю catalog.js…');
+    var cat=await ghGetText('catalog.js',t),data=extract(cat).obj;
+    var countries={},awards={};
+    walk(data,null,'',function(v,arr,p,prefix){
+      if(!v.title||!p)return;
+      if(childArrays(v).length){(countries[v.title]=countries[v.title]||[]).push(p);}
+      else if(p.split('/').length>=3){(awards[v.title]=awards[v.title]||[]).push(p);}
+    });
+    var found=[];
+    Object.keys(countries).forEach(function(k){if(countries[k].length>1)found.push({kind:'country',title:k,paths:countries[k]});});
+    Object.keys(awards).forEach(function(k){var u=awards[k].filter(function(v,i,a){return a.indexOf(v)===i;});if(u.length>1)found.push({kind:'award',title:k,paths:u});});
+    if(!found.length){log('Дублей не найдено.');return;}
+    for(var i=0;i<found.length;i++){
+      var f=found[i];f.info=[];
+      for(var j=0;j<f.paths.length;j++){
+        var files=await listRec(f.paths[j],t);
+        f.info.push({lots:files.filter(function(x){return /lot-\d+\.html$/.test(x.path);}).length,pics:files.filter(function(x){return /\.(jpe?g|png|webp)$/i.test(x.path);}).length,n:files.length});
+      }
+      pairs.push(f);
+      var d=document.createElement('div');d.className='pair';
+      var html='<b>'+f.title+'</b> ('+(f.kind==='country'?'узлы страны/земли':'награды')+')';
+      var best=0;f.info.forEach(function(inf,j){if(inf.pics>f.info[best].pics||(inf.pics===f.info[best].pics&&inf.lots>f.info[best].lots))best=j;});
+      f.paths.forEach(function(p,j){html+='<label><input type="radio" name="p'+i+'" value="'+j+'"'+(j===best?' checked':'')+'> ОСТАВИТЬ: '+p+'<br><small>лотов: '+f.info[j].lots+', фото: '+f.info[j].pics+', файлов: '+f.info[j].n+'</small></label>';});
+      html+='<button onclick="mergePair('+i+')">Слить (остальное удалить)</button>';
+      d.innerHTML=html;document.getElementById('pairs').appendChild(d);
+    }
+    log('Дублей: '+found.length+'. Кружок = что ОСТАВИТЬ. Для Вюртемберга любой (награды разные, обе сохранятся).');
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+async function ghGetText(p,t){var r=await ghRaw(p,t);return dec(r.b64);}
+async function mergePair(i){
+  var f=pairs[i];
+  var sel=document.querySelector('input[name="p'+i+'"]:checked');
+  if(!sel){log('Выбери кружок.');return;}
+  var keep=f.paths[+sel.value],drops=f.paths.filter(function(p){return p!==keep;});
+  if(!confirm('Оставить: '+keep+'\nУдалить (перенеся содержимое): '+drops.join(', ')+'?'))return;
+  try{
+    var t=token();
+    for(var j=0;j<drops.length;j++){
+      if(f.kind==='country')await mergeCountry(keep,drops[j],t);
+      else await mergeAward(keep,drops[j],t);
+    }
+    log('ГОТОВО: '+f.title);
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+async function mergeCountry(K,D,t){
+  log('Страна: переношу '+D+' → '+K);
+  var files=await listRec(D,t);
+  for(var i=0;i<files.length;i++){
+    var f=files[i],np=K+f.path.slice(D.length);
+    var raw=await ghRaw(f.path,t),b64=raw.b64;
+    if(/\.html?$/i.test(f.path)){var txt=dec(b64).split(D).join(K);b64=enc(txt);}
+    await ghPut(np,b64,null,'Обновлена награда: '+K,t);
+    await ghDel(f.path,f.sha,t);
+    log('перенесён '+f.path);
+  }
+  var cat=await ghRaw('catalog.js',t),ex=extract(dec(cat.b64)),kn=null,dn=null,darr=null;
+  walk(ex.obj,null,'',function(v,arr,p){if(p===K&&childArrays(v).length)kn=v;if(p===D&&childArrays(v).length){dn=v;darr=arr;}});
+  if(kn&&dn){
+    var kk=childArrays(kn)[0],dk=childArrays(dn)[0];
+    var have={};kn[kk].forEach(function(a){have[a.path||a.slug||a.title]=1;});
+    dn[dk].forEach(function(a){if(a.path&&a.path.indexOf(D)===0)a.path=K+a.path.slice(D.length);var id=a.path||a.slug||a.title;if(!have[id]){kn[kk].push(a);have[id]=1;}});
+    var idx=darr.indexOf(dn);if(idx>=0)darr.splice(idx,1);
+    var nt=dec(cat.b64).slice(0,ex.start)+JSON.stringify(ex.obj,null,2)+dec(cat.b64).slice(ex.end+1);
+    await ghPut('catalog.js',enc(nt),cat.sha,'Слияние: '+D+' → '+K,t);
+    log('каталог: узлы слиты');
+  }
+  try{
+    var w=await ghRaw('wear.js',t),we=extract(dec(w.b64));
+    if(we.obj[D]){var arr=we.obj[K]||[];we.obj[D].forEach(function(s){if(arr.indexOf(s)<0)arr.push(s);});we.obj[K]=arr;delete we.obj[D];
+      var wt=dec(w.b64).slice(0,we.start)+JSON.stringify(we.obj,null,2)+dec(w.b64).slice(we.end+1);
+      await ghPut('wear.js',enc(wt),w.sha,'wear.js: '+D+' → '+K,t);log('wear.js слит');}
+  }catch(e){}
+}
+async function mergeAward(K,D,t){
+  log('Награда: сливаю '+D+' → '+K);
+  var kf=await listRec(K,t),df=await listRec(D,t);
+  var maxLot=0;kf.forEach(function(f){var m=f.path.match(/lot-(\d+)\.html$/);if(m)maxLot=Math.max(maxLot,+m[1]);});
+  var kNames={};kf.forEach(function(f){kNames[f.path.split('/').pop()]=1;});
+  var map={};
+  var lots=df.filter(function(f){return /lot-\d+\.html$/.test(f.path);}).sort(function(a,b){return(+a.path.match(/lot-(\d+)/)[1])-(+b.path.match(/lot-(\d+)/)[1]);});
+  for(var i=0;i<lots.length;i++){
+    var f=lots[i],n=+f.path.match(/lot-(\d+)/)[1];maxLot++;map[n]=maxLot;
+    var raw=await ghRaw(f.path,t);
+    var txt=dec(raw.b64).split('lot-'+n+'.html').join('lot-'+maxLot+'.html').replace(new RegExp('Лот\\s*'+n+'(?![0-9])','g'),'Лот '+maxLot);
+    await ghPut(K+'/lot-'+maxLot+'.html',enc(txt),null,'Лот '+maxLot+': '+K,t);
+    await ghDel(f.path,f.sha,t);
+    log('лот '+n+' → lot-'+maxLot);
+  }
+  var pics=df.filter(function(f){return /\.(jpe?g|png|webp)$/i.test(f.path);});
+  for(var i=0;i<pics.length;i++){
+    var f=pics[i],name=f.path.split('/').pop();
+    if(!kNames[name]){var raw=await ghRaw(f.path,t);await ghPut(K+'/'+name,raw.b64,null,'Галерея: +1 фото: '+K,t);}
+    await ghDel(f.path,f.sha,t);
+  }
+  var ki=await ghRaw(K+'/index.html',t),di=await ghRaw(D+'/index.html',t);
+  var kdoc=new DOMParser().parseFromString(dec(ki.b64),'text/html');
+  var ddoc=new DOMParser().parseFromString(dec(di.b64),'text/html');
+  var kA=[].slice.call(kdoc.querySelectorAll('a[href]')).filter(function(a){return /lot-\d+\.html/.test(a.getAttribute('href'));})[0];
+  var dAs=[].slice.call(ddoc.querySelectorAll('a[href]')).filter(function(a){return /lot-\d+\.html/.test(a.getAttribute('href'));});
+  if(kA&&dAs.length){
+    var box=kA.parentElement;
+    dAs.forEach(function(a){
+      var n=+a.getAttribute('href').match(/lot-(\d+)/)[1];
+      if(map[n]){var h=a.outerHTML.split('lot-'+n+'.html').join('lot-'+map[n]+'.html');box.insertAdjacentHTML('beforeend',h);}
+    });
+    await ghPut(K+'/index.html',enc(serialize(kdoc)),ki.sha,'Галерея: +'+dAs.length+': '+K,t);
+    log('галерея пополнена');
+  }else log('ВНИМАНИЕ: галерея не пополнена (нет контейнера), лоты перенесены.');
+  await ghDel(D+'/index.html',di.sha,t);
+  var rest=await listRec(D,t);
+  for(var i=0;i<rest.length;i++)await ghDel(rest[i].path,rest[i].sha,t);
+  var cat=await ghRaw('catalog.js',t),ex=extract(dec(cat.b64)),removed=0;
+  walk(ex.obj,null,'',function(v,arr,p,prefix){
+    childArrays(v).forEach(function(k){
+      var before=v[k].length;
+      v[k]=v[k].filter(function(a){var ap=a.path||((a.slug&&p)?p+'/'+a.slug:null);return ap!==D;});
+      removed+=before-v[k].length;
+    });
+  });
+  if(removed){var nt=dec(cat.b64).slice(0,ex.start)+JSON.stringify(ex.obj,null,2)+dec(cat.b64).slice(ex.end+1);
+    await ghPut('catalog.js',enc(nt),cat.sha,'Удаление награды: '+D,t);log('каталог: дубль убран');}
+}
+</script>
+</body>
+</html>
