@@ -337,6 +337,18 @@ const catalog = [
                 "slug": "wilhelm-cross-wurttemberg"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Липпе",
+            "path": "europe/germany/lippe",
+            "flag": "lippe",
+            "awards": [
+              {
+                "title": "Военный почётный крест за геройский поступок (Липпе-Детмольд)",
+                "slug": "war-honour-cross-for-heroic-deeds"
+              }
+            ]
           }
         ],
         "awards": [
