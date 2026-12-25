@@ -65,6 +65,18 @@ const catalog = [
           {
             "title": "Коронационная медаль короля Георга V (1911)",
             "slug": "king-george-v-coronation-medal-1911"
+          },
+          {
+            "title": "Медаль за общую службу в Африке (1902)",
+            "slug": "africa-general-service-medal"
+          },
+          {
+            "title": "Медаль Серебряного юбилея короля Георга V (1935)",
+            "slug": "king-george-v-silver-jubilee-medal-1935"
+          },
+          {
+            "title": "Знак отличия для офицеров Добровольческого резерва Королевского ВМФ (VRD)",
+            "slug": "decoration-for-officers-of-the-royal-naval-volunteer-reserve"
           }
         ]
       },
