@@ -533,6 +533,34 @@ const catalog = [
                 "slug": "medal-for-merits-in-art-and-science-anhalt-bernburg"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Свободное государство Ангальт",
+            "path": "europe/germany/free-state-of-anhalt",
+            "flag": "free-state-of-anhalt",
+            "awards": [
+              {
+                "title": "Спасательная медаль на ленте (Свободное государство Ангальт)",
+                "slug": "lifesaving-medal-on-ribbon-free-state-anhalt"
+              },
+              {
+                "title": "Памятный знак пожарной охраны (Свободное государство Ангальт)",
+                "slug": "fire-brigade-commemorative-badge-free-state-anhalt"
+              },
+              {
+                "title": "Памятный знак трудовой повинности (Свободное государство Ангальт)",
+                "slug": "labor-service-commemorative-badge-free-state-anhalt"
+              },
+              {
+                "title": "Государственная медаль Свободного государства Ангальт",
+                "slug": "state-medal-free-state-anhalt"
+              },
+              {
+                "title": "Почётные знаки торгово-промышленной и ремесленной палат Ангальта",
+                "slug": "badges-of-honor-of-the-chambers-of-commerce-and-crafts-anhalt"
+              }
+            ]
           }
         ],
         "awards": [
