@@ -95,6 +95,22 @@ const catalog = [
               {
                 "title": "Железная военная памятная медаль за 1813–1815 гг.",
                 "slug": "war-commemorative-medal-1813-1815"
+              },
+              {
+                "title": "Династический орден Альбрехта Медведя",
+                "slug": "house-order-of-albert-the-bear"
+              },
+              {
+                "title": "Орден «За заслуги перед наукой и искусством»",
+                "slug": "order-of-merit-for-science-and-art"
+              },
+              {
+                "title": "Крест Фридриха",
+                "slug": "friedrich-cross"
+              },
+              {
+                "title": "Крест Марии",
+                "slug": "marie-cross"
               }
             ]
           },
