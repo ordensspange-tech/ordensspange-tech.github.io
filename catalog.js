@@ -268,18 +268,6 @@ const catalog = [
           },
           {
             "type": "state",
-            "title": "Вюртемберг",
-            "path": "europe/germany/wuerttemberg",
-            "flag": "wuerttemberg",
-            "awards": [
-              {
-                "title": "Орден Фридриха",
-                "slug": "friedrich-order"
-              }
-            ]
-          },
-          {
-            "type": "state",
             "title": "Саксен-Кобург-Гота",
             "path": "europe/germany/saxe-coburg-and-gotha",
             "flag": "saxe-coburg-and-gotha",
@@ -359,6 +347,10 @@ const catalog = [
               {
                 "title": "Крест Вильгельма (Вюртемберг)",
                 "slug": "wilhelm-cross-wurttemberg"
+              },
+              {
+                "title": "Орден Фридриха",
+                "slug": "friedrich-order"
               }
             ]
           },
