@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Publisher 2 — v4.2</title>
+<title>Publisher 2 — v4.3</title>
 <style>
 body{font-family:Georgia,serif;background:#faf7f2;color:#2b2b2b;margin:0;padding:20px;max-width:720px;margin:auto}
 h1{font-size:22px}
@@ -23,7 +23,7 @@ small{color:#888;word-break:break-all}
 </style>
 </head>
 <body>
-<h1>Publisher 2 — v4.2</h1>
+<h1>Publisher 2 — v4.3</h1>
 <input id="tok" type="password" placeholder="GitHub-токен">
 <select id="cont">
 <option value="europe">Европа</option><option value="africa">Африка</option>
@@ -33,7 +33,7 @@ small{color:#888;word-break:break-all}
 <button onclick="parseCsv()">Разобрать CSV</button>
 <div id="preview"></div>
 <button id="pub" disabled onclick="publish()">Опубликовать</button>
-<div id="log">publisher2 v4.2. В карточке — селект «Статья»: выбери существующую или создай новую. Фото пачкой, рамка 320px.</div>
+<div id="log">publisher2 v4.3. Фото сами встают между абзацами. Можно публиковать статьи без фото и добавить фото позже тем же CSV.</div>
 <script>
 window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
 var OWNER='ordensspange-tech',REPO='ordensspange-tech.github.io';
@@ -179,16 +179,25 @@ async function parseCsv(){
       attachPhoto(inp,+inp.dataset.g,+inp.dataset.l);
     });
     document.getElementById('pub').disabled=!GROUPS.length;
-    log('Разобрано наград: '+GROUPS.length+'. Проверь селект «Статья» в карточках, добавляй фото → Опубликовать.');
+    log('Разобрано наград: '+GROUPS.length+'. Фото можно не выбирать — добавишь позже тем же CSV.');
   }catch(e){log('ОШИБКА: '+e.message);}
   loading=false;
 }
 function crumbs(items,award){var h='';items.forEach(function(it,i){if(i)h+=' → ';h+='<a href="'+it.href+'">'+it.title+'</a>';});return h+' → '+award;}
 function extraImgs(photos){return photos.slice(1).map(function(p){return'<p><img src="'+p.name+'" style="'+PH_STYLE+'"></p>';}).join('\n');}
 function articleHTML(g,crumbItems){
-  var ps=g.desc.split(/\n+/).filter(function(x){return x.trim();}).map(function(x){return'<p>'+x.trim()+'</p>';}).join('\n');
+  var lines=g.desc.split(/\n+/).filter(function(x){return x.trim();}).map(function(x){return x.trim();});
+  var di=-1;for(var i=0;i<lines.length;i++)if(/^степени и варианты/i.test(lines[i])){di=i;break;}
+  var body=di<0?lines:lines.slice(0,di);
+  var deg=di<0?[]:lines.slice(di+1);
+  var rest=g.photos.slice(1),n=body.length,m=rest.length,after={};
+  for(var k=1;k<=m;k++){var pos=n?Math.min(n,Math.max(1,Math.round(k*n/(m+1)))):0;(after[pos]=after[pos]||[]).push(rest[k-1]);}
+  function imgTag(p){return '<p><img src="'+p.name+'" style="'+PH_STYLE+'"></p>';}
+  var ps=body.map(function(x,i){return '<p>'+x+'</p>'+((after[i+1]||[]).map(imgTag).join(''));}).join('\n');
+  if(!n)ps+=(after[0]||[]).map(imgTag).join('');
+  var degHTML=deg.length?'<h2>Степени и варианты</h2><ul>'+deg.map(function(x){var mod=/^[·•\-]/.test(x);return '<li'+(mod?' style="list-style:none;margin-left:18px"':'')+'>'+x.replace(/^\d+[.)]\s*/,'')+'</li>';}).join('')+'</ul>':'';
   var img=g.photos[0]?'<img src="'+g.photos[0].name+'" alt="'+g.title+'" style="'+PH_STYLE+'">':'';
-  return '<!DOCTYPE html>\n<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+g.title+' | Sammler Awards</title><style>body{font-family:Georgia,serif;line-height:1.65;color:#222;background:#f7f5f0;margin:0}a{color:#8b1a1a;text-decoration:none}header{background:#2b2b2b;color:#f7f5f0;padding:20px 16px;text-align:center}main{max-width:820px;margin:24px auto;padding:0 16px}.breadcrumbs{font-size:13px;color:#888;margin-bottom:16px}h1{font-size:24px}h2{font-size:19px;margin:32px 0 14px;border-bottom:2px solid #d9d2c5;padding-bottom:6px}.caption{color:#777;font-size:14px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.gallery a{display:block;aspect-ratio:1;background:#f3efe6;border:1px dashed #c9bfa8;border-radius:6px;overflow:hidden}.gallery img{width:100%;height:100%;object-fit:cover}footer{background:#2b2b2b;color:#c9c2b5;text-align:center;padding:20px 16px;font-size:13px;margin-top:40px}</style></head><body><header><div style="font-size:26px;font-weight:bold">Sammler Awards</div><div style="font-size:13px;color:#c9c2b5">Каталог наград всего мира</div></header><main><div class="breadcrumbs">'+crumbs(crumbItems,g.title)+'</div><h1>'+g.title+'</h1>'+img+'<p class="caption">'+g.title+(g.year?', учреждена в '+g.year+' г.':'')+'</p>'+ps+extraImgs(g.photos)+'<h2>Галерея</h2><div class="gallery" id="gallery"></div></main><footer><p>Sammler Awards — Каталог наград всего мира</p></footer></body></html>';
+  return '<!DOCTYPE html>\n<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+g.title+' | Sammler Awards</title><style>body{font-family:Georgia,serif;line-height:1.65;color:#222;background:#f7f5f0;margin:0}a{color:#8b1a1a;text-decoration:none}header{background:#2b2b2b;color:#f7f5f0;padding:20px 16px;text-align:center}main{max-width:820px;margin:24px auto;padding:0 16px}.breadcrumbs{font-size:13px;color:#888;margin-bottom:16px}h1{font-size:24px}h2{font-size:19px;margin:32px 0 14px;border-bottom:2px solid #d9d2c5;padding-bottom:6px}.caption{color:#777;font-size:14px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.gallery a{display:block;aspect-ratio:1;background:#f3efe6;border:1px dashed #c9bfa8;border-radius:6px;overflow:hidden}.gallery img{width:100%;height:100%;object-fit:cover}footer{background:#2b2b2b;color:#c9c2b5;text-align:center;padding:20px 16px;font-size:13px;margin-top:40px}</style></head><body><header><div style="font-size:26px;font-weight:bold">Sammler Awards</div><div style="font-size:13px;color:#c9c2b5">Каталог наград всего мира</div></header><main><div class="breadcrumbs">'+crumbs(crumbItems,g.title)+'</div><h1>'+g.title+'</h1>'+img+'<p class="caption">'+g.title+(g.year?', учреждена в '+g.year+' г.':'')+'</p>'+ps+degHTML+'<h2>Галерея</h2><div class="gallery" id="gallery"></div></main><footer><p>Sammler Awards — Каталог наград всего мира</p></footer></body></html>';
 }
 function lotHTML(g,l,n,crumbItems){
   var meta=[];if(l.cond)meta.push('Сохранность: '+l.cond);if(l.price)meta.push('Эстимейт: '+l.price+' €');if(l.auction)meta.push('Аукцион: '+l.auction);
@@ -281,11 +290,27 @@ async function publish(){
         if(nl.photo){var im=adoc.createElement('img');im.setAttribute('src',nl.photo.name);a.appendChild(im);}
         gal.appendChild(a);
       });
-      if(!adoc.querySelector('main img')){
-        var ph=g.photos[0]||(newLots[0]&&newLots[0].photo);
-        if(ph){var im2=adoc.createElement('img');im2.setAttribute('src',ph.name);im2.setAttribute('style',PH_STYLE);var h1=adoc.querySelector('h1');h1.parentNode.insertBefore(im2,h1.nextSibling);}
+      // фото статьи: главное вверху, остальные равномерно между абзацами (без дублей)
+      var mainEl=adoc.querySelector('main');
+      var hadImg=!!mainEl.querySelector('img');
+      var present={};[].slice.call(mainEl.querySelectorAll('img')).forEach(function(im){present[im.getAttribute('src')]=1;});
+      var fresh=g.photos.filter(function(p){return !present[p.name];});
+      if(!hadImg&&fresh.length){
+        var im2=adoc.createElement('img');im2.setAttribute('src',fresh[0].name);im2.setAttribute('style',PH_STYLE);
+        var h1=adoc.querySelector('h1');h1.parentNode.insertBefore(im2,h1.nextSibling);
+        fresh=fresh.slice(1);
       }
-      var bodyTxt=(adoc.querySelector('main')||adoc.body).textContent;
+      if(fresh.length){
+        var paras=[].slice.call(mainEl.children).filter(function(el){return el.tagName==='P'&&el.className!=='caption'&&!el.querySelector('img');});
+        var n=paras.length;
+        for(var k=0;k<fresh.length;k++){
+          var pn=adoc.createElement('p');var im3=adoc.createElement('img');im3.setAttribute('src',fresh[k].name);im3.setAttribute('style',PH_STYLE);pn.appendChild(im3);
+          if(n){var pos=Math.min(n,Math.max(1,Math.round((k+1)*n/(fresh.length+1))));var ref=paras[pos-1];ref.parentNode.insertBefore(pn,ref.nextSibling);}
+          else mainEl.appendChild(pn);
+        }
+        log('фото вставлены в текст: '+fresh.length);
+      }
+      var bodyTxt=(mainEl||adoc.body).textContent;
       var anchors=[].slice.call(gal.querySelectorAll('a[href]')).filter(function(a){return /^lot-\d+\.html$/.test(a.getAttribute('href'));});
       var names={};
       var allLotFiles=await listDir(g.key,t);
@@ -328,3 +353,4 @@ async function publish(){
 </script>
 </body>
 </html>
+ 
