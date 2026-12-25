@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Publisher 2 — v1</title>
+<title>Publisher 2 — v2</title>
 <style>
 body{font-family:Georgia,serif;background:#faf7f2;color:#2b2b2b;margin:0;padding:20px;max-width:720px;margin:auto}
 h1{font-size:22px}h2{font-size:17px;margin-top:24px}
@@ -20,7 +20,7 @@ small{color:#888;word-break:break-all}
 </style>
 </head>
 <body>
-<h1>Publisher 2 — v1</h1>
+<h1>Publisher 2 — v2</h1>
 <input id="tok" type="password" placeholder="GitHub-токен">
 <select id="cont">
 <option value="europe">Европа</option><option value="africa">Африка</option>
@@ -30,13 +30,13 @@ small{color:#888;word-break:break-all}
 <button onclick="parseCsv()">Разобрать CSV</button>
 <div id="preview"></div>
 <button id="pub" disabled onclick="publish()">Опубликовать</button>
-<div id="log">publisher2 v1. Старый publisher не тронут.</div>
+<div id="log">publisher2 v2. Награды пишутся в awards (правильный формат).</div>
 <script>
 window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
 var OWNER='ordensspange-tech',REPO='ordensspange-tech.github.io';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
 var CONT_RU={europe:'Европа',africa:'Африка',america:'Америка',asia:'Азия',oceania:'Океания'};
-var GROUPS=[],CAT=null;
+var GROUPS=[],loading=false;
 function log(m){document.getElementById('log').textContent+=m+'\n';}
 function token(){var t=localStorage.getItem('saToken')||document.getElementById('tok').value.trim();if(!t)throw new Error('Нет токена');localStorage.setItem('saToken',t);return t;}
 function dec(s){var bin=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(bin,function(c){return c.charCodeAt(0);}));}
@@ -50,8 +50,8 @@ async function put(p,content,sha,msg,t){
 }
 async function listDir(p,t){var r=await fetch(API+p,{headers:{Authorization:'token '+t}});if(r.status===404)return[];if(!r.ok)throw new Error(p+': '+r.status);return await r.json();}
 function extract(text){var eq=text.indexOf('='),start=-1;for(var i=eq+1;i<text.length;i++){if(text[i]==='{'||text[i]==='['){start=i;break;}}if(start<0)throw new Error('Нет данных');var depth=0,q=null,esc=false;for(var i=start;i<text.length;i++){var c=text[i];if(esc){esc=false;continue;}if(q){if(c==='\\')esc=true;else if(c===q)q=null;continue;}if(c==='"'||c==="'"||c==='`'){q=c;continue;}if(c==='{'||c==='[')depth++;else if(c==='}'||c===']'){depth--;if(depth===0)return{start:start,end:i,obj:JSON.parse(text.slice(start,i+1))};}}throw new Error('Скобки');}
-function childArrays(n){return Object.keys(n).filter(function(k){return Array.isArray(n[k])&&n[k].length&&typeof n[k][0]==='object';});}
-function findNode(data,path){var res=null;(function rec(v,prefix){if(res)return;if(Array.isArray(v)){v.forEach(function(x){rec(x,prefix);});return;}if(!v||typeof v!=='object')return;var p=v.path||((v.slug&&prefix)?prefix+'/'+v.slug:null);if(p===path){res=v;return;}childArrays(v).forEach(function(k){v[k].forEach(function(c){rec(c,p||prefix);});});})(data,'');return res;}
+function findCountry(data,cont,path){var c=data.find(function(x){return x.id===cont;});if(!c||!c.entries)return null;return c.entries.find(function(x){return x.path===path;})||null;}
+function findState(cn,path){if(!cn||!cn.entries)return null;return cn.entries.find(function(x){return x.path===path;})||null;}
 function norm(s){return(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');}
 function normNoYear(s){return norm((s||'').replace(/\d{4}/g,''));}
 function parseCSV(text){
@@ -70,6 +70,7 @@ function parseCSV(text){
 function readAndShrink(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){var img=new Image();img.onload=function(){var max=1600,w=img.width,h=img.height;if(w>max||h>max){var k=max/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k);}var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',0.85).split(',')[1]);};img.onerror=function(){rej(new Error('Не изображение'));};img.src=fr.result;};fr.onerror=function(){rej(new Error('Файл не читается'));};fr.readAsDataURL(file);});}
 function attachPhoto(input,onload){input.addEventListener('change',function(){var f=input.files[0];if(!f)return;var st=input.nextElementSibling;st.textContent='читаю…';readAndShrink(f).then(function(b64){var name=f.name.replace(/\.(png|webp|jpeg)$/i,'.jpg').replace(/[^\w.\-]/g,'_');if(!/\.jpe?g$/i.test(name))name+='.jpg';onload({b64:b64,name:name});st.textContent='фото в памяти ✓ '+name;st.style.color='#2e7d32';}).catch(function(e){st.textContent='ОШИБКА: '+e.message;st.style.color='#b71c1c';onload(null);});});}
 async function parseCsv(){
+  if(loading)return;loading=true;
   GROUPS=[];document.getElementById('preview').innerHTML='';document.getElementById('pub').disabled=true;
   try{
     var t=token();
@@ -83,7 +84,7 @@ async function parseCsv(){
       var base=cont+'/'+country+(state?'/'+state:'');
       var key=base+'/'+slug;
       if(type==='award'){
-        if(!map[key]){map[key]={key:key,cont:cont,country:country,cru:cru,state:state,sru:sru,slug:slug,year:year,title:title,desc:r[9],lots:[],main:null,exists:false,remap:null};order.push(key);}
+        if(!map[key]){map[key]={key:key,cont:cont,country:country,cru:cru,state:state,sru:sru,slug:slug,year:year,title:title,desc:r[9],lots:[],main:null,exists:false,remap:null,inCatalog:false};order.push(key);}
       }else if(type==='lot'){
         var g=map[key];if(!g){errors.push('лот без award: '+slug);return;}
         g.lots.push({title:title,desc:r[9],cond:r[10],price:r[11],auction:r[12],url:r[13],photo:null});
@@ -91,21 +92,28 @@ async function parseCsv(){
     });
     if(errors.length)log('ОШИБКИ РАЗБОРА: '+errors.join(' | '));
     log('Читаю каталог…');
-    var cf=await ghGetOrNull('catalog.js',t);CAT={sha:cf.sha,text:cf.text,ex:extract(cf.text)};
+    var cf=await ghGetOrNull('catalog.js',t);var ex=extract(cf.text);var data=ex.obj;
     var box=document.getElementById('preview');
     for(var i=0;i<order.length;i++){
-      var g=map[order[i]];GROUPS.push(g);
-      // анти-дубль: та же награда под другим слагом?
-      var parentNode=findNode(CAT.ex.obj,g.cont+'/'+g.country+(g.state?'/'+g.state:''));
-      if(parentNode){var pk=childArrays(parentNode)[0];
-        if(pk)parentNode[pk].forEach(function(a){var ap=a.path||a.slug;if(!a.title)return;
-          if(normNoYear(a.title)===normNoYear(g.title)&&ap!==g.slug&&ap!==g.key){
-            g.remap=(a.path&&a.path.indexOf('/')>0)?a.path:(parentNode.path+'/'+ap);
-          }});
+      var g=map[order[i]];
+      var cPath=g.cont+'/'+g.country;
+      var cn=findCountry(data,g.cont,cPath);
+      var parent=cn;
+      if(g.state&&cn)parent=findState(cn,cPath+'/'+g.state)||cn;
+      if(parent&&parent.awards){
+        // анти-дубль: та же награда под другим слагом
+        parent.awards.forEach(function(a){
+          if(normNoYear(a.title)===normNoYear(g.title)&&a.slug!==g.slug){
+            g.remap=cPath+(g.state?'/'+g.state:'')+'/'+a.slug;
+            g.slug=a.slug;
+          }
+          if(a.slug===g.slug)g.inCatalog=true;
+        });
       }
-      if(g.remap){g.key=g.remap;log('⚠ «'+g.title+'»: найден существующий путь '+g.key+' — дубль предотвращён');}
+      if(g.remap){g.key=g.remap;log('⚠ «'+g.title+'»: существующий slug '+g.slug+' — дубль предотвращён');}
+      GROUPS.push(g);
       var idx=await ghGetOrNull(g.key+'/index.html',t);
-      g.exists=!!idx;g.mainSha=idx?idx.sha:null;
+      g.exists=!!idx;
       var d=document.createElement('div');d.className='card';
       var html='<b>'+g.title+'</b><span class="badge '+(g.exists?'old':'new')+'">'+(g.exists?'статья есть — текст сохранится':'создастся')+'</span>';
       if(g.remap)html+='<span class="badge warn">дубль→существующий путь</span>';
@@ -120,8 +128,9 @@ async function parseCsv(){
       attachPhoto(inp,function(ph){if(l<0)g.main=ph;else g.lots[l].photo=ph;});
     });
     document.getElementById('pub').disabled=!GROUPS.length;
-    log('Разобрано наград: '+GROUPS.length+'. Выбери фото (они сразу в памяти) → Опубликовать.');
+    log('Разобрано наград: '+GROUPS.length+'. Выбери фото (сразу в памяти) → Опубликовать.');
   }catch(e){log('ОШИБКА: '+e.message);}
+  loading=false;
 }
 function crumbs(items,award){var h='';items.forEach(function(it,i){if(i)h+=' → ';h+='<a href="'+it.href+'">'+it.title+'</a>';});return h+' → '+award;}
 function articleHTML(g,crumbItems){
@@ -162,26 +171,24 @@ async function publish(){
     var cf=await ghGetOrNull('catalog.js',t);var ex=extract(cf.text);var data=ex.obj;
     for(var gi=0;gi<GROUPS.length;gi++){
       var g=GROUPS[gi];log('=== '+g.title+' ===');
-      // узлы каталога
-      var contNode=data.find?data.find(function(x){return x.id===g.cont;}):null;
-      if(!contNode){contNode={id:g.cont,title:CONT_RU[g.cont],entries:[]};data.push(contNode);}
+      var contNode=data.find(function(x){return x.id===g.cont;});
+      if(!contNode){contNode={id:g.cont,title:CONT_RU[g.cont],page:g.cont+'.html',entries:[]};data.push(contNode);}
       if(!contNode.entries)contNode.entries=[];
       var cPath=g.cont+'/'+g.country;
-      var cNode=contNode.entries.find(function(x){return x.path===cPath;});
-      if(!cNode){cNode={type:'country',title:g.cru||g.country,path:cPath,entries:[]};contNode.entries.push(cNode);log('страна добавлена: '+g.cru);}
-      if(!cNode.entries)cNode.entries=[];
+      var cNode=findCountry(data,g.cont,cPath);
+      if(!cNode){cNode={type:'country',title:g.cru||g.country,path:cPath,flag:g.country,awards:[]};contNode.entries.push(cNode);log('страна добавлена: '+g.cru);}
+      if(!cNode.awards)cNode.awards=[];
       var target=cNode,tPath=cPath;
       if(g.state){
         var sPath=cPath+'/'+g.state;
-        var sNode=cNode.entries.find(function(x){return x.path===sPath;});
-        if(!sNode){sNode={type:'state',title:g.sru||g.state,path:sPath,entries:[]};cNode.entries.push(sNode);log('земля добавлена: '+g.sru);}
-        if(!sNode.entries)sNode.entries=[];
+        if(!cNode.entries)cNode.entries=[];
+        var sNode=findState(cNode,sPath);
+        if(!sNode){sNode={type:'state',title:g.sru||g.state,path:sPath,flag:g.state,awards:[]};cNode.entries.push(sNode);log('земля добавлена: '+g.sru);}
+        if(!sNode.awards)sNode.awards=[];
         target=sNode;tPath=sPath;
       }
-      // крошки
-      var crumbItems=[{title:'Главная',href:'/index.html'},{title:CONT_RU[g.cont],href:'/'+g.cont+'.html'},{title:cNode.title,href:'/country.html?path='+cPath}];
+      var crumbItems=[{title:'Главная',href:'/index.html'},{title:contNode.title,href:'/'+g.cont+'.html'},{title:cNode.title,href:'/country.html?path='+cPath}];
       if(g.state)crumbItems.push({title:target.title,href:'/country.html?path='+tPath});
-      // статья
       var idx=await ghGetOrNull(g.key+'/index.html',t);
       if(!idx){
         if(g.main)await put(g.key+'/'+g.main.name,g.main.b64,null,'Фото статьи: '+g.key,t);
@@ -189,7 +196,6 @@ async function publish(){
         idx=await ghGetOrNull(g.key+'/index.html',t);
         log('статья создана');
       }else log('статья есть — текст не трогаю');
-      // существующие лоты
       var files=await listDir(g.key,t);
       var maxLot=0,existTitles=[],existTexts=[];
       var lotFiles=files.filter(function(f){return /^lot-\d+\.html$/.test(f.name);});
@@ -212,65 +218,60 @@ async function publish(){
         newLots.push({n:maxLot,title:l.title,photo:l.photo});
         log('лот '+maxLot+' создан: '+l.title);
       }
-      // галерея: пополнить + отсортировать
-      if(newLots.length||true){
-        var adoc=new DOMParser().parseFromString(idx.text,'text/html');
-        var gal=adoc.getElementById('gallery');
-        if(!gal){var links=[].slice.call(adoc.querySelectorAll('a[href]')).filter(function(a){return /^lot-\d+\.html$/.test(a.getAttribute('href'));});
-          if(links.length)gal=links[0].parentElement;
-          else{gal=adoc.createElement('div');gal.className='gallery';gal.id='gallery';var h2s=[].slice.call(adoc.querySelectorAll('h2'));var gh=h2s.filter(function(h){return /галере/i.test(h.textContent);})[0];if(gh)gh.parentNode.insertBefore(gal,gh.nextSibling);else adoc.querySelector('main').appendChild(gal);}}
-        newLots.forEach(function(nl){
-          var a=adoc.createElement('a');a.setAttribute('href','lot-'+nl.n+'.html');
-          if(nl.photo){var im=adoc.createElement('img');im.setAttribute('src',nl.photo.name);a.appendChild(im);}
-          gal.appendChild(a);
-        });
-        // главное фото статьи, если пусто
-        if(!adoc.querySelector('main img')){
-          var ph=g.main||(newLots[0]&&newLots[0].photo);
-          if(ph){var im2=adoc.createElement('img');im2.setAttribute('src',ph.name);im2.setAttribute('style','max-width:100%');var h1=adoc.querySelector('h1');h1.parentNode.insertBefore(im2,h1.nextSibling);}
-        }
-        // сортировка галереи
-        var bodyTxt=(adoc.querySelector('main')||adoc.body).textContent;
-        var anchors=[].slice.call(gal.querySelectorAll('a[href]')).filter(function(a){return /^lot-\d+\.html$/.test(a.getAttribute('href'));});
-        var names={};
-        var allLotFiles=await listDir(g.key,t);
-        for(var k=0;k<allLotFiles.length;k++){
-          var fn=allLotFiles[k].name;if(!/^lot-\d+\.html$/.test(fn))continue;
-          var lt=await ghGetOrNull(g.key+'/'+fn,t);
-          if(lt){var dd=new DOMParser().parseFromString(lt.text,'text/html');var hh=dd.querySelector('h1');names[fn]=hh?hh.textContent.trim():fn;}
-        }
-        anchors.sort(function(a,b){
-          var na=names[a.getAttribute('href')]||'',nb=names[b.getAttribute('href')]||'';
-          var ca=clasps(na),cb=clasps(nb);
-          if(ca.length&&cb.length){
-            var pa=ca.map(function(x){var i=bodyTxt.indexOf(x);return i<0?99999:i;});
-            var pb=cb.map(function(x){var i=bodyTxt.indexOf(x);return i<0?99999:i;});
-            for(var z=0;z<Math.max(pa.length,pb.length);z++){var x=pa[z]!==undefined?pa[z]:1e9,y=pb[z]!==undefined?pb[z]:1e9;if(x!==y)return x-y;}
-            return na.localeCompare(nb,'ru');
-          }
-          var ra=rank(na),rb=rank(nb);
-          for(var z=0;z<4;z++)if(ra[z]!==rb[z])return ra[z]-rb[z];
-          return na.localeCompare(nb,'ru');
-        });
-        anchors.forEach(function(a){gal.appendChild(a);});
-        var dt=adoc.doctype;var html=(dt?'<!DOCTYPE '+dt.name+'>\n':'')+adoc.documentElement.outerHTML;
-        await put(g.key+'/index.html',enc(html),idx.sha,'Галерея: +'+newLots.length+': '+g.key,t);
-        log('галерея обновлена и отсортирована');
+      var adoc=new DOMParser().parseFromString(idx.text,'text/html');
+      var gal=adoc.getElementById('gallery');
+      if(!gal){var links=[].slice.call(adoc.querySelectorAll('a[href]')).filter(function(a){return /^lot-\d+\.html$/.test(a.getAttribute('href'));});
+        if(links.length)gal=links[0].parentElement;
+        else{gal=adoc.createElement('div');gal.className='gallery';gal.id='gallery';var h2s=[].slice.call(adoc.querySelectorAll('h2'));var gh=h2s.filter(function(h){return /галере/i.test(h.textContent);})[0];if(gh)gh.parentNode.insertBefore(gal,gh.nextSibling);else adoc.querySelector('main').appendChild(gal);}}
+      newLots.forEach(function(nl){
+        var a=adoc.createElement('a');a.setAttribute('href','lot-'+nl.n+'.html');
+        if(nl.photo){var im=adoc.createElement('img');im.setAttribute('src',nl.photo.name);a.appendChild(im);}
+        gal.appendChild(a);
+      });
+      if(!adoc.querySelector('main img')){
+        var ph=g.main||(newLots[0]&&newLots[0].photo);
+        if(ph){var im2=adoc.createElement('img');im2.setAttribute('src',ph.name);im2.setAttribute('style','max-width:100%');var h1=adoc.querySelector('h1');h1.parentNode.insertBefore(im2,h1.nextSibling);}
       }
-      // запись награды в каталоге
-      var have=target.entries.some(function(a){return(a.path||a.slug)===g.key||(a.path||a.slug)===g.slug;});
-      if(!have){target.entries.push({title:g.title,path:g.key,year:g.year});log('в каталог добавлена');}
-      // старшинство
+      var bodyTxt=(adoc.querySelector('main')||adoc.body).textContent;
+      var anchors=[].slice.call(gal.querySelectorAll('a[href]')).filter(function(a){return /^lot-\d+\.html$/.test(a.getAttribute('href'));});
+      var names={};
+      var allLotFiles=await listDir(g.key,t);
+      for(var k=0;k<allLotFiles.length;k++){
+        var fn=allLotFiles[k].name;if(!/^lot-\d+\.html$/.test(fn))continue;
+        var lt=await ghGetOrNull(g.key+'/'+fn,t);
+        if(lt){var dd=new DOMParser().parseFromString(lt.text,'text/html');var hh=dd.querySelector('h1');names[fn]=hh?hh.textContent.trim():fn;}
+      }
+      anchors.sort(function(a,b){
+        var na=names[a.getAttribute('href')]||'',nb=names[b.getAttribute('href')]||'';
+        var ca=clasps(na),cb=clasps(nb);
+        if(ca.length&&cb.length){
+          var pa=ca.map(function(x){var i=bodyTxt.indexOf(x);return i<0?99999:i;});
+          var pb=cb.map(function(x){var i=bodyTxt.indexOf(x);return i<0?99999:i;});
+          for(var z=0;z<Math.max(pa.length,pb.length);z++){var x=pa[z]!==undefined?pa[z]:1e9,y=pb[z]!==undefined?pb[z]:1e9;if(x!==y)return x-y;}
+          return na.localeCompare(nb,'ru');
+        }
+        var ra=rank(na),rb=rank(nb);
+        for(var z=0;z<4;z++)if(ra[z]!==rb[z])return ra[z]-rb[z];
+        return na.localeCompare(nb,'ru');
+      });
+      anchors.forEach(function(a){gal.appendChild(a);});
+      var dt=adoc.doctype;var html=(dt?'<!DOCTYPE '+dt.name+'>\n':'')+adoc.documentElement.outerHTML;
+      await put(g.key+'/index.html',enc(html),idx.sha,'Галерея: +'+newLots.length+': '+g.key,t);
+      log('галерея обновлена и отсортирована');
+      // запись награды: формат {title, slug} в awards
+      var have=target.awards.some(function(a){return a.slug===g.slug||norm(a.title)===norm(g.title);});
+      if(!have){target.awards.push({title:g.title,slug:g.slug});log('в каталог добавлена: '+g.slug);}
+      else log('в каталоге уже есть');
       try{var w=await ghGetOrNull('wear.js',t);
         if(w){var we=extract(w.text);var list=we.obj[tPath];
-          if(list&&list.indexOf(g.slug)<0)log('ℹ награды нет в эталоне старшинства '+tPath+' — встанет в конец списка');}
+          if(list&&list.indexOf(g.slug)<0)log('ℹ нет в эталоне старшинства '+tPath+' — встанет в конец');}
       }catch(e){}
     }
     var nt=cf.text.slice(0,ex.start)+JSON.stringify(data,null,2)+cf.text.slice(ex.end+1);
     await put('catalog.js',enc(nt),cf.sha,'Обновлён каталог',t);
     log('КАТАЛОГ СОХРАНЁН ✅ ГОТОВО. Проверь страну через 1–3 мин.');
     document.getElementById('csv').value='';document.getElementById('preview').innerHTML='';GROUPS=[];
-  }catch(e){log('ОШИБКА: '+e.message+' — публикацию можно повторить, дубли не создадутся.');document.getElementById('pub').disabled=false;}
+  }catch(e){log('ОШИБКА: '+e.message+' — можно повторить, дубли не создадутся.');document.getElementById('pub').disabled=false;}
 }
 </script>
 </body>
