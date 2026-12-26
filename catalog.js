@@ -207,6 +207,26 @@ const catalog = [
               {
                 "title": "Памятный знак ветеранов за кампании 1790–1812 гг.",
                 "slug": "veteran-commemorative-sign-1790-1812"
+              },
+              {
+                "title": "Орден Святого Губерта",
+                "slug": "order-of-saint-hubert"
+              },
+              {
+                "title": "Рыцарский орден Святого Георгия",
+                "slug": "house-order-of-saint-george-bavaria"
+              },
+              {
+                "title": "Орден Святой Елизаветы",
+                "slug": "order-of-saint-elizabeth-bavaria"
+              },
+              {
+                "title": "Орден Пфальцского льва",
+                "slug": "order-of-the-palatinate-lion"
+              },
+              {
+                "title": "Орден Заслуг Святого Михаила",
+                "slug": "order-of-saint-michael-bavaria"
               }
             ]
           },
