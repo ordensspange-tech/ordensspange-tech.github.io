@@ -1015,6 +1015,22 @@ const catalog = [
           {
             "title": "Почётное звание «Герой Социалистического Труда» (Албания)",
             "slug": "hero-of-socialist-labour-albania"
+          },
+          {
+            "title": "Медаль Чёрного орла",
+            "slug": "medal-of-the-black-eagle-albania"
+          },
+          {
+            "title": "Медаль в память восшествия на престол князя Вильгельма Вида",
+            "slug": "commemorative-medal-accession-of-prince-william-1914"
+          },
+          {
+            "title": "Почётная цепь Албании",
+            "slug": "collar-of-honor-of-albania"
+          },
+          {
+            "title": "Орден Скандербега",
+            "slug": "order-of-skanderbeg-albania"
           }
         ]
       }
