@@ -1105,6 +1105,42 @@ const catalog = [
                 "slug": "medal-of-civil-merit-kingdom-of-albania"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Итальянская оккупация (1939–1943)",
+            "path": "europe/albania/italian-occupation",
+            "flag": "italian-occupation",
+            "awards": [
+              {
+                "title": "Орден Скандербега (итальянский тип)",
+                "slug": "order-of-skanderbeg-italian-type"
+              },
+              {
+                "title": "Орден Верности (Беса) (итальянский тип)",
+                "slug": "order-of-fidelity-besa-italian-type"
+              },
+              {
+                "title": "Орден Чёрного орла (период итальянской оккупации)",
+                "slug": "order-of-the-black-eagle-italian-occupation"
+              },
+              {
+                "title": "Медаль «За албанскую экспедицию»",
+                "slug": "commemorative-medal-for-the-albanian-expedition-1939"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Социалистическая Албания (НРА / НСРА, 1945–1991)",
+            "path": "europe/albania/socialist-albania",
+            "flag": "socialist-albania",
+            "awards": [
+              {
+                "title": "Звание «Герой Народа»",
+                "slug": "hero-of-the-people-albania"
+              }
+            ]
           }
         ]
       }
