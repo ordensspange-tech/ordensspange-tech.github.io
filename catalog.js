@@ -327,6 +327,26 @@ const catalog = [
               {
                 "title": "Крест Луитпольда",
                 "slug": "luitpold-cross"
+              },
+              {
+                "title": "Медаль «За заслуги в искусстве и науке» (Медаль Людвига)",
+                "slug": "ludwig-medal-for-science-and-art-and-industry"
+              },
+              {
+                "title": "Почётный знак для пожарных команд (Королевство Бавария)",
+                "slug": "fire-brigade-honor-badge-kingdom-of-bavaria"
+              },
+              {
+                "title": "Кресты за выслугу для офицеров и чиновников (Бавария)",
+                "slug": "service-award-crosses-for-officers-bavaria"
+              },
+              {
+                "title": "Знаки за выслугу для унтер-офицеров и нижних чинов (Бавария)",
+                "slug": "service-awards-for-ncos-and-men-bavaria"
+              },
+              {
+                "title": "Знаки за выслугу в ландвере (Бавария)",
+                "slug": "landwehr-service-awards-bavaria"
               }
             ]
           },
