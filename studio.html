@@ -9,18 +9,18 @@ body{font-family:Georgia,serif;background:#faf7f2;color:#2b2b2b;margin:0;padding
 h1{font-size:22px}
 button{font-size:15px;background:#8e1f2f;color:#fff;border:0;border-radius:8px;padding:11px 16px;margin:6px 6px 0 0}
 button:disabled{opacity:.45}
-button.gray{background:#6b6152}
 button.slot{font-size:12px;padding:4px 10px;background:#e8e2d4;color:#6b6152;border:1px dashed #c9bfa8;display:block;width:100%;margin:6px 0}
 button.mini{font-size:12px;padding:3px 8px;background:#6b6152;margin:0 0 0 6px}
+button.file{background:#4a5d43;display:block;width:100%;text-align:left;margin:6px 0}
+button.file img{height:44px;vertical-align:middle;margin-right:10px;border-radius:4px}
 input[type=password],input[type=text]{width:100%;padding:10px;font-size:15px;margin:8px 0;box-sizing:border-box}
 textarea{width:100%;min-height:90px;padding:10px;font-size:14px;box-sizing:border-box;font-family:Georgia,serif;border:1px solid #ddd;border-radius:6px}
 #log{white-space:pre-wrap;margin-top:14px;font-size:13px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;word-break:break-word}
 .card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;cursor:pointer}
 .card small{color:#888;word-break:break-all}
 .imgblock{background:#f3efe6;border:1px dashed #c9bfa8;border-radius:6px;padding:8px;margin:4px 0;font-size:13px}
-.imgblock img{max-height:140px;max-width:100%;display:block;margin-bottom:4px}
+.imgblock img{max-height:180px;max-width:100%;display:block;margin-bottom:4px}
 .fixblock{color:#888;font-size:13px;background:#f5f5f5;border-radius:6px;padding:6px 10px;margin:4px 0}
-.files button{background:#4a5d43}
 a{color:#8b1a1a}
 .links{margin-top:24px;font-size:14px;border-top:1px solid #ddd;padding-top:12px}
 </style>
@@ -31,27 +31,30 @@ a{color:#8b1a1a}
 <input id="q" type="text" placeholder="Часть названия награды или страны (например: ангальт, лев)">
 <button onclick="search()">Найти награду</button>
 <div id="results"></div>
-<div id="files" class="files"></div>
+<div id="files"></div>
 <div id="editor"></div>
 <button id="save" style="display:none" onclick="save()">Сохранить</button>
 <input id="ph" type="file" accept="image/*" multiple style="display:none">
-<div id="log">studio v1. Найди награду → Статья или Лот → фото между блоками → Сохранить.</div>
+<div id="log">studio v1.2. Лоты подписаны, фото видны сразу. У фото: ⟳ заменить или ✕ убрать — твой выбор.</div>
 <div class="links">Другие инструменты: <a href="publisher2.html">Publisher</a> · <a href="diagnostics.html">Диагностика</a> · <a href="index.html">Сайт</a></div>
 <script>
 window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
 var OWNER='ordensspange-tech',REPO='ordensspange-tech.github.io';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
+var PAGES='https://'+OWNER+'.github.io/';
 var PH_STYLE='max-width:100%;max-height:320px;display:block;margin:0 auto;border:1px dashed #c9bfa8;border-radius:6px;background:#f3efe6;padding:10px;box-sizing:border-box';
-var ALL=[],CUR=null,ITEMS=[],PICK=0;
+var ALL=[],CUR=null,ITEMS=[],PICK=0,REPL=-1;
 function log(m){document.getElementById('log').textContent+=m+'\n';}
 function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function token(){var t=localStorage.getItem('saToken')||document.getElementById('tok').value.trim();if(!t)throw new Error('Нет токена');localStorage.setItem('saToken',t);return t;}
 function dec(s){var bin=atob(s.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(bin,function(c){return c.charCodeAt(0);}));}
 function enc(s){var b=new TextEncoder().encode(s),bin='';for(var i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.slice(i,i+8192));return btoa(bin);}
 async function ghGetOrNull(p,t){var r=await fetch(API+p,{headers:{Authorization:'token '+t}});if(r.status===404)return null;if(!r.ok)throw new Error(p+': '+r.status);var j=await r.json();return{sha:j.sha,text:dec(j.content)};}
+async function ghGetB64(p,t){try{var r=await fetch(API+p,{headers:{Authorization:'token '+t}});if(!r.ok)return null;var j=await r.json();if(!j.content)return null;return j.content.replace(/\s/g,'');}catch(e){return null;}}
 async function put(p,content,sha,msg,t){
   var body={message:msg,content:content};if(sha)body.sha=sha;
   var r=await fetch(API+p,{method:'PUT',headers:{Authorization:'token '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if((r.status===422||r.status===409)&&!sha){var g=await fetch(API+p,{headers:{Authorization:'token '+t}});if(g.ok){body.sha=(await g.json()).sha;r=await fetch(API+p,{method:'PUT',headers:{Authorization:'token '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});}}
   if(!r.ok)throw new Error('PUT '+p+': '+r.status);
 }
 async function listDir(p,t){var r=await fetch(API+p,{headers:{Authorization:'token '+t}});if(r.status===404)return[];if(!r.ok)throw new Error(p+': '+r.status);return await r.json();}
@@ -79,20 +82,33 @@ async function search(){
     log('Найдено: '+hits.length+(hits.length>60?' (показаны первые 60 — уточни поиск)':''));
   }catch(e){log('ОШИБКА: '+e.message);}
 }
+function firstImg(doc){var m=doc.querySelector('main');if(!m)return null;var im=m.querySelector('img');return im?im.getAttribute('src'):null;}
 async function openAward(a){
   try{
     var t=token();
     document.getElementById('results').innerHTML='';
     document.getElementById('editor').innerHTML='';document.getElementById('save').style.display='none';
     var fs=await listDir(a.path,t);
-    var box=document.getElementById('files');box.innerHTML='<b>'+esc(a.title)+'</b><br>';
+    var box=document.getElementById('files');box.innerHTML='<b>'+esc(a.title)+'</b>';
     var names=fs.map(function(f){return f.name;}).filter(function(n){return n==='index.html'||/^lot-\d+\.html$/.test(n);});
     names.sort(function(x,y){if(x==='index.html')return -1;if(y==='index.html')return 1;return(+x.match(/\d+/)[0])-(+y.match(/\d+/)[0]);});
-    names.forEach(function(n){
-      var b=document.createElement('button');b.textContent=n==='index.html'?'Статья':('Лот '+n.match(/\d+/)[0]);
-      b.onclick=function(){openFile(a,n);};
+    for(var i=0;i<names.length;i++){
+      var n=names[i];
+      var label=n==='index.html'?'Статья':'Лот '+n.match(/\d+/)[0];
+      var thumb='';
+      var f=await ghGetOrNull(a.path+'/'+n,t);
+      if(f){
+        var doc=new DOMParser().parseFromString(f.text,'text/html');
+        var h1=doc.querySelector('h1');
+        if(n!=='index.html'&&h1)label+=' — '+h1.textContent.trim();
+        var im=firstImg(doc);
+        if(im)thumb='<img src="'+PAGES+a.path+'/'+im+'" onerror="this.remove()">';
+      }
+      var b=document.createElement('button');b.className='file';
+      b.innerHTML=thumb+esc(label);
+      (function(nn){b.onclick=function(){openFile(a,nn);};})(n);
       box.appendChild(b);
-    });
+    }
     log('Открыта награда: '+a.title+' ('+names.length+' файлов)');
   }catch(e){log('ОШИБКА: '+e.message);}
 }
@@ -123,8 +139,20 @@ async function openFile(a,name){
     });
     CUR={path:a.path,name:name,sha:f.sha,text:f.text,title:a.title};
     render();
-    log('Открыт: '+a.path+'/'+name+' — блоков: '+ITEMS.length);
+    log('Открыт: '+a.path+'/'+name+' — блоков: '+ITEMS.length+'. Читаю фото…');
+    var need=ITEMS.filter(function(it){return it.t==='img'&&!it.b64&&!it.prev;});
+    for(var i=0;i<need.length;i++){
+      var b64=await ghGetB64(CUR.path+'/'+need[i].src,t);
+      if(b64)need[i].prev=b64;
+    }
+    render();
+    log('Фото загружены для просмотра: '+need.length);
   }catch(e){log('ОШИБКА: '+e.message);}
+}
+function imgSrc(it){
+  if(it.b64)return 'data:image/jpeg;base64,'+it.b64;
+  if(it.prev)return 'data:image/jpeg;base64,'+it.prev;
+  return PAGES+CUR.path+'/'+it.src;
 }
 function render(){
   var box=document.getElementById('editor');var h='<h2 style="font-size:17px">'+esc(CUR.title)+' — '+(CUR.name==='index.html'?'статья':CUR.name)+'</h2>';
@@ -133,17 +161,19 @@ function render(){
     if(i===ITEMS.length)break;
     var it=ITEMS[i];
     if(it.t==='text')h+='<textarea oninput="ITEMS['+i+'].v=this.value">'+esc(it.v)+'</textarea>';
-    else if(it.t==='img')h+='<div class="imgblock"><img src="'+(it.b64?'data:image/jpeg;base64,'+it.b64:('https://'+OWNER+'.github.io/'+CUR.path+'/'+it.src))+'" onerror="this.remove()">'+esc(it.src)+(it.b64?' <b style="color:#2e7d32">новое</b>':'')+'<button class="mini" onclick="delItem('+i+')">✕ убрать</button></div>';
+    else if(it.t==='img')h+='<div class="imgblock"><img src="'+imgSrc(it)+'" onerror="this.style.display=\'none\'">'+esc(it.src)+(it.b64?' <b style="color:#2e7d32">новое</b>':'')+'<br><button class="mini" onclick="replaceItem('+i+')">⟳ заменить</button><button class="mini" onclick="delItem('+i+')">✕ убрать</button></div>';
     else h+='<div class="fixblock">'+esc(it.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,120))+' <i>(не редактируется)</i></div>';
   }
   box.innerHTML=h;
   document.getElementById('save').style.display='';
 }
 function delItem(i){ITEMS.splice(i,1);render();}
-function pick(pos){PICK=pos;document.getElementById('ph').click();}
+function pick(pos){PICK=pos;REPL=-1;document.getElementById('ph').click();}
+function replaceItem(i){PICK=i;REPL=i;document.getElementById('ph').click();}
 document.getElementById('ph').addEventListener('change',async function(){
   var files=[].slice.call(this.files);if(!files.length)return;
   try{
+    if(REPL>=0){ITEMS.splice(REPL,1);REPL=-1;}
     for(var k=0;k<files.length;k++){
       var b64=await readAndShrink(files[k]);
       var name=files[k].name.replace(/\.(png|webp|jpeg)$/i,'.jpg').replace(/[^\w.\-]/g,'_');
@@ -186,7 +216,7 @@ async function save(){
     });
     var dt=doc.doctype;var html=(dt?'<!DOCTYPE '+dt.name+'>\n':'')+doc.documentElement.outerHTML;
     await put(CUR.path+'/'+CUR.name,enc(html),CUR.sha,'Правка: '+CUR.path+'/'+CUR.name,t);
-    ITEMS.forEach(function(it){delete it.b64;});
+    ITEMS.forEach(function(it){if(it.b64){it.prev=it.b64;delete it.b64;}});
     var f=await ghGetOrNull(CUR.path+'/'+CUR.name,t);
     CUR.sha=f.sha;CUR.text=f.text;
     render();
@@ -197,3 +227,4 @@ async function save(){
 </script>
 </body>
 </html>
+ 
