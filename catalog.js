@@ -467,6 +467,26 @@ const catalog = [
               {
                 "title": "Орден «За заслуги перед искусством и наукой» («Липпская роза»)",
                 "slug": "order-for-arts-and-sciences-lippe"
+              },
+              {
+                "title": "Памятная медаль за кампанию 1866 года",
+                "slug": "commemorative-medal-for-the-1866-campaign-lippe"
+              },
+              {
+                "title": "Военная медаль заслуг",
+                "slug": "military-merit-medal-lippe"
+              },
+              {
+                "title": "Военный почётный крест за геройский поступок",
+                "slug": "war-honour-cross-for-heroic-deeds-lippe"
+              },
+              {
+                "title": "Крест «За военные заслуги»",
+                "slug": "war-merit-cross-lippe"
+              },
+              {
+                "title": "Военная почётная медаль",
+                "slug": "war-honour-medal-lippe"
               }
             ]
           },
