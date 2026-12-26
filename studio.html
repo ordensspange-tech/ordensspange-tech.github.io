@@ -35,7 +35,7 @@ a{color:#8b1a1a}
 <div id="editor"></div>
 <button id="save" style="display:none" onclick="save()">Сохранить</button>
 <input id="ph" type="file" accept="image/*" multiple style="display:none">
-<div id="log">studio v1.2. Лоты подписаны, фото видны сразу. У фото: ⟳ заменить или ✕ убрать — твой выбор.</div>
+<div id="log">studio v1.3. Фото видны сразу, лоты подписаны. Заголовки и списки можно удалить (✕ удалить блок).</div>
 <div class="links">Другие инструменты: <a href="publisher2.html">Publisher</a> · <a href="diagnostics.html">Диагностика</a> · <a href="index.html">Сайт</a></div>
 <script>
 window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
@@ -135,6 +135,7 @@ async function openFile(a,name){
         if(el.querySelector('a')){ITEMS.push({t:'fix',html:el.outerHTML});return;}
         ITEMS.push({t:'text',v:el.textContent});return;
       }
+      if(el.tagName==='H2'||el.tagName==='UL'||el.tagName==='OL'){ITEMS.push({t:'rich',tag:el.tagName,html:el.innerHTML,text:el.textContent});return;}
       ITEMS.push({t:'fix',html:el.outerHTML});
     });
     CUR={path:a.path,name:name,sha:f.sha,text:f.text,title:a.title};
@@ -162,6 +163,7 @@ function render(){
     var it=ITEMS[i];
     if(it.t==='text')h+='<textarea oninput="ITEMS['+i+'].v=this.value">'+esc(it.v)+'</textarea>';
     else if(it.t==='img')h+='<div class="imgblock"><img src="'+imgSrc(it)+'" onerror="this.style.display=\'none\'">'+esc(it.src)+(it.b64?' <b style="color:#2e7d32">новое</b>':'')+'<br><button class="mini" onclick="replaceItem('+i+')">⟳ заменить</button><button class="mini" onclick="delItem('+i+')">✕ убрать</button></div>';
+    else if(it.t==='rich')h+='<div class="imgblock" style="background:#fff"><b>'+esc(it.text.trim().slice(0,80))+'</b> <i style="color:#888">('+(it.tag==='H2'?'заголовок':'список')+')</i><br><button class="mini" onclick="delItem('+i+')">✕ удалить блок</button></div>';
     else h+='<div class="fixblock">'+esc(it.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,120))+' <i>(не редактируется)</i></div>';
   }
   box.innerHTML=h;
@@ -209,6 +211,8 @@ async function save(){
       }
       if(it.t==='img'){
         node=doc.createElement('p');var im=doc.createElement('img');im.setAttribute('src',it.src);im.setAttribute('style',PH_STYLE);node.appendChild(im);
+      }else if(it.t==='rich'){
+        node=doc.createElement(it.tag);node.innerHTML=it.html;
       }else{
         var tp=doc.createElement('template');tp.innerHTML=it.html;node=tp.content.firstChild;
       }
