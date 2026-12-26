@@ -1146,6 +1146,26 @@ const catalog = [
               {
                 "title": "Орден «За защиту социалистического Отечества»",
                 "slug": "order-for-the-defense-of-the-socialist-fatherland"
+              },
+              {
+                "title": "Орден «За охрану государственной границы» (НСРА)",
+                "slug": "order-for-the-protection-of-the-state-border-albania"
+              },
+              {
+                "title": "Орден «За поддержание общественного порядка» (НСРА)",
+                "slug": "order-for-the-preservation-of-public-order-albania"
+              },
+              {
+                "title": "Орден «За гражданскую отвагу» (НСРА)",
+                "slug": "order-for-civil-bravery-albania"
+              },
+              {
+                "title": "Орден «За выдающиеся заслуги в области обороны»",
+                "slug": "order-for-distinguished-services-in-defense"
+              },
+              {
+                "title": "Орден «За выдающуюся государственную и общественную службу»",
+                "slug": "order-for-distinguished-state-and-public-service"
               }
             ]
           }
