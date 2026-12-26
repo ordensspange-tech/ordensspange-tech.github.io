@@ -633,6 +633,26 @@ const catalog = [
                 "slug": "badges-of-honor-of-the-chambers-of-commerce-and-crafts-anhalt"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Свободное государство Липпе",
+            "path": "europe/germany/free-state-of-lippe",
+            "flag": "free-state-of-lippe",
+            "awards": [
+              {
+                "title": "Спасательная медаль (Свободное государство Липпе)",
+                "slug": "lifesaving-medal-free-state-of-lippe"
+              },
+              {
+                "title": "Государственная медаль Свободного государства Липпе",
+                "slug": "state-medal-free-state-of-lippe"
+              },
+              {
+                "title": "Памятный знак за заслуги в пожарном деле (Свободное государство Липпе)",
+                "slug": "fire-brigade-commemorative-badge-free-state-of-lippe"
+              }
+            ]
           }
         ],
         "awards": [
