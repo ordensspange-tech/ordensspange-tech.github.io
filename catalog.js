@@ -1314,6 +1314,42 @@ const catalog = [
               {
                 "title": "Орден «Академический дуб»",
                 "slug": "order-academic-oak"
+              },
+              {
+                "title": "Орден «За патриотическую деятельность» (Республика Албания)",
+                "slug": "order-for-patriotic-activity-republic"
+              },
+              {
+                "title": "Медаль «Золотой орёл»",
+                "slug": "golden-eagle-decoration-albania"
+              },
+              {
+                "title": "Медаль «Мученик демократии»",
+                "slug": "medal-martyr-of-democracy"
+              },
+              {
+                "title": "Медаль «Факел демократии»",
+                "slug": "medal-torch-of-democracy"
+              },
+              {
+                "title": "Медаль «За военную службу» (Республика Албания)",
+                "slug": "medal-of-military-service-republic"
+              },
+              {
+                "title": "Медаль «За особые гражданские заслуги»",
+                "slug": "medal-for-special-civil-merits-albania"
+              },
+              {
+                "title": "Медаль Благодарности",
+                "slug": "medal-of-gratitude-albania"
+              },
+              {
+                "title": "Албанская медаль искусств",
+                "slug": "albanian-medal-of-arts"
+              },
+              {
+                "title": "Медаль «За участие в международных миссиях»",
+                "slug": "medal-for-participation-in-international-missions"
               }
             ]
           }
