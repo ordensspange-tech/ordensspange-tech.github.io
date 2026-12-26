@@ -1186,6 +1186,26 @@ const catalog = [
               {
                 "title": "Орден «40 лет Албанской партии труда»",
                 "slug": "order-40th-anniversary-of-the-party-of-labor-of-albania"
+              },
+              {
+                "title": "Медаль Памяти (1942–1943)",
+                "slug": "medal-of-remembrance-1942-1943"
+              },
+              {
+                "title": "Медаль Освобождения (1939–1944)",
+                "slug": "medal-of-liberation-1939-1944"
+              },
+              {
+                "title": "Медаль «За храбрость» (НСРА)",
+                "slug": "medal-of-bravery-socialist-albania"
+              },
+              {
+                "title": "Медаль Труда (Албания)",
+                "slug": "medal-of-labor-albania"
+              },
+              {
+                "title": "Медаль Материнства (Албания)",
+                "slug": "medal-of-maternity-albania"
               }
             ]
           }
