@@ -653,6 +653,34 @@ const catalog = [
                 "slug": "fire-brigade-commemorative-badge-free-state-of-lippe"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Шаумбург-Липпе",
+            "path": "europe/germany/schaumburg-lippe",
+            "flag": "schaumburg-lippe",
+            "awards": [
+              {
+                "title": "Княжеский Шаумбург-Липпский династический орден",
+                "slug": "princely-schaumburg-lippe-house-order"
+              },
+              {
+                "title": "Орден «За заслуги перед искусством и наукой» (Шаумбург-Липпе)",
+                "slug": "order-for-arts-and-sciences-schaumburg-lippe"
+              },
+              {
+                "title": "Военная памятная монета за кампании 1808–1815 гг.",
+                "slug": "military-commemorative-coin-1808-1815"
+              },
+              {
+                "title": "Памятный крест за кампанию 1849 года",
+                "slug": "commemorative-cross-for-the-1849-campaign"
+              },
+              {
+                "title": "Военная медаль заслуг (Шаумбург-Липпе)",
+                "slug": "military-merit-medal-schaumburg-lippe"
+              }
+            ]
           }
         ],
         "awards": [
