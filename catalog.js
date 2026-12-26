@@ -507,6 +507,22 @@ const catalog = [
               {
                 "title": "Памятная медаль в честь вступления графа-регента Эрнста в 1897 году",
                 "slug": "commemorative-medal-entry-of-count-regent-ernst-1897"
+              },
+              {
+                "title": "Памятная медаль в честь отстоянного права на престол в 1905 году",
+                "slug": "commemorative-medal-throne-claim-1905"
+              },
+              {
+                "title": "Крест за 25 лет военной службы для офицеров (Липпе)",
+                "slug": "long-service-cross-for-25-years-lippe"
+              },
+              {
+                "title": "Пряжки за выслугу лет для унтер-офицеров и солдат (Липпе)",
+                "slug": "long-service-clasps-lippe"
+              },
+              {
+                "title": "Крест союза ветеранов (Липпе)",
+                "slug": "veterans-merit-cross-lippe"
               }
             ]
           },
