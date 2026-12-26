@@ -995,60 +995,7 @@ const catalog = [
         "title": "Албания",
         "path": "europe/albania",
         "flag": "albania",
-        "awards": [
-          {
-            "title": "Орден Чёрного орла (Албания)",
-            "slug": "order-of-the-black-eagle-albania"
-          },
-          {
-            "title": "Орден Храбрости (Албания)",
-            "slug": "order-of-bravery-albania"
-          },
-          {
-            "title": "Орден Верности («Беса») (Албания)",
-            "slug": "order-of-fidelity-besa"
-          },
-          {
-            "title": "Орден Скандербега (Албания)",
-            "slug": "order-of-skanderbeg"
-          },
-          {
-            "title": "Почётное звание «Герой Социалистического Труда» (Албания)",
-            "slug": "hero-of-socialist-labour-albania"
-          },
-          {
-            "title": "Медаль Чёрного орла",
-            "slug": "medal-of-the-black-eagle-albania"
-          },
-          {
-            "title": "Медаль в память восшествия на престол князя Вильгельма Вида",
-            "slug": "commemorative-medal-accession-of-prince-william-1914"
-          },
-          {
-            "title": "Почётная цепь Албании",
-            "slug": "collar-of-honor-of-albania"
-          },
-          {
-            "title": "Орден Скандербега",
-            "slug": "order-of-skanderbeg-albania"
-          },
-          {
-            "title": "Военный орден и Медаль «За храбрость» (Королевство Албания)",
-            "slug": "military-order-and-medal-of-bravery-albania"
-          },
-          {
-            "title": "Памятная медаль «Триумф легальности»",
-            "slug": "commemorative-medal-triumph-of-legality-1924"
-          },
-          {
-            "title": "Медаль «За храбрость» (Королевство Албания)",
-            "slug": "medal-of-bravery-kingdom-of-albania"
-          },
-          {
-            "title": "Медаль «За гражданские заслуги» (Королевство Албания)",
-            "slug": "medal-of-civil-merit-kingdom-of-albania"
-          }
-        ],
+        "awards": [],
         "entries": [
           {
             "type": "state",
