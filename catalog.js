@@ -1166,6 +1166,26 @@ const catalog = [
               {
                 "title": "Орден «За выдающуюся государственную и общественную службу»",
                 "slug": "order-for-distinguished-state-and-public-service"
+              },
+              {
+                "title": "Орден «За выдающийся труд в горнодобывающей промышленности и геологии»",
+                "slug": "order-for-distinguished-work-in-mining-and-geology"
+              },
+              {
+                "title": "Орден «За выдающийся труд в сельском хозяйстве»",
+                "slug": "order-for-distinguished-work-in-agriculture"
+              },
+              {
+                "title": "Орден «За смелые поступки»",
+                "slug": "order-for-brave-deeds-albania"
+              },
+              {
+                "title": "Орден «За хорошую службу народу»",
+                "slug": "order-for-good-service-to-the-people"
+              },
+              {
+                "title": "Орден «40 лет Албанской партии труда»",
+                "slug": "order-40th-anniversary-of-the-party-of-labor-of-albania"
               }
             ]
           }
