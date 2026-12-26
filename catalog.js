@@ -1226,6 +1226,26 @@ const catalog = [
               {
                 "title": "Медаль Красной Звезды (Албания)",
                 "slug": "medal-of-the-red-star-albania"
+              },
+              {
+                "title": "Медаль «За военную службу» (НСРА)",
+                "slug": "medal-of-military-service-socialist-albania"
+              },
+              {
+                "title": "Медаль «Наим Фрашери» (НСРА)",
+                "slug": "medal-naim-frasheri-socialist"
+              },
+              {
+                "title": "Медаль «За смелые поступки»",
+                "slug": "medal-for-brave-deeds-albania"
+              },
+              {
+                "title": "Медаль «За выдающиеся заслуги в области обороны»",
+                "slug": "medal-for-distinguished-services-in-defense"
+              },
+              {
+                "title": "Медаль «За выдающуюся государственную и общественную службу»",
+                "slug": "medal-for-distinguished-state-and-public-service"
               }
             ]
           }
