@@ -1206,6 +1206,26 @@ const catalog = [
               {
                 "title": "Медаль Материнства (Албания)",
                 "slug": "medal-of-maternity-albania"
+              },
+              {
+                "title": "Медаль «За патриотическую деятельность» (НСРА)",
+                "slug": "medal-for-patriotic-activity-socialist-albania"
+              },
+              {
+                "title": "Медаль «За охрану государственной границы» (НСРА)",
+                "slug": "medal-for-the-protection-of-the-state-border-albania"
+              },
+              {
+                "title": "Медаль «За поддержание общественного порядка» (НСРА)",
+                "slug": "medal-for-the-preservation-of-public-order-albania"
+              },
+              {
+                "title": "Медаль «За гражданскую отвагу» (НСРА)",
+                "slug": "medal-for-civil-bravery-albania"
+              },
+              {
+                "title": "Медаль Красной Звезды (Албания)",
+                "slug": "medal-of-the-red-star-albania"
               }
             ]
           }
