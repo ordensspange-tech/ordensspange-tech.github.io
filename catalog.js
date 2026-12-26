@@ -1106,6 +1106,26 @@ const catalog = [
               {
                 "title": "Орден «Партизанская звезда»",
                 "slug": "order-of-the-partisan-star"
+              },
+              {
+                "title": "Орден Скандербега (НСРА)",
+                "slug": "order-of-skanderbeg-socialist"
+              },
+              {
+                "title": "Орден Красной Звезды (Албания)",
+                "slug": "order-of-the-red-star-albania"
+              },
+              {
+                "title": "Орден Труда (Албания)",
+                "slug": "order-of-labor-albania"
+              },
+              {
+                "title": "Орден «За храбрость» (НСРА)",
+                "slug": "order-of-bravery-socialist-albania"
+              },
+              {
+                "title": "Орден «За военную службу» (НСРА)",
+                "slug": "order-of-military-service-socialist-albania"
               }
             ]
           }
