@@ -487,6 +487,26 @@ const catalog = [
               {
                 "title": "Военная почётная медаль",
                 "slug": "war-honour-medal-lippe"
+              },
+              {
+                "title": "Медаль Заслуг (Липпе)",
+                "slug": "merit-medal-lippe"
+              },
+              {
+                "title": "Гражданская медаль заслуг (Липпе)",
+                "slug": "civil-merit-medal-lippe"
+              },
+              {
+                "title": "Медаль Паулины",
+                "slug": "pauline-medal"
+              },
+              {
+                "title": "Медаль за спасение жизни (Липпе)",
+                "slug": "lifesaving-medal-lippe"
+              },
+              {
+                "title": "Памятная медаль в честь вступления графа-регента Эрнста в 1897 году",
+                "slug": "commemorative-medal-entry-of-count-regent-ernst-1897"
               }
             ]
           },
