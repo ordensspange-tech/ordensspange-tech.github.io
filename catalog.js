@@ -247,6 +247,26 @@ const catalog = [
               {
                 "title": "Военный орден Максимилиана Иосифа",
                 "slug": "military-order-of-max-joseph"
+              },
+              {
+                "title": "Орден Гражданских заслуг Баварской короны",
+                "slug": "merit-order-of-the-bavarian-crown"
+              },
+              {
+                "title": "Орден Людвига (Бавария)",
+                "slug": "ludwig-order-bavaria"
+              },
+              {
+                "title": "Орден Терезы",
+                "slug": "order-of-theresa"
+              },
+              {
+                "title": "Орден Максимилиана «За достижения в науке и искусстве»",
+                "slug": "bavarian-maximilian-order-for-science-and-art"
+              },
+              {
+                "title": "Орден «За военные заслуги» (Бавария)",
+                "slug": "military-merit-order-bavaria"
               }
             ]
           },
