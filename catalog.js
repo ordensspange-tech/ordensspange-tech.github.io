@@ -1031,6 +1031,22 @@ const catalog = [
           {
             "title": "Орден Скандербега",
             "slug": "order-of-skanderbeg-albania"
+          },
+          {
+            "title": "Военный орден и Медаль «За храбрость» (Королевство Албания)",
+            "slug": "military-order-and-medal-of-bravery-albania"
+          },
+          {
+            "title": "Памятная медаль «Триумф легальности»",
+            "slug": "commemorative-medal-triumph-of-legality-1924"
+          },
+          {
+            "title": "Медаль «За храбрость» (Королевство Албания)",
+            "slug": "medal-of-bravery-kingdom-of-albania"
+          },
+          {
+            "title": "Медаль «За гражданские заслуги» (Королевство Албания)",
+            "slug": "medal-of-civil-merit-kingdom-of-albania"
           }
         ]
       }
