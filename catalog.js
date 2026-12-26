@@ -227,6 +227,26 @@ const catalog = [
               {
                 "title": "Орден Заслуг Святого Михаила",
                 "slug": "order-of-saint-michael-bavaria"
+              },
+              {
+                "title": "Дамский орден Святой Анны (Бавария)",
+                "slug": "order-of-saint-anne-bavaria"
+              },
+              {
+                "title": "Медаль гражданских заслуг (Бавария)",
+                "slug": "civil-merit-medal-bavaria"
+              },
+              {
+                "title": "Медаль военных заслуг (Бавария)",
+                "slug": "military-merit-medal-bavaria"
+              },
+              {
+                "title": "Военный почётный знак (Курпфальц-Бавария)",
+                "slug": "military-honor-badge-bavaria"
+              },
+              {
+                "title": "Военный орден Максимилиана Иосифа",
+                "slug": "military-order-of-max-joseph"
               }
             ]
           },
