@@ -1126,6 +1126,26 @@ const catalog = [
               {
                 "title": "Орден «За военную службу» (НСРА)",
                 "slug": "order-of-military-service-socialist-albania"
+              },
+              {
+                "title": "Орден «Материнская слава» (Албания)",
+                "slug": "order-of-maternal-glory-albania"
+              },
+              {
+                "title": "Орден «За патриотическую деятельность» (НСРА)",
+                "slug": "order-for-patriotic-activity-socialist-albania"
+              },
+              {
+                "title": "Орден Красного Знамени Труда (Албания)",
+                "slug": "order-of-the-red-banner-of-labor-albania"
+              },
+              {
+                "title": "Орден «Наим Фрашери» (НСРА)",
+                "slug": "order-naim-frasheri-socialist"
+              },
+              {
+                "title": "Орден «За защиту социалистического Отечества»",
+                "slug": "order-for-the-defense-of-the-socialist-fatherland"
               }
             ]
           }
