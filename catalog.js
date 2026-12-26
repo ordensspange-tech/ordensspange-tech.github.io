@@ -1266,6 +1266,34 @@ const catalog = [
               {
                 "title": "Юбилейная медаль «20 лет Освобождения»",
                 "slug": "jubilee-medal-20th-anniversary-of-liberation"
+              },
+              {
+                "title": "Юбилейная медаль «30 лет Народной армии»",
+                "slug": "jubilee-medal-30th-anniversary-of-the-peoples-army"
+              },
+              {
+                "title": "Юбилейная медаль «40 лет освобождения Родины»",
+                "slug": "jubilee-medal-40th-anniversary-of-liberation-of-the-fatherland"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Республика Албания (с 1991)",
+            "path": "europe/albania/republic-of-albania",
+            "flag": "republic-of-albania",
+            "awards": [
+              {
+                "title": "Орден Национального флага",
+                "slug": "decoration-of-the-national-flag-albania"
+              },
+              {
+                "title": "Орден «Георгий Кастриоти Скандербег»",
+                "slug": "order-gjergj-kastrioti-skanderbeg-republic"
+              },
+              {
+                "title": "Орден «Честь Нации»",
+                "slug": "decoration-honor-of-the-nation-albania"
               }
             ]
           }
