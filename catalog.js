@@ -1048,6 +1048,44 @@ const catalog = [
             "title": "Медаль «За гражданские заслуги» (Королевство Албания)",
             "slug": "medal-of-civil-merit-kingdom-of-albania"
           }
+        ],
+        "entries": [
+          {
+            "type": "state",
+            "title": "Княжество Албания (1914)",
+            "path": "europe/albania/principality-of-albania",
+            "flag": "principality-of-albania",
+            "awards": [
+              {
+                "title": "Орден Чёрного орла",
+                "slug": "order-of-the-black-eagle-albania"
+              },
+              {
+                "title": "Медаль Чёрного орла",
+                "slug": "medal-of-the-black-eagle-albania"
+              },
+              {
+                "title": "Медаль в память восшествия на престол князя Вильгельма Вида",
+                "slug": "commemorative-medal-accession-of-prince-william-1914"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Республика и Королевство Албания (1924–1939)",
+            "path": "europe/albania/kingdom-of-albania",
+            "flag": "kingdom-of-albania",
+            "awards": [
+              {
+                "title": "Почётная цепь Албании",
+                "slug": "collar-of-honor-of-albania"
+              },
+              {
+                "title": "Орден Скандербега (Королевство Албания)",
+                "slug": "order-of-skanderbeg-kingdom"
+              }
+            ]
+          }
         ]
       }
     ]
