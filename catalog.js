@@ -287,6 +287,26 @@ const catalog = [
               {
                 "title": "Крест «За военные заслуги» (Бавария)",
                 "slug": "military-merit-cross-bavaria"
+              },
+              {
+                "title": "Армейский памятный знак 1866 года",
+                "slug": "army-commemorative-badge-1866"
+              },
+              {
+                "title": "Крест Заслуг за 1870/71 годы",
+                "slug": "merit-cross-for-1870-71"
+              },
+              {
+                "title": "Крест Заслуг за добровольный уход за больными",
+                "slug": "merit-cross-for-voluntary-nursing-bavaria"
+              },
+              {
+                "title": "Крест короля Людвига",
+                "slug": "king-ludwig-cross"
+              },
+              {
+                "title": "Нагрудный знак военных лётчиков и наблюдателей (Бавария)",
+                "slug": "military-pilot-and-observer-badges-bavaria"
               }
             ]
           },
