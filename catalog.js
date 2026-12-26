@@ -267,6 +267,26 @@ const catalog = [
               {
                 "title": "Орден «За военные заслуги» (Бавария)",
                 "slug": "military-merit-order-bavaria"
+              },
+              {
+                "title": "Военно-санитарный орден (Бавария)",
+                "slug": "military-sanitary-order-bavaria"
+              },
+              {
+                "title": "Военно-санитарный почётный знак (Бавария)",
+                "slug": "military-sanitary-decoration-bavaria"
+              },
+              {
+                "title": "Военный памятный знак за 1813/1815 гг.",
+                "slug": "military-commemorative-badge-1813-1815-bavaria"
+              },
+              {
+                "title": "Ветеранский щит за 40 лет службы (Бавария)",
+                "slug": "veterans-shield-for-40-years-of-service-bavaria"
+              },
+              {
+                "title": "Крест «За военные заслуги» (Бавария)",
+                "slug": "military-merit-cross-bavaria"
               }
             ]
           },
