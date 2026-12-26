@@ -403,6 +403,30 @@ const catalog = [
               {
                 "title": "Медаль «За заслуги перед искусством и наукой» (Брауншвейг)",
                 "slug": "medal-for-merits-in-art-and-science-brunswick"
+              },
+              {
+                "title": "Памятный знак 1906 года (Брауншвейг)",
+                "slug": "commemorative-badge-1906-brunswick"
+              },
+              {
+                "title": "Почётный знак для пожарных команд (Герцогство Брауншвейг)",
+                "slug": "fire-brigade-honor-badge-brunswick"
+              },
+              {
+                "title": "Почётный знак «За верность в труде» (Брауншвейг)",
+                "slug": "honor-badge-for-loyalty-in-work-brunswick"
+              },
+              {
+                "title": "Почётный знак для повивальных бабок (Брауншвейг)",
+                "slug": "honor-badge-for-midwives-brunswick"
+              },
+              {
+                "title": "Крест за выслугу для офицеров (Брауншвейг)",
+                "slug": "service-award-cross-for-officers-brunswick"
+              },
+              {
+                "title": "Кресты и пряжки за выслугу для унтер-офицеров и солдат (Брауншвейг)",
+                "slug": "service-awards-for-ncos-and-men-brunswick"
               }
             ]
           },
@@ -923,6 +947,22 @@ const catalog = [
               {
                 "title": "Почётный знак пожарной охраны (Свободное государство Бавария)",
                 "slug": "fire-brigade-honor-badge-free-state-of-bavaria"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Свободное государство Брауншвейг",
+            "path": "europe/germany/free-state-of-brunswick",
+            "flag": "free-state-of-brunswick",
+            "awards": [
+              {
+                "title": "Спасательная медаль (Свободное государство Брауншвейг)",
+                "slug": "lifesaving-medal-free-state-of-brunswick"
+              },
+              {
+                "title": "Почётный знак за заслуги в пожарном деле (Свободное государство Брауншвейг)",
+                "slug": "fire-brigade-honor-badge-free-state-of-brunswick"
               }
             ]
           }
