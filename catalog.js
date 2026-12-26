@@ -1294,6 +1294,26 @@ const catalog = [
               {
                 "title": "Орден «Честь Нации»",
                 "slug": "decoration-honor-of-the-nation-albania"
+              },
+              {
+                "title": "Орден «Великий мастер»",
+                "slug": "order-grand-master-albania"
+              },
+              {
+                "title": "Орден «Мать Тереза»",
+                "slug": "order-mother-teresa-albania"
+              },
+              {
+                "title": "Орден «Наим Фрашери» (Республика Албания)",
+                "slug": "order-naim-frasheri-republic"
+              },
+              {
+                "title": "Высший орден Орла",
+                "slug": "high-decoration-of-the-eagle"
+              },
+              {
+                "title": "Орден «Академический дуб»",
+                "slug": "order-academic-oak"
               }
             ]
           }
