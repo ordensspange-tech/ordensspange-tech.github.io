@@ -387,6 +387,22 @@ const catalog = [
               {
                 "title": "Памятная медаль за кампании 1813–1815 гг. (Брауншвейг)",
                 "slug": "commemorative-medal-for-1813-1815-brunswick"
+              },
+              {
+                "title": "Памятная медаль за 1848–1849 гг. (Брауншвейг)",
+                "slug": "commemorative-medal-for-1848-1849-brunswick"
+              },
+              {
+                "title": "Женский крест военных заслуг (Брауншвейг)",
+                "slug": "womens-war-merit-cross-brunswick"
+              },
+              {
+                "title": "Медаль за спасение из опасности (Брауншвейг)",
+                "slug": "lifesaving-medal-brunswick"
+              },
+              {
+                "title": "Медаль «За заслуги перед искусством и наукой» (Брауншвейг)",
+                "slug": "medal-for-merits-in-art-and-science-brunswick"
               }
             ]
           },
