@@ -1246,6 +1246,26 @@ const catalog = [
               {
                 "title": "Медаль «За выдающуюся государственную и общественную службу»",
                 "slug": "medal-for-distinguished-state-and-public-service"
+              },
+              {
+                "title": "Медаль «За выдающийся труд в горнодобывающей промышленности и геологии»",
+                "slug": "medal-for-distinguished-work-in-mining-and-geology"
+              },
+              {
+                "title": "Медаль «За выдающийся труд в сельском хозяйстве»",
+                "slug": "medal-for-distinguished-work-in-agriculture"
+              },
+              {
+                "title": "Медаль «За хорошую службу народу»",
+                "slug": "medal-for-good-service-to-the-people"
+              },
+              {
+                "title": "Юбилейная медаль «10 лет Армии»",
+                "slug": "jubilee-medal-10th-anniversary-of-the-army"
+              },
+              {
+                "title": "Юбилейная медаль «20 лет Освобождения»",
+                "slug": "jubilee-medal-20th-anniversary-of-liberation"
               }
             ]
           }
