@@ -371,6 +371,22 @@ const catalog = [
               {
                 "title": "Орден Генриха Льва",
                 "slug": "order-of-henry-the-lion"
+              },
+              {
+                "title": "Почётный крест за 1809 год",
+                "slug": "honor-cross-for-1809-brunswick"
+              },
+              {
+                "title": "Медаль Ватерлоо (Брауншвейг)",
+                "slug": "waterloo-medal-brunswick"
+              },
+              {
+                "title": "Почётный крест за кампанию 1815 года",
+                "slug": "honor-cross-for-the-1815-campaign-brunswick"
+              },
+              {
+                "title": "Памятная медаль за кампании 1813–1815 гг. (Брауншвейг)",
+                "slug": "commemorative-medal-for-1813-1815-brunswick"
               }
             ]
           },
