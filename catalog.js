@@ -307,6 +307,26 @@ const catalog = [
               {
                 "title": "Нагрудный знак военных лётчиков и наблюдателей (Бавария)",
                 "slug": "military-pilot-and-observer-badges-bavaria"
+              },
+              {
+                "title": "Спасательная медаль (Королевство Бавария)",
+                "slug": "lifesaving-medal-bavaria"
+              },
+              {
+                "title": "Юбилейная медаль Святого Георгия",
+                "slug": "st-george-jubilee-medal-1889"
+              },
+              {
+                "title": "Медаль принца-регента Луитпольда",
+                "slug": "prince-regent-luitpold-medal"
+              },
+              {
+                "title": "Юбилейная медаль для Баварской армии",
+                "slug": "army-jubilee-medal-bavaria-1905"
+              },
+              {
+                "title": "Крест Луитпольда",
+                "slug": "luitpold-cross"
               }
             ]
           },
