@@ -679,6 +679,26 @@ const catalog = [
               {
                 "title": "Военная медаль заслуг (Шаумбург-Липпе)",
                 "slug": "military-merit-medal-schaumburg-lippe"
+              },
+              {
+                "title": "Крест «За верную службу»",
+                "slug": "cross-for-faithful-service-schaumburg-lippe"
+              },
+              {
+                "title": "Золотая и Серебряная медали заслуг (Шаумбург-Липпе)",
+                "slug": "gold-and-silver-merit-medal-schaumburg-lippe"
+              },
+              {
+                "title": "Медаль за спасение из опасности (Шаумбург-Липпе)",
+                "slug": "medal-for-saving-from-danger-schaumburg-lippe"
+              },
+              {
+                "title": "Памятная медаль к серебряной свадьбе князя Георга и княгини Марии Анны в 1907 году",
+                "slug": "commemorative-medal-silver-wedding-1907"
+              },
+              {
+                "title": "Почётный знак за верную службу для служащих и рабочих (Шаумбург-Липпе)",
+                "slug": "honor-badge-for-faithful-service-workers-schaumburg-lippe"
               }
             ]
           }
