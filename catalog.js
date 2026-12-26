@@ -699,6 +699,34 @@ const catalog = [
               {
                 "title": "Почётный знак за верную службу для служащих и рабочих (Шаумбург-Липпе)",
                 "slug": "honor-badge-for-faithful-service-workers-schaumburg-lippe"
+              },
+              {
+                "title": "Почётный знак для повивальных бабок (Шаумбург-Липпе)",
+                "slug": "honor-badge-for-midwives-schaumburg-lippe"
+              },
+              {
+                "title": "Крест за выслугу для офицеров (Шаумбург-Липпе)",
+                "slug": "service-award-cross-for-officers-schaumburg-lippe"
+              },
+              {
+                "title": "Пряжки за выслугу для унтер-офицеров и солдат (Шаумбург-Липпе)",
+                "slug": "service-award-clasps-schaumburg-lippe"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Свободное государство Шаумбург-Липпе",
+            "path": "europe/germany/free-state-of-schaumburg-lippe",
+            "flag": "free-state-of-schaumburg-lippe",
+            "awards": [
+              {
+                "title": "Спасательная медаль (Свободное государство Шаумбург-Липпе)",
+                "slug": "lifesaving-medal-free-state-of-schaumburg-lippe"
+              },
+              {
+                "title": "Почётный знак за заслуги в пожарном деле (Свободное государство Шаумбург-Липпе)",
+                "slug": "fire-brigade-honor-badge-free-state-of-schaumburg-lippe"
               }
             ]
           }
