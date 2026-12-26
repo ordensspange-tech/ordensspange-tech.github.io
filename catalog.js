@@ -1139,6 +1139,26 @@ const catalog = [
               {
                 "title": "Звание «Герой Народа»",
                 "slug": "hero-of-the-people-albania"
+              },
+              {
+                "title": "Звание «Герой Социалистического Труда»",
+                "slug": "hero-of-socialist-labor-albania"
+              },
+              {
+                "title": "Звание «Мать-героиня» (Албания)",
+                "slug": "mother-heroine-albania"
+              },
+              {
+                "title": "Орден Свободы (Албания)",
+                "slug": "order-of-freedom-albania"
+              },
+              {
+                "title": "Орден Флага (Албания)",
+                "slug": "order-of-the-flag-albania"
+              },
+              {
+                "title": "Орден «Партизанская звезда»",
+                "slug": "order-of-the-partisan-star"
               }
             ]
           }
