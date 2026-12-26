@@ -451,6 +451,22 @@ const catalog = [
               {
                 "title": "Военный почётный крест за геройский поступок (Липпе-Детмольд)",
                 "slug": "war-honour-cross-for-heroic-deeds"
+              },
+              {
+                "title": "Княжеский Липпский династический орден",
+                "slug": "princely-lippe-house-order"
+              },
+              {
+                "title": "Орден Леопольда (Липпе)",
+                "slug": "leopold-order-lippe"
+              },
+              {
+                "title": "Орден Берты",
+                "slug": "bertha-order"
+              },
+              {
+                "title": "Орден «За заслуги перед искусством и наукой» («Липпская роза»)",
+                "slug": "order-for-arts-and-sciences-lippe"
               }
             ]
           },
