@@ -869,6 +869,30 @@ const catalog = [
                 "slug": "fire-brigade-honor-badge-free-state-of-schaumburg-lippe"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Свободное государство Бавария",
+            "path": "europe/germany/free-state-of-bavaria",
+            "flag": "free-state-of-bavaria",
+            "awards": [
+              {
+                "title": "Почётный знак «За заслуги перед Баварским Красным Крестом»",
+                "slug": "decoration-of-honor-for-services-to-the-bavarian-red-cross"
+              },
+              {
+                "title": "Государственные медали Баварии",
+                "slug": "bavarian-state-medals"
+              },
+              {
+                "title": "Почётные знаки премьер-министра Баварии",
+                "slug": "decoration-of-honor-of-the-bavarian-minister-president"
+              },
+              {
+                "title": "Почётный знак пожарной охраны (Свободное государство Бавария)",
+                "slug": "fire-brigade-honor-badge-free-state-of-bavaria"
+              }
+            ]
           }
         ],
         "awards": [
