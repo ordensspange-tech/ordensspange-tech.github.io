@@ -34,6 +34,26 @@ const catalog = [
           {
             "title": "Орден Елизаветы",
             "slug": "order-of-elizabeth-austria-hungary"
+          },
+          {
+            "title": "Австрийский императорский орден Леопольда",
+            "slug": "austrian-imperial-order-of-leopold"
+          },
+          {
+            "title": "Австрийский императорский орден Железной короны",
+            "slug": "austrian-imperial-order-of-the-iron-crown"
+          },
+          {
+            "title": "Австрийский императорский орден Франца Иосифа",
+            "slug": "imperial-austrian-order-of-franz-joseph"
+          },
+          {
+            "title": "Немецкий рыцарский орден (Марианский крест)",
+            "slug": "teutonic-order-marian-cross"
+          },
+          {
+            "title": "Орден Елизаветы Терезии",
+            "slug": "order-of-elizabeth-theresia"
           }
         ]
       },
