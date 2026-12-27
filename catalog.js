@@ -114,6 +114,26 @@ const catalog = [
           {
             "title": "Военный крест «За гражданские заслуги»",
             "slug": "war-cross-for-civil-merits-austria-hungary"
+          },
+          {
+            "title": "Почётная медаль за 40-летнюю верную службу",
+            "slug": "honor-medal-for-40-years-of-faithful-service"
+          },
+          {
+            "title": "Юбилейная памятная медаль 1898 года",
+            "slug": "jubilee-commemorative-medal-1898"
+          },
+          {
+            "title": "Юбилейный крест 1908 года",
+            "slug": "jubilee-cross-1908"
+          },
+          {
+            "title": "Юбилейный придворный крест и медаль 1898 года",
+            "slug": "jubilee-court-cross-and-medal-1898"
+          },
+          {
+            "title": "Памятный крест 1912–1913 гг. («Мобилизационный крест»)",
+            "slug": "commemorative-cross-1912-1913-mobilization-cross"
           }
         ]
       },
