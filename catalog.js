@@ -1593,10 +1593,6 @@ const catalog = [
             "flag": "republic-of-dahomey",
             "awards": [
               {
-                "title": "Национальный орден Дагомеи",
-                "slug": "national-order-of-dahomey"
-              },
-              {
                 "title": "Орден Заслуг Дагомеи",
                 "slug": "order-of-merit-of-dahomey"
               },
