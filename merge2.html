@@ -6,31 +6,43 @@
 <title>Слияние наград — merge2</title>
 <style>
 body{font-family:Georgia,serif;background:#faf7f2;color:#2b2b2b;margin:0;padding:20px;max-width:760px;margin:auto}
-h1{font-size:22px}
+h1{font-size:22px}h2{font-size:17px;margin:18px 0 8px}
 button{font-size:15px;background:#8e1f2f;color:#fff;border:0;border-radius:8px;padding:11px 16px;margin:6px 6px 0 0}
 button:disabled{opacity:.45}
 input[type=password],input[type=text]{width:100%;padding:10px;font-size:15px;margin:8px 0;box-sizing:border-box}
 #log{white-space:pre-wrap;margin-top:14px;font-size:13px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;word-break:break-word}
-.card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px}
-.card small{color:#888;word-break:break-all}
-.sel{background:#fff;border:2px solid #8e1f2f;border-radius:8px;padding:12px;margin:12px 0;font-size:14px}
-label{display:block;padding:4px 0}
+.pair{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0;font-size:14px}
+.pair small{color:#888;word-break:break-all}
+.pair label{display:block;padding:5px 0;border-bottom:1px dashed #eee}
+.hint{color:#8d6e00;background:#fff8e1;border-radius:6px;padding:6px 10px;font-size:13px;margin-bottom:6px}
+.pick{background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px 10px;margin:4px 0;font-size:14px;cursor:pointer}
+.pick.on{border:2px solid #4a5d43;background:#eef3ec}
+.pick small{color:#888;word-break:break-all}
+.box{background:#fff;border:2px solid #8e1f2f;border-radius:8px;padding:12px;margin:12px 0}
 a{color:#8b1a1a}
 </style>
 </head>
 <body>
-<h1>Слияние наград — merge2</h1>
+<h1>Слияние наград — merge2 v2</h1>
 <input id="tok" type="password" placeholder="GitHub-токен">
-<input id="q" type="text" placeholder="Часть слов: дагомей, чёрный орёл, скандерб…">
-<button onclick="search()">Найти награды</button>
-<div id="results"></div>
-<div id="chosen"></div>
-<div id="log">merge2 v1. Поиск → отметь 2+ награды галочками → кружок = какую ОСТАВИТЬ → Слить принудительно. Названия не сверяются — решаешь ты. Лоты и фото переезжают, вторая папка и запись удаляются.</div>
+
+<div class="box">
+<h2 style="margin-top:0">Ручное слияние: найди две награды</h2>
+Награда А: <input id="qa" type="text" placeholder="часть названия…" oninput="pickSearch('a')">
+<div id="ra"></div>
+Награда Б: <input id="qb" type="text" placeholder="часть названия…" oninput="pickSearch('b')">
+<div id="rb"></div>
+<div id="manual"></div>
+</div>
+
+<button onclick="findDups()">Найти дубли автоматически</button>
+<div id="dups"></div>
+<div id="log">merge2 v2. Сверху — ручное слияние (поля А и Б). Кнопка ниже — автопоиск дублей парами. Кружок = что ОСТАВИТЬ. Названия при слиянии не сверяются — решаешь ты.</div>
 <script>
 window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
 var OWNER='ordensspange-tech',REPO='ordensspange-tech.github.io';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
-var ALL=[],SEL={};
+var ALL=[],PICK={a:null,b:null},BUSY=false;
 function log(m){document.getElementById('log').textContent+=m+'\n';}
 function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function token(){var t=localStorage.getItem('saToken')||document.getElementById('tok').value.trim();if(!t)throw new Error('Нет токена');localStorage.setItem('saToken',t);return t;}
@@ -49,37 +61,85 @@ async function del(p,sha,msg,t){
 }
 async function listDir(p,t){var r=await fetch(API+p,{headers:{Authorization:'token '+t}});if(r.status===404)return[];if(!r.ok)throw new Error(p+': '+r.status);return await r.json();}
 function extract(text){var eq=text.indexOf('='),start=-1;for(var i=eq+1;i<text.length;i++){if(text[i]==='{'||text[i]==='['){start=i;break;}}if(start<0)throw new Error('Нет данных');var depth=0,q=null,e=false;for(var i=start;i<text.length;i++){var c=text[i];if(e){e=false;continue;}if(q){if(c==='\\')e=true;else if(c===q)q=null;continue;}if(c==='"'||c==="'"||c==='`'){q=c;continue;}if(c==='{'||c==='[')depth++;else if(c==='}'||c===']'){depth--;if(depth===0)return{start:start,end:i,obj:JSON.parse(text.slice(start,i+1))};}}throw new Error('Скобки');}
-function norm(s){return(s||'').toLowerCase().replace(/ё/g,'е');}
+function norm(s){return(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]/g,'');}
+function normNoYear(s){return norm((s||'').replace(/\d{4}/g,''));}
 function collect(node,ctx,data){
   (node.entries||[]).forEach(function(n){collect(n,n.title||ctx,data);});
-  (node.awards||[]).forEach(function(a){data.push({title:a.title,slug:a.slug,path:node.path+'/'+a.slug,parent:node.path,ctx:ctx||node.title});});
+  (node.awards||[]).forEach(function(a){data.push({title:a.title,slug:a.slug,path:node.path+'/'+a.slug,ctx:ctx||node.title});});
 }
-async function search(){
+async function loadCatalog(t){
+  if(ALL.length)return;
+  log('Читаю каталог…');
+  var cf=await ghGetOrNull('catalog.js',t);ALL=[];
+  extract(cf.text).obj.forEach(function(c){collect(c,c.title,ALL);});
+  log('Наград в каталоге: '+ALL.length);
+}
+function pickSearch(side){
+  var q=norm(document.getElementById('q'+side).value);
+  var box=document.getElementById('r'+side);box.innerHTML='';
+  if(q.length<2)return;
+  if(!ALL.length){loadCatalog(token()).then(function(){pickSearch(side);}).catch(function(e){log('ОШИБКА: '+e.message);});return;}
+  var hits=ALL.filter(function(a){var s=norm(a.title+' '+a.ctx+' '+a.path);return s.indexOf(q)>=0;});
+  hits.slice(0,8).forEach(function(a){
+    var d=document.createElement('div');d.className='pick'+(PICK[side]&&PICK[side].path===a.path?' on':'');
+    d.innerHTML='<b>'+esc(a.title)+'</b><br><small>'+esc(a.ctx)+' · '+a.path+'/</small>';
+    d.onclick=function(){PICK[side]=a;pickSearch(side);renderManual();};
+    box.appendChild(d);
+  });
+  if(!hits.length)box.innerHTML='<small style="color:#888">не найдено</small>';
+}
+function renderManual(){
+  var box=document.getElementById('manual');
+  if(!PICK.a||!PICK.b){box.innerHTML='<small style="color:#888">Выбери награду в А и в Б (нажми на карточку).</small>';return;}
+  if(PICK.a.path===PICK.b.path){box.innerHTML='<small style="color:#b71c1c">Выбрана одна и та же награда — выбери разные.</small>';return;}
+  box.innerHTML='<b>Кружок = какую ОСТАВИТЬ:</b>'+
+    '<label style="display:block;padding:5px 0"><input type="radio" name="mkeep" value="a"> А: '+esc(PICK.a.title)+'<br><small style="color:#888">'+PICK.a.path+'/</small></label>'+
+    '<label style="display:block;padding:5px 0"><input type="radio" name="mkeep" value="b"> Б: '+esc(PICK.b.title)+'<br><small style="color:#888">'+PICK.b.path+'/</small></label>'+
+    '<button onclick="manualMerge()">Слить принудительно</button>';
+}
+async function manualMerge(){
+  var el=document.querySelector('input[name=mkeep]:checked');
+  if(!el){log('Выбери кружком, какую оставить.');return;}
+  var keep=el.value==='a'?PICK.a:PICK.b;
+  var src=el.value==='a'?PICK.b:PICK.a;
+  await mergePair(keep,src);
+  PICK={a:null,b:null};
+  document.getElementById('ra').innerHTML='';document.getElementById('rb').innerHTML='';
+  document.getElementById('manual').innerHTML='';
+}
+async function findDups(){
   try{
-    var t=token();
-    if(!ALL.length){log('Читаю каталог…');var cf=await ghGetOrNull('catalog.js',t);ALL=[];extract(cf.text).obj.forEach(function(c){collect(c,c.title,ALL);});log('Наград в каталоге: '+ALL.length);}
-    var words=norm(document.getElementById('q').value).split(/\s+/).filter(Boolean);
-    var hits=ALL.filter(function(a){var s=norm(a.title+' '+a.ctx+' '+a.path);return words.every(function(w){return s.indexOf(w)>=0;});});
-    var box=document.getElementById('results');box.innerHTML='';
-    hits.slice(0,80).forEach(function(a){
-      var d=document.createElement('div');d.className='card';
-      d.innerHTML='<label><input type="checkbox" data-p="'+esc(a.path)+'"'+(SEL[a.path]?' checked':'')+'> <b>'+esc(a.title)+'</b><br><small>'+esc(a.ctx)+' · '+a.path+'/</small></label>';
-      d.querySelector('input').onchange=function(){if(this.checked)SEL[a.path]=a;else delete SEL[a.path];renderChosen();};
-      box.appendChild(d);
-    });
-    log('Найдено: '+hits.length);
-    renderChosen();
+    var t=token();await loadCatalog(t);
+    var groups={};
+    ALL.forEach(function(a){var k=normNoYear(a.title);(groups[k]=groups[k]||[]).push(a);});
+    var box=document.getElementById('dups');box.innerHTML='';var n=0;
+    for(var k in groups){
+      var g=groups[k];if(g.length<2)continue;n++;
+      var paths={};g.forEach(function(a){paths[a.path]=1;});
+      var samePath=Object.keys(paths).length===1;
+      var d=document.createElement('div');d.className='pair';
+      var h='<b>'+esc(g[0].title)+'</b> — записей: '+g.length;
+      if(samePath)h+='<div class="hint">Один и тот же путь — это дубль ЗАПИСИ в каталоге, папка одна. Слияние уберёт лишнюю запись, файлы не тронутся.</div>';
+      var gid='g'+n;
+      g.forEach(function(a,i){
+        h+='<label><input type="radio" name="'+gid+'" value="'+i+'"> ОСТАВИТЬ: '+esc(a.title)+'<br><small>'+esc(a.ctx)+' · '+a.path+'/</small></label>';
+      });
+      h+='<button onclick="dupMerge(\''+gid+'\')">Слить (остальное удалить)</button>';
+      d.innerHTML=h;box.appendChild(d);
+      d.querySelector('button').onclick=(function(gg,gn){return function(){dupMerge(gg,gn);};})(g,gid);
+    }
+    log('Дублей: '+n+'. Кружок = что ОСТАВИТЬ. Разные награды с похожим названием не сливай — смотри пути.');
   }catch(e){log('ОШИБКА: '+e.message);}
 }
-function renderChosen(){
-  var box=document.getElementById('chosen');var keys=Object.keys(SEL);
-  if(keys.length<2){box.innerHTML=keys.length?'<div class="sel">Отмечено: 1. Отметь ещё хотя бы одну награду для слияния.</div>':'';return;}
-  var h='<div class="sel"><b>Выбрано: '+keys.length+'. Кружок = какую ОСТАВИТЬ:</b>';
-  keys.forEach(function(p){
-    h+='<label><input type="radio" name="keep" value="'+esc(p)+'"> '+esc(SEL[p].title)+'<br><small style="color:#888">'+p+'/</small></label>';
-  });
-  h+='<button onclick="merge()">Слить принудительно (остальное удалить)</button></div>';
-  box.innerHTML=h;
+async function dupMerge(group,gid){
+  var el=document.querySelector('input[name='+gid+']:checked');
+  if(!el){log('Выбери кружком, какую оставить.');return;}
+  var keep=group[+el.value];
+  for(var i=0;i<group.length;i++){
+    if(i===+el.value)continue;
+    await mergePair(keep,group[i]);
+  }
+  document.getElementById('dups').innerHTML='';
 }
 function removeAward(data,path){
   var done=false;
@@ -90,22 +150,21 @@ function removeAward(data,path){
   data.forEach(walk);
   return done;
 }
-async function merge(){
-  var keepEl=document.querySelector('input[name=keep]:checked');
-  if(!keepEl){log('Сначала выбери кружком, какую награду ОСТАВИТЬ.');return;}
-  var keepPath=keepEl.value;
-  var srcs=Object.keys(SEL).filter(function(p){return p!==keepPath;});
-  if(!srcs.length){log('Нечего сливать.');return;}
-  if(!confirm('ОСТАВИТЬ: '+keepPath+'\nУДАЛИТЬ (перенеся лоты и фото): '+srcs.join(', ')+'\n\nПродолжить?'))return;
+async function mergePair(keep,src){
+  if(BUSY){log('Подожди, идёт другое слияние.');return;}
+  var keepPath=keep.path,sp=src.path;
+  var samePath=keepPath===sp;
+  if(!confirm((samePath?'Дубль ЗАПИСИ (папка одна): ':'ОСТАВИТЬ: ')+keepPath+(samePath?'':'\nУДАЛИТЬ (перенеся лоты и фото): '+sp)+'\n\nПродолжить?'))return;
+  BUSY=true;
   try{
     var t=token();
     var cf=await ghGetOrNull('catalog.js',t);var ex=extract(cf.text);var data=ex.obj;
-    var keepFiles=await listDir(keepPath,t);
-    var maxLot=0;
-    keepFiles.forEach(function(f){var m=f.name.match(/^lot-(\d+)\.html$/);if(m)maxLot=Math.max(maxLot,+m[1]);});
-    var movedLots=[];
-    for(var si=0;si<srcs.length;si++){
-      var sp=srcs[si];log('=== переношу: '+sp+' → '+keepPath+' ===');
+    if(!samePath){
+      log('=== '+sp+' → '+keepPath+' ===');
+      var keepFiles=await listDir(keepPath,t);
+      var maxLot=0;
+      keepFiles.forEach(function(f){var m=f.name.match(/^lot-(\d+)\.html$/);if(m)maxLot=Math.max(maxLot,+m[1]);});
+      var movedLots=[];
       var files=await listDir(sp,t);
       for(var fi=0;fi<files.length;fi++){
         var f=files[fi];
@@ -137,28 +196,34 @@ async function merge(){
         await del(sp+'/'+files[di].name,files[di].sha,'Слияние: удалено '+sp+'/'+files[di].name,t);
       }
       log('папка очищена: '+sp);
-      if(removeAward(data,sp))log('запись каталога удалена: '+sp);
-      else log('⚠ записи в каталоге не было: '+sp);
-    }
-    if(movedLots.length){
-      var idx=await ghGetOrNull(keepPath+'/index.html',t);
-      if(idx){
-        var adoc=new DOMParser().parseFromString(idx.text,'text/html');
-        var gal=adoc.getElementById('gallery');
-        if(!gal){gal=adoc.createElement('div');gal.className='gallery';gal.id='gallery';var h2s=[].slice.call(adoc.querySelectorAll('h2'));var gh=h2s.filter(function(h){return /галере/i.test(h.textContent);})[0];if(gh)gh.parentNode.insertBefore(gal,gh.nextSibling);else adoc.querySelector('main').appendChild(gal);}
-        movedLots.forEach(function(n){var a=adoc.createElement('a');a.setAttribute('href','lot-'+n+'.html');a.textContent='Лот '+n;gal.appendChild(a);});
-        var dt2=adoc.doctype;var html2=(dt2?'<!DOCTYPE '+dt2.name+'>\n':'')+adoc.documentElement.outerHTML;
-        await put(keepPath+'/index.html',enc(html2),idx.sha,'Слияние: галерея +'+movedLots.length,t);
-        log('галерея обновлена: +'+movedLots.length+' лотов');
+      if(movedLots.length){
+        var idx=await ghGetOrNull(keepPath+'/index.html',t);
+        if(idx){
+          var adoc=new DOMParser().parseFromString(idx.text,'text/html');
+          var gal=adoc.getElementById('gallery');
+          if(!gal){gal=adoc.createElement('div');gal.className='gallery';gal.id='gallery';var h2s=[].slice.call(adoc.querySelectorAll('h2'));var gh=h2s.filter(function(h){return /галере/i.test(h.textContent);})[0];if(gh)gh.parentNode.insertBefore(gal,gh.nextSibling);else adoc.querySelector('main').appendChild(gal);}
+          movedLots.forEach(function(n){var a=adoc.createElement('a');a.setAttribute('href','lot-'+n+'.html');a.textContent='Лот '+n;gal.appendChild(a);});
+          var dt2=adoc.doctype;var html2=(dt2?'<!DOCTYPE '+dt2.name+'>\n':'')+adoc.documentElement.outerHTML;
+          await put(keepPath+'/index.html',enc(html2),idx.sha,'Слияние: галерея +'+movedLots.length,t);
+          log('галерея обновлена: +'+movedLots.length+' лотов');
+        }
       }
     }
+    var removed=removeAward(data,sp);
+    var have=data.some(function(c){var f=false;(function w(n){if(n.path+'/'+''&&n.awards)n.awards.forEach(function(a){if(n.path+'/'+a.slug===keepPath)f=true;});(n.entries||[]).forEach(w);})(c);return f;});
+    if(!have){
+      var kp=keepPath.split('/');var kslug=kp.pop();var kparent=kp.join('/');
+      (function add(nodes){nodes.forEach(function(n){if(n.path===kparent){n.awards=n.awards||[];n.awards.push({title:keep.title,slug:kslug});log('запись оставлена: '+keepPath);}else if(n.entries)add(n.entries);});})(data);
+    }
+    log(removed?'запись удалена: '+sp:'⚠ записи не было: '+sp);
     var nt=cf.text.slice(0,ex.start)+JSON.stringify(data,null,2)+cf.text.slice(ex.end+1);
-    await put('catalog.js',enc(nt),cf.sha,'Слияние наград: '+keepPath,t);
-    log('КАТАЛОГ СОХРАНЁН ✅ ГОТОВО. Проверь через 1–3 мин.');
-    SEL={};ALL=[];document.getElementById('results').innerHTML='';document.getElementById('chosen').innerHTML='';
-  }catch(e){log('ОШИБКА: '+e.message+' — можно повторить, перенесённое не задвоится (лоты получат новые номера только у неперенесённых; при сомнении пришли лог).');}
+    await put('catalog.js',enc(nt),cf.sha,'Слияние: '+keepPath,t);
+    log('КАТАЛОГ СОХРАНЁН ✅');
+    ALL=[];
+  }catch(e){log('ОШИБКА: '+e.message+' — пришли мне лог перед повтором.');}
+  BUSY=false;
 }
 </script>
 </body>
 </html>
-
+ 
