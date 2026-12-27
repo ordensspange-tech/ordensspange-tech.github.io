@@ -54,6 +54,26 @@ const catalog = [
           {
             "title": "Орден Елизаветы Терезии",
             "slug": "order-of-elizabeth-theresia"
+          },
+          {
+            "title": "Медаль «За храбрость» (Австро-Венгрия)",
+            "slug": "medal-for-bravery-austria-hungary"
+          },
+          {
+            "title": "Армейский крест 1813/14 гг. («Пушечный крест»)",
+            "slug": "army-cross-1813-14-cannon-cross"
+          },
+          {
+            "title": "Крест «За военные заслуги» (Австро-Венгрия)",
+            "slug": "military-merit-cross-austria-hungary"
+          },
+          {
+            "title": "Медаль «За военные заслуги» («Signum Laudis»)",
+            "slug": "military-merit-medal-signum-laudis"
+          },
+          {
+            "title": "Военная медаль 1873 года",
+            "slug": "war-medal-1873-austria-hungary"
           }
         ]
       },
