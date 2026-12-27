@@ -74,6 +74,26 @@ const catalog = [
           {
             "title": "Военная медаль 1873 года",
             "slug": "war-medal-1873-austria-hungary"
+          },
+          {
+            "title": "Памятная медаль за кампанию в Шлезвиг-Гольштейне 1864 года",
+            "slug": "commemorative-medal-for-the-1864-campaign"
+          },
+          {
+            "title": "Памятная медаль за оборону Тироля в 1848 и 1866 гг.",
+            "slug": "commemorative-medal-tyrolean-defense-1848-1866"
+          },
+          {
+            "title": "Войсковой крест Карла",
+            "slug": "karl-troop-cross"
+          },
+          {
+            "title": "Медаль «За ранение» (Австро-Венгрия)",
+            "slug": "wound-medal-austria-hungary"
+          },
+          {
+            "title": "Почётный знак «За заслуги перед Красным Крестом»",
+            "slug": "decoration-of-honor-for-services-to-the-red-cross"
           }
         ]
       },
