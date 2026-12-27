@@ -1098,6 +1098,46 @@ const catalog = [
                 "slug": "fire-brigade-honor-badge-free-state-of-brunswick"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Маркграфство и Курфюршество Баден",
+            "path": "europe/germany/margraviate-of-baden",
+            "flag": "margraviate-of-baden",
+            "awards": [
+              {
+                "title": "Орден Синей ленты",
+                "slug": "order-of-the-blue-ribbon-baden"
+              },
+              {
+                "title": "Династический орден Верности (ранний тип 1715–1803 гг.)",
+                "slug": "house-order-of-fidelity-margraviate"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Великое герцогство Баден",
+            "path": "europe/germany/grand-duchy-of-baden",
+            "flag": "grand-duchy-of-baden",
+            "awards": [
+              {
+                "title": "Династический орден Верности",
+                "slug": "house-order-of-fidelity"
+              },
+              {
+                "title": "Военный орден Карла Фридриха",
+                "slug": "military-karl-friedrich-merit-order"
+              },
+              {
+                "title": "Орден Церингенского льва",
+                "slug": "order-of-the-zahringer-lion"
+              },
+              {
+                "title": "Орден Бертольда Первого",
+                "slug": "order-of-berthold-the-first"
+              }
+            ]
           }
         ],
         "awards": [
