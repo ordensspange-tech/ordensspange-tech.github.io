@@ -14,7 +14,28 @@ const catalog = [
         "title": "Австро-Венгрия",
         "path": "europe/austria-hungary",
         "flag": "austria-hungary",
-        "awards": []
+        "awards": [
+          {
+            "title": "Орден Золотого руна",
+            "slug": "order-of-the-golden-fleece"
+          },
+          {
+            "title": "Военный орден Марии Терезии",
+            "slug": "military-order-of-maria-theresia"
+          },
+          {
+            "title": "Королевский венгерский орден Святого Стефана",
+            "slug": "royal-hungarian-order-of-saint-stephen"
+          },
+          {
+            "title": "Орден Звёздного креста",
+            "slug": "order-of-the-starry-cross"
+          },
+          {
+            "title": "Орден Елизаветы",
+            "slug": "order-of-elizabeth-austria-hungary"
+          }
+        ]
       },
       {
         "type": "country",
