@@ -1136,6 +1136,26 @@ const catalog = [
               {
                 "title": "Орден Бертольда Первого",
                 "slug": "order-of-berthold-the-first"
+              },
+              {
+                "title": "Памятная медаль за кампании 1805–1815 гг. (Баден)",
+                "slug": "field-service-decoration-baden"
+              },
+              {
+                "title": "Памятная медаль за 1849 год (Баден)",
+                "slug": "commemorative-medal-for-1849-baden"
+              },
+              {
+                "title": "Памятный крест за кампанию 1870/71 гг. (Баден)",
+                "slug": "commemorative-cross-for-the-1870-71-campaign-baden"
+              },
+              {
+                "title": "Крест «За военные заслуги» (Баден)",
+                "slug": "war-merit-cross-baden"
+              },
+              {
+                "title": "Медаль Баденской службы сбора и помощи 1918 года",
+                "slug": "medal-of-the-baden-collection-and-relief-service-1918"
               }
             ]
           }
