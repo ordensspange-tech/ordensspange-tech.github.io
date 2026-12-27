@@ -1574,12 +1574,7 @@ const catalog = [
             "title": "Республика Дагомея (1960–1975)",
             "path": "europe/benin/republic-of-dahomey",
             "flag": "republic-of-dahomey",
-            "awards": [
-              {
-                "title": "Орден Сельскохозяйственных заслуг (Республика Дагомея)",
-                "slug": "order-of-agricultural-merit-dahomey"
-              }
-            ]
+            "awards": []
           }
         ]
       }
