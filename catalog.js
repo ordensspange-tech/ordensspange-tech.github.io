@@ -1576,10 +1576,6 @@ const catalog = [
             "flag": "republic-of-dahomey",
             "awards": [
               {
-                "title": "Орден Заслуг Дагомеи",
-                "slug": "order-of-merit-of-dahomey"
-              },
-              {
                 "title": "Орден Сельскохозяйственных заслуг (Республика Дагомея)",
                 "slug": "order-of-agricultural-merit-dahomey"
               }
