@@ -1196,6 +1196,38 @@ const catalog = [
               {
                 "title": "Почётный знак за службу в добровольной пожарной охране (Великое герцогство Баден)",
                 "slug": "fire-brigade-honor-badge-grand-duchy-of-baden"
+              },
+              {
+                "title": "Почётный знак для повивальных бабок (Баден)",
+                "slug": "honor-badge-for-midwives-baden"
+              },
+              {
+                "title": "Кресты за выслугу для офицеров и чиновников (Баден)",
+                "slug": "service-award-crosses-for-officers-baden"
+              },
+              {
+                "title": "Знаки за выслугу для унтер-офицеров и нижних чинов (Баден)",
+                "slug": "service-awards-for-ncos-and-men-baden"
+              },
+              {
+                "title": "Знаки за выслугу в ландвере (Баден)",
+                "slug": "landwehr-service-awards-baden"
+              },
+              {
+                "title": "Памятная медаль для союзов в составе Баденского военного ветеранского союза",
+                "slug": "commemorative-medal-for-associations-in-the-baden-military-veterans-union"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Республика Баден",
+            "path": "europe/germany/republic-of-baden",
+            "flag": "republic-of-baden",
+            "awards": [
+              {
+                "title": "Государственная медаль Республики Баден",
+                "slug": "state-medal-of-the-republic-of-baden"
               }
             ]
           }
