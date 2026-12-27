@@ -1584,12 +1584,7 @@ const catalog = [
             "title": "Королевство Порто-Ново и Французская Дагомея (1889–1960)",
             "path": "europe/benin/french-dahomey",
             "flag": "french-dahomey",
-            "awards": [
-              {
-                "title": "Орден Чёрной звезды (Орден Чёрной звезды Бенина)",
-                "slug": "order-of-the-black-star-benin"
-              }
-            ]
+            "awards": []
           },
           {
             "type": "state",
