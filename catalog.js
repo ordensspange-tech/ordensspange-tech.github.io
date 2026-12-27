@@ -1698,6 +1698,34 @@ const catalog = [
               {
                 "title": "Орден Социальных заслуг (Республика Дагомея)",
                 "slug": "order-of-social-merit-dahomey"
+              },
+              {
+                "title": "Медаль Почёта (Республика Дагомея)",
+                "slug": "medal-of-honor-dahomey"
+              },
+              {
+                "title": "Медаль Военных заслуг (Республика Дагомея)",
+                "slug": "medal-of-military-merit-dahomey"
+              },
+              {
+                "title": "Медаль Почёта полиции (Республика Дагомея)",
+                "slug": "police-medal-of-honor-dahomey"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Народная Республика Бенин и Республика Бенин (с 1975)",
+            "path": "africa/benin/benin-modern",
+            "flag": "benin-modern",
+            "awards": [
+              {
+                "title": "Национальный орден Бенина",
+                "slug": "national-order-of-benin"
+              },
+              {
+                "title": "Орден Заслуг Бенина",
+                "slug": "order-of-merit-of-benin"
               }
             ]
           }
