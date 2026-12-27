@@ -1746,6 +1746,34 @@ const catalog = [
               {
                 "title": "Медаль «Друзьям революции» (Бенин)",
                 "slug": "medal-for-friends-of-the-revolution-benin"
+              },
+              {
+                "title": "Медаль «Ветеранам революции» (Бенин)",
+                "slug": "medal-of-veterans-of-the-revolution-benin"
+              },
+              {
+                "title": "Медаль Национальной народной армии (Бенин)",
+                "slug": "medal-of-the-peoples-national-army-benin"
+              },
+              {
+                "title": "Медаль «Мученикам национально-освободительной войны» (Бенин)",
+                "slug": "medal-of-martyrs-of-the-war-of-national-liberation-benin"
+              },
+              {
+                "title": "Медаль «За ранение» (Бенин)",
+                "slug": "medal-for-the-wounded-benin"
+              },
+              {
+                "title": "Медаль «Тяжело раненным на войне» (Бенин)",
+                "slug": "medal-for-the-gravely-wounded-of-war-benin"
+              },
+              {
+                "title": "Медаль Почёта полиции (Бенин)",
+                "slug": "police-medal-of-honor-benin"
+              },
+              {
+                "title": "Медаль Военных заслуг (Бенин)",
+                "slug": "medal-of-military-merit-benin"
               }
             ]
           }
