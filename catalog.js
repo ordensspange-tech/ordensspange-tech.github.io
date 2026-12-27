@@ -1657,6 +1657,51 @@ const catalog = [
             "slug": "st-george-military-medal-of-merit"
           }
         ]
+      },
+      {
+        "type": "country",
+        "title": "Бенин",
+        "path": "africa/benin",
+        "flag": "benin",
+        "awards": [],
+        "entries": [
+          {
+            "type": "state",
+            "title": "Королевство Порто-Ново и Французская Дагомея (1889–1960)",
+            "path": "africa/benin/french-dahomey",
+            "flag": "french-dahomey",
+            "awards": [
+              {
+                "title": "Орден Чёрной звезды (Орден Чёрной звезды Бенина)",
+                "slug": "order-of-the-black-star-benin"
+              }
+            ]
+          },
+          {
+            "type": "state",
+            "title": "Республика Дагомея (1960–1975)",
+            "path": "africa/benin/republic-of-dahomey",
+            "flag": "republic-of-dahomey",
+            "awards": [
+              {
+                "title": "Национальный орден Дагомеи",
+                "slug": "national-order-of-dahomey"
+              },
+              {
+                "title": "Орден Заслуг Дагомеи",
+                "slug": "order-of-merit-of-dahomey"
+              },
+              {
+                "title": "Орден Сельскохозяйственных заслуг (Республика Дагомея)",
+                "slug": "order-of-agricultural-merit-dahomey"
+              },
+              {
+                "title": "Орден Социальных заслуг (Республика Дагомея)",
+                "slug": "order-of-social-merit-dahomey"
+              }
+            ]
+          }
+        ]
       }
     ]
   },
