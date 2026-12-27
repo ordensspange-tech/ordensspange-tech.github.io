@@ -316,12 +316,7 @@ const catalog = [
             "title": "Баден",
             "path": "europe/germany/baden",
             "flag": "baden",
-            "awards": [
-              {
-                "title": "Орден Церингенского льва",
-                "slug": "order-of-the-zahringer-lion"
-              }
-            ]
+            "awards": []
           },
           {
             "type": "state",
