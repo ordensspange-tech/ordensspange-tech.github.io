@@ -1176,6 +1176,26 @@ const catalog = [
               {
                 "title": "Юбилейная медаль 1902 года (Баден)",
                 "slug": "jubilee-medal-of-1902-baden"
+              },
+              {
+                "title": "Памятная медаль 1906 года (Баден)",
+                "slug": "commemorative-medal-for-1906-baden"
+              },
+              {
+                "title": "Медаль в честь свадьбы принца Макса Баденского 1900 года",
+                "slug": "medal-wedding-prince-max-of-baden-1900"
+              },
+              {
+                "title": "Медаль в честь 100-летия Баденского лейб-гренадерского полка № 109 (1903)",
+                "slug": "jubilee-medal-100th-anniversary-leib-grenadier-regiment-109-1903"
+              },
+              {
+                "title": "Почётный знак за верность в труде (Баден)",
+                "slug": "honor-badge-for-loyalty-in-work-baden"
+              },
+              {
+                "title": "Почётный знак за службу в добровольной пожарной охране (Великое герцогство Баден)",
+                "slug": "fire-brigade-honor-badge-grand-duchy-of-baden"
               }
             ]
           }
