@@ -1582,10 +1582,6 @@ const catalog = [
               {
                 "title": "Орден Сельскохозяйственных заслуг (Республика Дагомея)",
                 "slug": "order-of-agricultural-merit-dahomey"
-              },
-              {
-                "title": "Орден Социальных заслуг (Республика Дагомея)",
-                "slug": "order-of-social-merit-dahomey"
               }
             ]
           }
