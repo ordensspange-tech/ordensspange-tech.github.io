@@ -306,10 +306,6 @@ const catalog = [
                 "slug": "service-awards-1914"
               },
               {
-                "title": "Памятный знак пожарной охраны (Свободное государство Ангальт)",
-                "slug": "fire-brigade-commemorative-badge-free-state-anhalt"
-              },
-              {
                 "title": "Памятный знак трудовой повинности (Свободное государство Ангальт)",
                 "slug": "labor-service-commemorative-badge-free-state-anhalt"
               },
