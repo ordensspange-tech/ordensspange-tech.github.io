@@ -94,6 +94,26 @@ const catalog = [
           {
             "title": "Почётный знак «За заслуги перед Красным Крестом»",
             "slug": "decoration-of-honor-for-services-to-the-red-cross"
+          },
+          {
+            "title": "Крест «За духовные заслуги» (Духовный крест заслуг)",
+            "slug": "ecclesiastical-merit-cross-austria-hungary"
+          },
+          {
+            "title": "Австро-венгерский почётный знак «За искусство и науку»",
+            "slug": "austro-hungarian-decoration-for-art-and-science"
+          },
+          {
+            "title": "Крест «За гражданские заслуги»",
+            "slug": "civil-merit-cross-austria-hungary"
+          },
+          {
+            "title": "Медаль «За гражданские заслуги» («Signum Memoriae» / «Pro Meritis»)",
+            "slug": "civil-merit-medal-austria-hungary"
+          },
+          {
+            "title": "Военный крест «За гражданские заслуги»",
+            "slug": "war-cross-for-civil-merits-austria-hungary"
           }
         ]
       },
