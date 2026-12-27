@@ -1726,6 +1726,26 @@ const catalog = [
               {
                 "title": "Орден Заслуг Бенина",
                 "slug": "order-of-merit-of-benin"
+              },
+              {
+                "title": "Орден Сельскохозяйственных заслуг (Бенин)",
+                "slug": "order-of-agricultural-merit-benin"
+              },
+              {
+                "title": "Орден Социальных заслуг (Бенин)",
+                "slug": "order-of-social-merit-benin"
+              },
+              {
+                "title": "Медаль Сопротивления (Бенин)",
+                "slug": "medal-of-the-resistance-benin"
+              },
+              {
+                "title": "Медаль Армии освобождения (Бенин)",
+                "slug": "medal-of-the-liberation-army-benin"
+              },
+              {
+                "title": "Медаль «Друзьям революции» (Бенин)",
+                "slug": "medal-for-friends-of-the-revolution-benin"
               }
             ]
           }
