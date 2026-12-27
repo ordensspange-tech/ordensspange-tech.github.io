@@ -306,10 +306,6 @@ const catalog = [
                 "slug": "service-awards-1914"
               },
               {
-                "title": "Государственная медаль Свободного государства Ангальт",
-                "slug": "state-medal-free-state-anhalt"
-              },
-              {
                 "title": "Почётные знаки торгово-промышленной и ремесленной палат Ангальта",
                 "slug": "badges-of-honor-of-the-chambers-of-commerce-and-crafts-anhalt"
               }
