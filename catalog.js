@@ -1152,12 +1152,7 @@ const catalog = [
         "title": "Австрия",
         "path": "europe/austria",
         "flag": "austria",
-        "awards": [
-          {
-            "title": "Орден Елизаветы",
-            "slug": "order-of-elizabeth"
-          }
-        ]
+        "awards": []
       },
       {
         "type": "country",
