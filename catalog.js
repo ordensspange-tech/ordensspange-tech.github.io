@@ -306,10 +306,6 @@ const catalog = [
                 "slug": "service-awards-1914"
               },
               {
-                "title": "Спасательная медаль на ленте (Свободное государство Ангальт)",
-                "slug": "lifesaving-medal-on-ribbon-free-state-anhalt"
-              },
-              {
                 "title": "Памятный знак пожарной охраны (Свободное государство Ангальт)",
                 "slug": "fire-brigade-commemorative-badge-free-state-anhalt"
               },
