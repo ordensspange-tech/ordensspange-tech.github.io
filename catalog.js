@@ -1156,6 +1156,26 @@ const catalog = [
               {
                 "title": "Медаль Баденской службы сбора и помощи 1918 года",
                 "slug": "medal-of-the-baden-collection-and-relief-service-1918"
+              },
+              {
+                "title": "Медаль «За гражданские заслуги» / Медаль Заслуг (Баден)",
+                "slug": "civil-merit-medal-baden"
+              },
+              {
+                "title": "Медаль «За спасение жизни» (Великое герцогство Баден)",
+                "slug": "lifesaving-medal-baden"
+              },
+              {
+                "title": "Медаль «За искусство и науку» (Баден)",
+                "slug": "medal-for-arts-and-science-baden"
+              },
+              {
+                "title": "Почётный знак «За добровольный уход за больными» (Баден)",
+                "slug": "honor-badge-for-voluntary-nursing-baden"
+              },
+              {
+                "title": "Юбилейная медаль 1902 года (Баден)",
+                "slug": "jubilee-medal-of-1902-baden"
               }
             ]
           }
