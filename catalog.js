@@ -134,6 +134,30 @@ const catalog = [
           {
             "title": "Памятный крест 1912–1913 гг. («Мобилизационный крест»)",
             "slug": "commemorative-cross-1912-1913-mobilization-cross"
+          },
+          {
+            "title": "Боснийско-герцеговинская памятная медаль",
+            "slug": "bosnian-herzegovinian-commemorative-medal"
+          },
+          {
+            "title": "Морская памятная медаль 1892–1893 гг.",
+            "slug": "naval-voyage-commemorative-medal-1892-1893"
+          },
+          {
+            "title": "Елизаветинская медаль",
+            "slug": "elizabeth-medal-austria-hungary"
+          },
+          {
+            "title": "Почётный знак «За 25-летнюю службу в пожарной охране и спасательных службах»",
+            "slug": "honor-badge-for-25-years-fire-and-rescue-service"
+          },
+          {
+            "title": "Знак «За военную службу» для офицеров",
+            "slug": "military-service-badge-for-officers-austria-hungary"
+          },
+          {
+            "title": "Знак «За военную службу» для нижних чинов",
+            "slug": "military-service-badge-for-men-austria-hungary"
           }
         ]
       },
