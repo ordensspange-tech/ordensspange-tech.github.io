@@ -39,7 +39,7 @@ a{color:#8b1a1a}
 <button id="save" style="display:none" onclick="save()">Сохранить</button>
 <button id="gsave" style="display:none" onclick="saveGallery()">Сохранить порядок</button>
 <input id="ph" type="file" accept="image/*" multiple style="display:none">
-<div id="log">studio v1.5. Новое: «Галерея — порядок» (стрелки и разделы), «📷📷 ряд» (фото рядом), «Заменить текст целиком».</div>
+<div id="log">studio v1.6. Новое: поле «Название» — переименование статьи или лота. Плюс всё из v1.5: порядок галереи, ряды фото, замена текста целиком.</div>
 <div class="links">Другие инструменты: <a href="publisher2.html">Publisher</a> · <a href="merge2.html">Слияние</a> · <a href="diagnostics.html">Диагностика</a> · <a href="index.html">Сайт</a></div>
 <script>
 window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
@@ -152,7 +152,8 @@ async function openFile(a,name){
       if(el.tagName==='H2'||el.tagName==='UL'||el.tagName==='OL'){ITEMS.push({t:'rich',tag:el.tagName,html:el.innerHTML,text:el.textContent});return;}
       ITEMS.push({t:'fix',html:el.outerHTML});
     });
-    CUR={path:a.path,name:name,sha:f.sha,text:f.text,title:a.title};
+    var h1=doc.querySelector('h1');
+    CUR={path:a.path,name:name,sha:f.sha,text:f.text,title:a.title,newTitle:h1?h1.textContent.trim():a.title};
     render();
     log('Открыт: '+a.path+'/'+name+' — блоков: '+ITEMS.length+'. Читаю фото…');
     var need=[];
@@ -190,6 +191,7 @@ function applyFull(){
 }
 function render(){
   var box=document.getElementById('editor');var h='<h2 style="font-size:17px">'+esc(CUR.title)+' — '+(CUR.name==='index.html'?'статья':CUR.name)+'</h2>';
+  h+='<b style="font-size:13px">Название (заголовок страницы):</b><input type="text" id="ttl" value="'+esc(CUR.newTitle)+'" oninput="CUR.newTitle=this.value">';
   h+='<button class="mini" style="margin:0 0 8px 0" onclick="toggleFull()">📝 Заменить текст целиком</button>';
   h+='<div id="ftbox" style="display:none"><textarea id="ft" placeholder="Вставь сюда весь новый текст. Абзацы разделяй пустой строкой. Фотографии останутся на своих местах." style="min-height:200px"></textarea><button class="mini" style="margin:4px 0" onclick="applyFull()">Применить (заменит только текст)</button></div>';
   for(var i=0;i<=ITEMS.length;i++){
@@ -272,6 +274,12 @@ async function save(){
       }
       anchor?main.insertBefore(node,anchor):main.appendChild(node);
     });
+    var nt=(CUR.newTitle||'').trim();
+    if(nt){
+      var h1=doc.querySelector('h1');
+      if(h1&&h1.textContent.trim()!==nt){h1.textContent=nt;log('заголовок изменён: '+nt);}
+      doc.title=nt+' | Sammler Awards';
+    }
     fixCols(doc);
     var dt=doc.doctype;var html=(dt?'<!DOCTYPE '+dt.name+'>\n':'')+doc.documentElement.outerHTML;
     await put(CUR.path+'/'+CUR.name,enc(html),CUR.sha,'Правка: '+CUR.path+'/'+CUR.name,t);
@@ -294,10 +302,9 @@ async function openGallery(a){
     if(!gal){log('В статье нет галереи.');return;}
     GCUR={path:a.path,sha:f.sha,text:f.text,title:a.title};
     GITEMS=[];
-    var have={};
     [].slice.call(gal.children).forEach(function(el){
       if(el.tagName==='A'&&/^lot-\d+\.html$/.test(el.getAttribute('href'))){
-        var href=el.getAttribute('href');have[href]=1;
+        var href=el.getAttribute('href');
         var im=el.querySelector('img');
         GITEMS.push({t:'lot',href:href,label:href,thumb:im?im.getAttribute('src'):null});
       }else if(el.classList&&el.classList.contains('gsec')){
