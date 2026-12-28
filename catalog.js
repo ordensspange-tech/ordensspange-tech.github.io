@@ -1225,6 +1225,18 @@ const catalog = [
                 "slug": "state-medal-of-the-republic-of-baden"
               }
             ]
+          },
+          {
+            "type": "state",
+            "title": "Великое герцогство Баден",
+            "path": "europe/germany/baden-grand-duchy",
+            "flag": "baden-grand-duchy",
+            "awards": [
+              {
+                "title": "Орден Церингенского льва",
+                "slug": "order-of-the-zahringer-lion"
+              }
+            ]
           }
         ],
         "awards": [
