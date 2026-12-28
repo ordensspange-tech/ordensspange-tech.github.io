@@ -40,8 +40,8 @@ a{color:#8b1a1a}
 <div id="editor"></div>
 <button id="save" style="display:none" onclick="save()">Сохранить</button>
 <button id="gsave" style="display:none" onclick="saveGallery()">Сохранить порядок</button>
-<input id="ph" type="file" accept="image/*" multiple style="display:none">
-<div id="log">studio v1.7. Кнопки лотов теперь в порядке ГАЛЕРЕИ (как на сайте), с разделами и позициями. Плюс всё прежнее.</div>
+<input id="ph" type="file" multiple style="display:none">
+<div id="log">studio v1.8. Выбор фото теперь по ВСЕЙ памяти (обрезанные фото видны). Если выберешь не картинку — скажу, не сломаюсь.</div>
 <div class="links">Другие инструменты: <a href="publisher2.html">Publisher</a> · <a href="merge2.html">Слияние</a> · <a href="diagnostics.html">Диагностика</a> · <a href="index.html">Сайт</a></div>
 <script>
 window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
@@ -413,4 +413,3 @@ async function saveGallery(){
 </script>
 </body>
 </html>
- 
