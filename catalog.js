@@ -1227,12 +1227,7 @@ const catalog = [
             "title": "Великое герцогство Баден",
             "path": "europe/germany/baden-grand-duchy",
             "flag": "baden-grand-duchy",
-            "awards": [
-              {
-                "title": "Орден Церингенского льва",
-                "slug": "order-of-the-zahringer-lion"
-              }
-            ]
+            "awards": []
           }
         ],
         "awards": [
