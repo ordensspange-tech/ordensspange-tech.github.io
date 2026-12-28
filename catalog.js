@@ -158,10 +158,6 @@ const catalog = [
           {
             "title": "Знак «За военную службу» для нижних чинов",
             "slug": "military-service-badge-for-men-austria-hungary"
-          },
-          {
-            "title": "Орден Франца Иосифа",
-            "slug": "order-of-franz-joseph"
           }
         ]
       },
