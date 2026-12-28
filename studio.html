@@ -13,6 +13,8 @@ button.slot{font-size:12px;padding:4px 6px;background:#e8e2d4;color:#6b6152;bord
 button.mini{font-size:12px;padding:3px 8px;background:#6b6152;margin:0 0 0 6px}
 button.file{background:#4a5d43;display:block;width:100%;text-align:left;margin:6px 0}
 button.file img{height:44px;vertical-align:middle;margin-right:10px;border-radius:4px}
+button.file small{display:block;font-size:11px;color:#d8e0d5;margin-top:2px}
+.gsecbar{background:#fff8e1;border:1px solid #e0d9cc;border-radius:6px;padding:8px 10px;margin:10px 0 4px;font-weight:bold;font-size:14px}
 input[type=password],input[type=text]{width:100%;padding:10px;font-size:15px;margin:8px 0;box-sizing:border-box}
 textarea{width:100%;min-height:90px;padding:10px;font-size:14px;box-sizing:border-box;font-family:Georgia,serif;border:1px solid #ddd;border-radius:6px}
 #log{white-space:pre-wrap;margin-top:14px;font-size:13px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;word-break:break-word}
@@ -39,7 +41,7 @@ a{color:#8b1a1a}
 <button id="save" style="display:none" onclick="save()">Сохранить</button>
 <button id="gsave" style="display:none" onclick="saveGallery()">Сохранить порядок</button>
 <input id="ph" type="file" accept="image/*" multiple style="display:none">
-<div id="log">studio v1.6. Новое: поле «Название» — переименование статьи или лота. Плюс всё из v1.5: порядок галереи, ряды фото, замена текста целиком.</div>
+<div id="log">studio v1.7. Кнопки лотов теперь в порядке ГАЛЕРЕИ (как на сайте), с разделами и позициями. Плюс всё прежнее.</div>
 <div class="links">Другие инструменты: <a href="publisher2.html">Publisher</a> · <a href="merge2.html">Слияние</a> · <a href="diagnostics.html">Диагностика</a> · <a href="index.html">Сайт</a></div>
 <script>
 window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
@@ -96,29 +98,65 @@ async function openAward(a){
     document.getElementById('editor').innerHTML='';document.getElementById('save').style.display='none';document.getElementById('gsave').style.display='none';
     var fs=await listDir(a.path,t);
     var box=document.getElementById('files');box.innerHTML='<b>'+esc(a.title)+'</b>';
-    var names=fs.map(function(f){return f.name;}).filter(function(n){return n==='index.html'||/^lot-\d+\.html$/.test(n);});
-    names.sort(function(x,y){if(x==='index.html')return -1;if(y==='index.html')return 1;return(+x.match(/\d+/)[0])-(+y.match(/\d+/)[0]);});
-    for(var i=0;i<names.length;i++){
-      var n=names[i];
-      var label=n==='index.html'?'Статья':'Лот '+n.match(/\d+/)[0];
-      var thumb='';
+    var lotNames=fs.map(function(f){return f.name;}).filter(function(n){return /^lot-\d+\.html$/.test(n);});
+    lotNames.sort(function(x,y){return(+x.match(/\d+/)[0])-(+y.match(/\d+/)[0]);});
+    var INFO={};
+    for(var i=0;i<lotNames.length;i++){
+      var n=lotNames[i];
       var f=await ghGetOrNull(a.path+'/'+n,t);
+      var label='Лот '+n.match(/\d+/)[0],thumb=null;
       if(f){
         var doc=new DOMParser().parseFromString(f.text,'text/html');
         var h1=doc.querySelector('h1');
-        if(n!=='index.html'&&h1)label+=' — '+h1.textContent.trim();
-        var im=firstImg(doc);
-        if(im)thumb='<img src="'+PAGES+a.path+'/'+im+'" onerror="this.remove()">';
+        if(h1)label+=' — '+h1.textContent.trim();
+        var im=firstImg(doc);if(im)thumb=im;
       }
-      var b=document.createElement('button');b.className='file';
-      b.innerHTML=thumb+esc(label);
-      (function(nn){b.onclick=function(){openFile(a,nn);};})(n);
-      box.appendChild(b);
+      INFO[n]={label:label,thumb:thumb};
+    }
+    var articleThumb=null;
+    var af=await ghGetOrNull(a.path+'/index.html',t);
+    var galOrder=[];
+    if(af){
+      var adoc=new DOMParser().parseFromString(af.text,'text/html');
+      articleThumb=firstImg(adoc);
+      var gal=adoc.getElementById('gallery');
+      if(gal)[].slice.call(gal.children).forEach(function(el){
+        if(el.tagName==='A'&&/^lot-\d+\.html$/.test(el.getAttribute('href')))galOrder.push({t:'lot',href:el.getAttribute('href')});
+        else if(el.classList&&el.classList.contains('gsec'))galOrder.push({t:'sec',text:el.textContent});
+      });
+    }
+    var ab=document.createElement('button');ab.className='file';
+    ab.innerHTML=(articleThumb?'<img src="'+PAGES+a.path+'/'+articleThumb+'" onerror="this.remove()">':'')+'Статья';
+    ab.onclick=function(){openFile(a,'index.html');};
+    box.appendChild(ab);
+    var inOrder={};var pos=0;
+    galOrder.forEach(function(g){
+      if(g.t==='sec'){
+        var d=document.createElement('div');d.className='gsecbar';d.textContent=g.text;box.appendChild(d);
+      }else{
+        var info=INFO[g.href];if(!info)return;
+        inOrder[g.href]=1;pos++;
+        var b=document.createElement('button');b.className='file';
+        b.innerHTML=(info.thumb?'<img src="'+PAGES+a.path+'/'+info.thumb+'" onerror="this.remove()">':'')+esc(info.label)+'<small>в галерее: позиция '+pos+'</small>';
+        (function(nn){b.onclick=function(){openFile(a,nn);};})(g.href);
+        box.appendChild(b);
+      }
+    });
+    var rest=lotNames.filter(function(n){return !inOrder[n];});
+    if(rest.length){
+      var d=document.createElement('div');d.className='gsecbar';d.textContent='Не в галерее (добавятся через «порядок»):';box.appendChild(d);
+      rest.forEach(function(n){
+        var info=INFO[n];
+        var b=document.createElement('button');b.className='file';b.style.background='#8a8578';
+        b.innerHTML=(info.thumb?'<img src="'+PAGES+a.path+'/'+info.thumb+'" onerror="this.remove()">':'')+esc(info.label);
+        b.onclick=function(){openFile(a,n);};
+        box.appendChild(b);
+      });
     }
     var gb=document.createElement('button');gb.className='file';gb.style.background='#8e1f2f';gb.textContent='⇅ Галерея — порядок лотов и разделы';
     gb.onclick=function(){openGallery(a);};
     box.appendChild(gb);
-    log('Открыта награда: '+a.title+' ('+names.length+' файлов)');
+    log('Открыта награда: '+a.title+' — лоты показаны в порядке галереи, как на сайте.');
   }catch(e){log('ОШИБКА: '+e.message);}
 }
 function isSkip(el){
@@ -367,7 +405,8 @@ async function saveGallery(){
     await put(GCUR.path+'/index.html',enc(html),GCUR.sha,'Порядок галереи: '+GCUR.path,t);
     var f=await ghGetOrNull(GCUR.path+'/index.html',t);
     GCUR.sha=f.sha;GCUR.text=f.text;
-    log('ПОРЯДОК СОХРАНЁН ✅ Галерея помечена «ручной порядок» — publisher её больше не пересортирует (нужен publisher v4.4). На сайте через 1–3 мин.');
+    log('ПОРЯДОК СОХРАНЁН ✅ На сайте через 1–3 мин. Кнопки лотов теперь тоже в этом порядке.');
+    openAward({title:GCUR.title,path:GCUR.path});
   }catch(e){log('ОШИБКА: '+e.message);}
   document.getElementById('gsave').disabled=false;
 }
