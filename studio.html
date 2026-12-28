@@ -9,7 +9,7 @@ body{font-family:Georgia,serif;background:#faf7f2;color:#2b2b2b;margin:0;padding
 h1{font-size:22px}
 button{font-size:15px;background:#8e1f2f;color:#fff;border:0;border-radius:8px;padding:11px 16px;margin:6px 6px 0 0}
 button:disabled{opacity:.45}
-button.slot{font-size:12px;padding:4px 10px;background:#e8e2d4;color:#6b6152;border:1px dashed #c9bfa8;display:block;width:100%;margin:6px 0}
+button.slot{font-size:12px;padding:4px 6px;background:#e8e2d4;color:#6b6152;border:1px dashed #c9bfa8;display:inline-block;width:48%;margin:6px 1% 6px 0;box-sizing:border-box}
 button.mini{font-size:12px;padding:3px 8px;background:#6b6152;margin:0 0 0 6px}
 button.file{background:#4a5d43;display:block;width:100%;text-align:left;margin:6px 0}
 button.file img{height:44px;vertical-align:middle;margin-right:10px;border-radius:4px}
@@ -21,6 +21,9 @@ textarea{width:100%;min-height:90px;padding:10px;font-size:14px;box-sizing:borde
 .imgblock{background:#f3efe6;border:1px dashed #c9bfa8;border-radius:6px;padding:8px;margin:4px 0;font-size:13px}
 .imgblock img{max-height:180px;max-width:100%;display:block;margin-bottom:4px}
 .fixblock{color:#888;font-size:13px;background:#f5f5f5;border-radius:6px;padding:6px 10px;margin:4px 0}
+.grow{background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px 10px;margin:4px 0;font-size:14px}
+.grow img{height:40px;vertical-align:middle;margin-right:8px;border-radius:4px}
+.gsec{background:#fff8e1;border:1px solid #e0d9cc;border-radius:6px;padding:8px 10px;margin:4px 0;font-weight:bold;font-size:14px}
 a{color:#8b1a1a}
 .links{margin-top:24px;font-size:14px;border-top:1px solid #ddd;padding-top:12px}
 </style>
@@ -34,16 +37,19 @@ a{color:#8b1a1a}
 <div id="files"></div>
 <div id="editor"></div>
 <button id="save" style="display:none" onclick="save()">Сохранить</button>
+<button id="gsave" style="display:none" onclick="saveGallery()">Сохранить порядок</button>
 <input id="ph" type="file" accept="image/*" multiple style="display:none">
-<div id="log">studio v1.4. Фото видны, лоты подписаны. Серую подпись под заголовком и пустые блоки можно удалить (✕).</div>
-<div class="links">Другие инструменты: <a href="publisher2.html">Publisher</a> · <a href="diagnostics.html">Диагностика</a> · <a href="index.html">Сайт</a></div>
+<div id="log">studio v1.5. Новое: «Галерея — порядок» (стрелки и разделы), «📷📷 ряд» (фото рядом), «Заменить текст целиком».</div>
+<div class="links">Другие инструменты: <a href="publisher2.html">Publisher</a> · <a href="merge2.html">Слияние</a> · <a href="diagnostics.html">Диагностика</a> · <a href="index.html">Сайт</a></div>
 <script>
 window.onerror=function(m,s,l){log('JS-ОШИБКА: '+m+' (строка '+l+')');};
 var OWNER='ordensspange-tech',REPO='ordensspange-tech.github.io';
 var API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/';
 var PAGES='https://'+OWNER+'.github.io/';
 var PH_STYLE='max-width:100%;max-height:320px;display:block;margin:0 auto;border:1px dashed #c9bfa8;border-radius:6px;background:#f3efe6;padding:10px;box-sizing:border-box';
-var ALL=[],CUR=null,ITEMS=[],PICK=0,REPL=-1;
+var ROW_P_STYLE='display:flex;gap:8px;justify-content:center;flex-wrap:wrap';
+var ROW_IMG_STYLE='max-height:220px;max-width:32%;min-width:110px;flex:1 1 110px;object-fit:contain;border:1px dashed #c9bfa8;border-radius:6px;background:#f3efe6;padding:6px;box-sizing:border-box';
+var ALL=[],CUR=null,ITEMS=[],PICK=0,REPL=-1,ROWMODE=false,GCUR=null,GITEMS=[];
 function log(m){document.getElementById('log').textContent+=m+'\n';}
 function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function token(){var t=localStorage.getItem('saToken')||document.getElementById('tok').value.trim();if(!t)throw new Error('Нет токена');localStorage.setItem('saToken',t);return t;}
@@ -72,7 +78,7 @@ async function search(){
     var q=norm(document.getElementById('q').value.trim());
     var hits=ALL.filter(function(a){return !q||norm(a.title).indexOf(q)>=0||norm(a.ctx).indexOf(q)>=0||norm(a.path).indexOf(q)>=0;});
     var box=document.getElementById('results');box.innerHTML='';
-    document.getElementById('files').innerHTML='';document.getElementById('editor').innerHTML='';document.getElementById('save').style.display='none';CUR=null;
+    document.getElementById('files').innerHTML='';document.getElementById('editor').innerHTML='';document.getElementById('save').style.display='none';document.getElementById('gsave').style.display='none';CUR=null;GCUR=null;
     hits.slice(0,60).forEach(function(a){
       var d=document.createElement('div');d.className='card';
       d.innerHTML='<b>'+esc(a.title)+'</b><br><small>'+esc(a.ctx)+' · '+a.path+'/</small>';
@@ -87,7 +93,7 @@ async function openAward(a){
   try{
     var t=token();
     document.getElementById('results').innerHTML='';
-    document.getElementById('editor').innerHTML='';document.getElementById('save').style.display='none';
+    document.getElementById('editor').innerHTML='';document.getElementById('save').style.display='none';document.getElementById('gsave').style.display='none';
     var fs=await listDir(a.path,t);
     var box=document.getElementById('files');box.innerHTML='<b>'+esc(a.title)+'</b>';
     var names=fs.map(function(f){return f.name;}).filter(function(n){return n==='index.html'||/^lot-\d+\.html$/.test(n);});
@@ -109,6 +115,9 @@ async function openAward(a){
       (function(nn){b.onclick=function(){openFile(a,nn);};})(n);
       box.appendChild(b);
     }
+    var gb=document.createElement('button');gb.className='file';gb.style.background='#8e1f2f';gb.textContent='⇅ Галерея — порядок лотов и разделы';
+    gb.onclick=function(){openGallery(a);};
+    box.appendChild(gb);
     log('Открыта награда: '+a.title+' ('+names.length+' файлов)');
   }catch(e){log('ОШИБКА: '+e.message);}
 }
@@ -120,6 +129,7 @@ function isSkip(el){
 async function openFile(a,name){
   try{
     var t=token();
+    GCUR=null;document.getElementById('gsave').style.display='none';
     var f=await ghGetOrNull(a.path+'/'+name,t);
     if(!f){log('Файл не найден: '+name);return;}
     var doc=new DOMParser().parseFromString(f.text,'text/html');
@@ -130,8 +140,12 @@ async function openFile(a,name){
       if(isSkip(el))return;
       if(el.tagName==='IMG'){ITEMS.push({t:'img',src:el.getAttribute('src')});return;}
       if(el.tagName==='P'){
-        var im=el.querySelector('img');
-        if(im&&!el.textContent.trim()){ITEMS.push({t:'img',src:im.getAttribute('src')});return;}
+        var ims=[].slice.call(el.querySelectorAll('img'));
+        if(ims.length&&!el.textContent.trim()){
+          if(ims.length>1)ITEMS.push({t:'row',imgs:ims.map(function(im){return{src:im.getAttribute('src')};})});
+          else ITEMS.push({t:'img',src:ims[0].getAttribute('src')});
+          return;
+        }
         if(el.querySelector('a')){ITEMS.push({t:'fix',html:el.outerHTML});return;}
         ITEMS.push({t:'text',v:el.textContent});return;
       }
@@ -141,7 +155,8 @@ async function openFile(a,name){
     CUR={path:a.path,name:name,sha:f.sha,text:f.text,title:a.title};
     render();
     log('Открыт: '+a.path+'/'+name+' — блоков: '+ITEMS.length+'. Читаю фото…');
-    var need=ITEMS.filter(function(it){return it.t==='img'&&!it.b64&&!it.prev;});
+    var need=[];
+    ITEMS.forEach(function(it){if(it.t==='img'&&!it.b64&&!it.prev)need.push(it);if(it.t==='row')it.imgs.forEach(function(im){if(!im.b64&&!im.prev)need.push(im);});});
     for(var i=0;i<need.length;i++){
       var b64=await ghGetB64(CUR.path+'/'+need[i].src,t);
       if(b64)need[i].prev=b64;
@@ -155,14 +170,35 @@ function imgSrc(it){
   if(it.prev)return 'data:image/jpeg;base64,'+it.prev;
   return PAGES+CUR.path+'/'+it.src;
 }
+function toggleFull(){var b=document.getElementById('ftbox');b.style.display=b.style.display==='none'?'':'none';}
+function applyFull(){
+  var v=document.getElementById('ft').value;
+  var paras=v.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean);
+  if(!paras.length){log('Пустой текст — ничего не заменено.');return;}
+  var idxs=[];ITEMS.forEach(function(it,i){if(it.t==='text')idxs.push(i);});
+  var n=Math.min(paras.length,idxs.length);
+  for(var i=0;i<n;i++)ITEMS[idxs[i]].v=paras[i];
+  if(paras.length>idxs.length){
+    var at=idxs.length?idxs[idxs.length-1]+1:0;
+    var extra=paras.slice(idxs.length).map(function(x){return{t:'text',v:x};});
+    ITEMS.splice.apply(ITEMS,[at,0].concat(extra));
+  }else if(paras.length<idxs.length){
+    for(var j=idxs.length-1;j>=paras.length;j--)ITEMS.splice(idxs[j],1);
+  }
+  render();
+  log('Текст заменён целиком: '+paras.length+' абзацев. Фото остались на местах. Не забудь Сохранить.');
+}
 function render(){
   var box=document.getElementById('editor');var h='<h2 style="font-size:17px">'+esc(CUR.title)+' — '+(CUR.name==='index.html'?'статья':CUR.name)+'</h2>';
+  h+='<button class="mini" style="margin:0 0 8px 0" onclick="toggleFull()">📝 Заменить текст целиком</button>';
+  h+='<div id="ftbox" style="display:none"><textarea id="ft" placeholder="Вставь сюда весь новый текст. Абзацы разделяй пустой строкой. Фотографии останутся на своих местах." style="min-height:200px"></textarea><button class="mini" style="margin:4px 0" onclick="applyFull()">Применить (заменит только текст)</button></div>';
   for(var i=0;i<=ITEMS.length;i++){
-    h+='<button class="slot" onclick="pick('+i+')">📷 фото сюда</button>';
+    h+='<div><button class="slot" onclick="pick('+i+',false)">📷 фото сюда</button><button class="slot" onclick="pick('+i+',true)">📷📷 ряд фото сюда</button></div>';
     if(i===ITEMS.length)break;
     var it=ITEMS[i];
     if(it.t==='text')h+='<textarea oninput="ITEMS['+i+'].v=this.value">'+esc(it.v)+'</textarea>';
     else if(it.t==='img')h+='<div class="imgblock"><img src="'+imgSrc(it)+'" onerror="this.style.display=\'none\'">'+esc(it.src)+(it.b64?' <b style="color:#2e7d32">новое</b>':'')+'<br><button class="mini" onclick="replaceItem('+i+')">⟳ заменить</button><button class="mini" onclick="delItem('+i+')">✕ убрать</button></div>';
+    else if(it.t==='row')h+='<div class="imgblock"><div style="display:flex;gap:6px;flex-wrap:wrap">'+it.imgs.map(function(im){return '<img src="'+imgSrc(im)+'" style="max-height:120px;max-width:32%;min-width:90px;flex:1 1 90px;object-fit:contain" onerror="this.style.display=\'none\'">';}).join('')+'</div>ряд: '+it.imgs.length+' фото<button class="mini" onclick="delItem('+i+')">✕ убрать ряд</button></div>';
     else if(it.t==='rich')h+='<div class="imgblock" style="background:#fff"><b>'+esc(it.text.trim().slice(0,80))+'</b> <i style="color:#888">('+(it.cls?'подпись':it.tag==='H2'?'заголовок':'список')+')</i><br><button class="mini" onclick="delItem('+i+')">✕ удалить блок</button></div>';
     else h+='<div class="fixblock">'+esc(it.html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,120))+' <i>(не редактируется)</i></div>';
   }
@@ -170,30 +206,45 @@ function render(){
   document.getElementById('save').style.display='';
 }
 function delItem(i){ITEMS.splice(i,1);render();}
-function pick(pos){PICK=pos;REPL=-1;document.getElementById('ph').click();}
-function replaceItem(i){PICK=i;REPL=i;document.getElementById('ph').click();}
+function pick(pos,row){PICK=pos;REPL=-1;ROWMODE=!!row;document.getElementById('ph').click();}
+function replaceItem(i){PICK=i;REPL=i;ROWMODE=false;document.getElementById('ph').click();}
 document.getElementById('ph').addEventListener('change',async function(){
   var files=[].slice.call(this.files);if(!files.length)return;
   try{
     if(REPL>=0){ITEMS.splice(REPL,1);REPL=-1;}
-    for(var k=0;k<files.length;k++){
-      var b64=await readAndShrink(files[k]);
-      var name=files[k].name.replace(/\.(png|webp|jpeg)$/i,'.jpg').replace(/[^\w.\-]/g,'_');
-      if(!/\.jpe?g$/i.test(name))name+='.jpg';
-      ITEMS.splice(PICK++,0,{t:'img',src:name,b64:b64});
+    if(ROWMODE){
+      var imgs=[];
+      for(var k=0;k<files.length;k++){
+        var b64=await readAndShrink(files[k]);
+        var name=files[k].name.replace(/\.(png|webp|jpeg)$/i,'.jpg').replace(/[^\w.\-]/g,'_');
+        if(!/\.jpe?g$/i.test(name))name+='.jpg';
+        imgs.push({src:name,b64:b64});
+      }
+      ITEMS.splice(PICK,0,{t:'row',imgs:imgs});
+      render();log('Добавлен ряд из '+imgs.length+' фото (не забудь Сохранить)');
+    }else{
+      for(var k=0;k<files.length;k++){
+        var b64=await readAndShrink(files[k]);
+        var name=files[k].name.replace(/\.(png|webp|jpeg)$/i,'.jpg').replace(/[^\w.\-]/g,'_');
+        if(!/\.jpe?g$/i.test(name))name+='.jpg';
+        ITEMS.splice(PICK++,0,{t:'img',src:name,b64:b64});
+      }
+      render();log('Добавлено фото: '+files.length+' (не забудь Сохранить)');
     }
-    render();log('Добавлено фото: '+files.length+' (не забудь Сохранить)');
   }catch(e){log('ОШИБКА фото: '+e.message);}
   this.value='';
 });
+function fixCols(doc){[].slice.call(doc.querySelectorAll('style')).forEach(function(s){s.textContent=s.textContent.replace(/minmax\(140px/g,'minmax(100px');});}
 async function save(){
   if(!CUR)return;
   document.getElementById('save').disabled=true;
   try{
     var t=token();
-    for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].b64){
-      await put(CUR.path+'/'+ITEMS[i].src,ITEMS[i].b64,null,'Фото: '+CUR.path+'/'+ITEMS[i].src,t);
-      log('загружено фото: '+ITEMS[i].src);
+    var ups=[];
+    ITEMS.forEach(function(it){if(it.t==='img'&&it.b64)ups.push(it);if(it.t==='row')it.imgs.forEach(function(im){if(im.b64)ups.push(im);});});
+    for(var i=0;i<ups.length;i++){
+      await put(CUR.path+'/'+ups[i].src,ups[i].b64,null,'Фото: '+CUR.path+'/'+ups[i].src,t);
+      log('загружено фото: '+ups[i].src);
     }
     var doc=new DOMParser().parseFromString(CUR.text,'text/html');
     var main=doc.querySelector('main');
@@ -211,6 +262,9 @@ async function save(){
       }
       if(it.t==='img'){
         node=doc.createElement('p');var im=doc.createElement('img');im.setAttribute('src',it.src);im.setAttribute('style',PH_STYLE);node.appendChild(im);
+      }else if(it.t==='row'){
+        node=doc.createElement('p');node.setAttribute('style',ROW_P_STYLE);
+        it.imgs.forEach(function(x){var im=doc.createElement('img');im.setAttribute('src',x.src);im.setAttribute('style',ROW_IMG_STYLE);node.appendChild(im);});
       }else if(it.t==='rich'){
         node=doc.createElement(it.tag);node.innerHTML=it.html;if(it.cls)node.className=it.cls;
       }else{
@@ -218,15 +272,97 @@ async function save(){
       }
       anchor?main.insertBefore(node,anchor):main.appendChild(node);
     });
+    fixCols(doc);
     var dt=doc.doctype;var html=(dt?'<!DOCTYPE '+dt.name+'>\n':'')+doc.documentElement.outerHTML;
     await put(CUR.path+'/'+CUR.name,enc(html),CUR.sha,'Правка: '+CUR.path+'/'+CUR.name,t);
-    ITEMS.forEach(function(it){if(it.b64){it.prev=it.b64;delete it.b64;}});
+    ITEMS.forEach(function(it){if(it.t==='img'&&it.b64){it.prev=it.b64;delete it.b64;}if(it.t==='row')it.imgs.forEach(function(im){if(im.b64){im.prev=im.b64;delete im.b64;}});});
     var f=await ghGetOrNull(CUR.path+'/'+CUR.name,t);
     CUR.sha=f.sha;CUR.text=f.text;
     render();
     log('СОХРАНЕНО ✅ '+CUR.path+'/'+CUR.name+' — на сайте через 1–3 мин.');
   }catch(e){log('ОШИБКА: '+e.message+' — попробуй Сохранить ещё раз.');}
   document.getElementById('save').disabled=false;
+}
+async function openGallery(a){
+  try{
+    var t=token();
+    CUR=null;document.getElementById('save').style.display='none';document.getElementById('editor').innerHTML='';
+    var f=await ghGetOrNull(a.path+'/index.html',t);
+    if(!f){log('Нет статьи — галереи нет.');return;}
+    var doc=new DOMParser().parseFromString(f.text,'text/html');
+    var gal=doc.getElementById('gallery');
+    if(!gal){log('В статье нет галереи.');return;}
+    GCUR={path:a.path,sha:f.sha,text:f.text,title:a.title};
+    GITEMS=[];
+    var have={};
+    [].slice.call(gal.children).forEach(function(el){
+      if(el.tagName==='A'&&/^lot-\d+\.html$/.test(el.getAttribute('href'))){
+        var href=el.getAttribute('href');have[href]=1;
+        var im=el.querySelector('img');
+        GITEMS.push({t:'lot',href:href,label:href,thumb:im?im.getAttribute('src'):null});
+      }else if(el.classList&&el.classList.contains('gsec')){
+        GITEMS.push({t:'sec',text:el.textContent});
+      }
+    });
+    var fs=await listDir(a.path,t);
+    var lotNames=fs.map(function(x){return x.name;}).filter(function(n){return /^lot-\d+\.html$/.test(n);});
+    lotNames.sort(function(x,y){return(+x.match(/\d+/)[0])-(+y.match(/\d+/)[0]);});
+    for(var i=0;i<lotNames.length;i++){
+      var n=lotNames[i];
+      var lf=await ghGetOrNull(a.path+'/'+n,t);
+      var label=n,thumb=null;
+      if(lf){var ld=new DOMParser().parseFromString(lf.text,'text/html');var h1=ld.querySelector('h1');if(h1)label=h1.textContent.trim();var im2=ld.querySelector('main img');if(im2)thumb=im2.getAttribute('src');}
+      var ex=null;GITEMS.forEach(function(g){if(g.t==='lot'&&g.href===n)ex=g;});
+      if(ex){ex.label=label;if(!ex.thumb)ex.thumb=thumb;}
+      else{GITEMS.push({t:'lot',href:n,label:label,thumb:thumb});log('лот не был в галерее, добавлен в конец: '+n);}
+    }
+    renderGallery();
+    log('Галерея открыта: '+GITEMS.length+' элементов. Стрелки — порядок, «＋ раздел» — заголовок. Потом «Сохранить порядок».');
+  }catch(e){log('ОШИБКА: '+e.message);}
+}
+function renderGallery(){
+  var box=document.getElementById('editor');
+  var h='<h2 style="font-size:17px">'+esc(GCUR.title)+' — порядок галереи</h2>';
+  for(var i=0;i<=GITEMS.length;i++){
+    h+='<button class="slot" style="width:100%" onclick="addSec('+i+')">＋ раздел здесь</button>';
+    if(i===GITEMS.length)break;
+    var g=GITEMS[i];
+    if(g.t==='sec')h+='<div class="gsec">'+esc(g.text)+'<button class="mini" onclick="delG('+i+')">✕</button><button class="mini" onclick="moveG('+i+',-1)">↑</button><button class="mini" onclick="moveG('+i+',1)">↓</button></div>';
+    else h+='<div class="grow">'+(g.thumb?'<img src="'+PAGES+GCUR.path+'/'+g.thumb+'" onerror="this.remove()">':'')+esc(g.label)+'<br><button class="mini" onclick="moveG('+i+',-1)">↑ выше</button><button class="mini" onclick="moveG('+i+',1)">↓ ниже</button></div>';
+  }
+  box.innerHTML=h;
+  document.getElementById('gsave').style.display='';
+}
+function moveG(i,d){var j=i+d;if(j<0||j>=GITEMS.length)return;var x=GITEMS[i];GITEMS[i]=GITEMS[j];GITEMS[j]=x;renderGallery();}
+function delG(i){GITEMS.splice(i,1);renderGallery();}
+function addSec(i){var s=prompt('Название раздела (например: Рыцарские кресты)');if(s&&s.trim()){GITEMS.splice(i,0,{t:'sec',text:s.trim()});renderGallery();}}
+async function saveGallery(){
+  if(!GCUR)return;
+  document.getElementById('gsave').disabled=true;
+  try{
+    var t=token();
+    var doc=new DOMParser().parseFromString(GCUR.text,'text/html');
+    var gal=doc.getElementById('gallery');
+    gal.innerHTML='';
+    GITEMS.forEach(function(g){
+      if(g.t==='sec'){
+        var d=doc.createElement('div');d.className='gsec';d.setAttribute('style','grid-column:1/-1;font-weight:bold;font-size:15px;border-bottom:2px solid #d9d2c5;padding:6px 0 2px;margin-top:8px');d.textContent=g.text;gal.appendChild(d);
+      }else{
+        var a=doc.createElement('a');a.setAttribute('href',g.href);
+        if(g.thumb){var im=doc.createElement('img');im.setAttribute('src',g.thumb);a.appendChild(im);}
+        else a.textContent=g.label;
+        gal.appendChild(a);
+      }
+    });
+    gal.setAttribute('data-manual','1');
+    fixCols(doc);
+    var dt=doc.doctype;var html=(dt?'<!DOCTYPE '+dt.name+'>\n':'')+doc.documentElement.outerHTML;
+    await put(GCUR.path+'/index.html',enc(html),GCUR.sha,'Порядок галереи: '+GCUR.path,t);
+    var f=await ghGetOrNull(GCUR.path+'/index.html',t);
+    GCUR.sha=f.sha;GCUR.text=f.text;
+    log('ПОРЯДОК СОХРАНЁН ✅ Галерея помечена «ручной порядок» — publisher её больше не пересортирует (нужен publisher v4.4). На сайте через 1–3 мин.');
+  }catch(e){log('ОШИБКА: '+e.message);}
+  document.getElementById('gsave').disabled=false;
 }
 </script>
 </body>
