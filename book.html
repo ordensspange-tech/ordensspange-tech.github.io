@@ -10,7 +10,8 @@ body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;backgro
 #toolbar,#ptoolbar{position:sticky;top:0;z-index:50;background:#3d3427;color:#f3efe6;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #toolbar button,#ptoolbar button{font-size:14px;padding:8px 10px;border:0;border-radius:6px;background:#6b5d3f;color:#fff;cursor:pointer}
 #toolbar button:active,#ptoolbar button:active{background:#8a7a55}
-#status{font-size:12px;color:#d8cfb8;margin-left:auto;padding-right:4px}
+#status{font-size:12px;color:#d8cfb8;margin-left:auto;padding-right:4px;font-weight:bold}
+#status.bad{color:#ffb3a7}
 #ptoolbar{display:none}
 body.preview #toolbar,body.preview #edit{display:none}
 body.preview #ptoolbar{display:flex}
@@ -26,6 +27,7 @@ details.sec[open]>summary{border-bottom:1px solid #e0d8c4;border-radius:8px 8px 
 button.b{font-size:13px;padding:7px 9px;border:1px solid #c9bfa8;border-radius:6px;background:#f3efe6;cursor:pointer;margin:2px 2px 2px 0}
 button.b.danger{background:#f6e3e0;border-color:#d8a79e;color:#8a3324}
 button.b.add{background:#e6efe0;border-color:#a9c49a;color:#2f5d24}
+button.b.big{font-size:16px;padding:12px 16px;font-weight:bold;width:100%}
 .awbox,.gitem{border:1px dashed #c9bfa8;border-radius:8px;padding:8px;margin:10px 0;background:#fbf9f3}
 .gitem{background:#f7f4ec}
 .rowline{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}
@@ -36,6 +38,7 @@ button.b.add{background:#e6efe0;border-color:#a9c49a;color:#2f5d24}
 .phslot img{max-height:140px;max-width:100%;display:block;margin:0 auto 6px}
 .badge{display:inline-block;background:#6b5d3f;color:#fff;font-size:11px;border-radius:4px;padding:2px 6px;margin-left:6px}
 .hint{font-size:12.5px;color:#7a6f57;line-height:1.5;margin:6px 0}
+.warn{font-size:13px;color:#8a3324;font-weight:bold;line-height:1.5;margin:6px 0;background:#f6e3e0;border:1px solid #d8a79e;border-radius:6px;padding:8px}
 h3.edh{margin:14px 0 4px;font-size:14px;color:#6b5d3f;text-transform:uppercase;letter-spacing:1px}
 /* ===== книжные листы ===== */
 #printWrap{display:none;background:#8d8577;padding:10px 0;zoom:var(--z,1)}
@@ -95,15 +98,16 @@ table.app td{border:1px solid #c9bfa8;padding:5px;vertical-align:top;line-height
 </head>
 <body>
 <div id="toolbar">
+ <button onclick="manualSave()">💾 Запомнить</button>
+ <button onclick="downloadBook()">⬇️ Скачать книгу</button>
  <button onclick="openBook()">📂 Открыть книгу</button>
- <button onclick="downloadBook()">💾 Сохранить книгу</button>
  <button onclick="makePreview()">🖨 PDF / просмотр</button>
  <button onclick="addChapter()">➕ Земля</button>
  <span id="status"></span>
 </div>
 <div id="ptoolbar">
  <button onclick="closePreview()">✏️ Назад к редактору</button>
- <button onclick="window.print()">🖨 Печать / Сохранить как PDF</button>
+ <button onclick="saveNow();window.print()">🖨 Печать / Сохранить как PDF</button>
  <span id="status2" style="font-size:12px;color:#d8cfb8;margin-left:auto"></span>
 </div>
 <div id="edit"></div>
@@ -122,10 +126,15 @@ function FLD(label,ctrl){const d=E('div','fld');const l=E('label',null,esc(label
 function INP(val,fn,ph){const i=E('input');i.type='text';i.value=val||'';if(ph)i.placeholder=ph;i.oninput=()=>{fn(i.value);saveSoon()};return i}
 function TA(val,fn,minh){const t=E('textarea');t.value=val||'';if(minh)t.style.minHeight=minh+'px';t.oninput=()=>{fn(t.value);saveSoon()};return t}
 function swap(a,i,j){const t=a[i];a[i]=a[j];a[j]=t}
-function status(s){document.getElementById('status').textContent=s}
-let saveT=null;
-function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,600)}
-function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(B));status('сохранено ✓')}catch(e){status('⚠ хранилище полно — нажми «Сохранить книгу»')}}
+function hhmm(ts){const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function status(s,bad){const el=document.getElementById('status');el.textContent=s;el.className=bad?'bad':''}
+let dirty=false,saveT=null,warned=false;
+function saveSoon(){dirty=true;clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
+function saveNow(){try{B._saved=Date.now();localStorage.setItem(KEY,JSON.stringify(B));dirty=false;status('запомнено '+hhmm(B._saved)+' ✓')}catch(e){status('⚠ НЕ сохранено — скачай книгу!',true);if(!warned){warned=true;alert('Внимание! Браузер не даёт запомнить книгу (возможно, режим инкогнито). Работа не пропадёт, пока страница открыта, но ОБЯЗАТЕЛЬНО нажми «⬇️ Скачать книгу», чтобы сохранить файл kniga.json.')}}}
+function manualSave(){saveNow();if(!dirty)alert('Книга запомнена в браузере ✓\n\nДля надёжного бэкапа нажми «⬇️ Скачать книгу» — файл kniga.json упадёт в Загрузки.')}
+window.addEventListener('pagehide',()=>{if(dirty)saveNow()});
+window.addEventListener('beforeunload',e=>{if(dirty){saveNow();if(dirty){e.preventDefault();e.returnValue=''}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)saveNow()});
 function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const M=1400;let w=img.width,h=img.height;if(Math.max(w,h)>M){const k=M/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',0.82))};img.onerror=rej;img.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
 function pick(cb,any){const i=E('input');i.type='file';if(!any)i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const d=await shrink(f);cb(d)}catch(e){alert('Не удалось прочитать фото')}};i.click()}
 /* ================= ДАННЫЕ КНИГИ (стартовый текст v14) ================= */
@@ -269,7 +278,7 @@ CH('Саксен-Мейнинген','Герцогство',[],[
 CH('Саксония','Королевство',[],[
  AW('Крест военных заслуг','Kriegsverdienstkreuz',[['Учреждён','30 октября 1915 г.'],['Учредитель','Король Фридрих Август III'],['Даты на реверсе','1914/1916, 1914/1917, 1914/1918']],[
  'Учреждён 30 октября 1915 года королём Фридрихом Августом III за заслуги в деле обороны страны вне непосредственной линии фронта (благотворительность, санитарная служба, военная экономика).',
- 'Описание знака: позолоченный бронзовый уширенный крест, между лучами которого проходит лавровый венок. На аверсе в круглом центральном медальоне, окружённом синим эмалевым кольцом с четырьмя золотыми заклёпками, помещён коронованный вензель короля Фридриха Августа III («FA`). На реверсе в круглом медальоне расположены даты в две строки, разделённые горизонтальной чертой: «1914 / 1916» (после 1916 года выпускались также экземпляры с датами «1914 / 1917» и «1914 / 1918»). В женском варианте носился на белом банте с тремя зелёными продольными полосами.']),
+ 'Описание знака: позолоченный бронзовый уширенный крест, между лучами которого проходит лавровый венок. На аверсе в круглом центральном медальоне, окружённом синим эмалевым кольцом с четырьмя золотыми заклёпками, помещён коронованный вензель короля Фридриха Августа III («FA»). На реверсе в круглом медальоне расположены даты в две строки, разделённые горизонтальной чертой: «1914 / 1916» (после 1916 года выпускались также экземпляры с датами «1914 / 1917» и «1914 / 1918»). В женском варианте носился на белом банте с тремя зелёными продольными полосами.']),
  AW('Военный орден Святого Генриха','Militär-St.-Heinrichs-Orden',[['Учреждён','1736 г.']],[
  'Старейший военный орден Германии (1736), массово вручавшийся в 1914–1918 годах за выдающиеся боевые подвиги (вместе с золотыми и серебряными медалями ордена).'])]),
 CH('Шаумбург-Липпе','Княжество',[],[
@@ -302,7 +311,7 @@ function computeNums(){let n=0;for(const ch of B.chapters){if(ch.sample&&ch.samp
 const openKeys=new Set();
 function SEC(key,title,build){const d=E('details','sec');d.dataset.key=key;if(openKeys.has(key))d.open=true;d.addEventListener('toggle',()=>{if(d.open)openKeys.add(key);else openKeys.delete(key)});const s=E('summary',null,esc(title));d.appendChild(s);const b=E('div','secbody');build(b);d.appendChild(b);return d}
 function renderEdit(){computeNums();const root=document.getElementById('edit');root.innerHTML='';
-root.appendChild(SEC('help','📖 Как пользоваться',b=>{b.appendChild(E('div','hint','1. Правь тексты прямо в полях — всё сохраняется в браузере само.<br>2. «💾 Сохранить книгу» скачивает файл <b>kniga.json</b> — это твоя книга и бэкап. «📂 Открыть книгу» загружает его обратно (на любом устройстве).<br>3. Фото добавляй кнопками «📷 из галереи» / «📁 любой файл». В тексте главы — максимум одно фото-образец, остальное в галерею в конце земли.<br>4. Ряд галереи: совмещённое фото (аверс+реверс) — на весь ряд; два отдельных — по два в ряд. Плашка одна на ряд: подпись + источник (мелко, курсивом).<br>5. «Сравнительная таблица» — 6 фото на страницу (2×3) с короткими метками под каждым.<br>6. «🖨 PDF / просмотр» покажет готовые листы А4; «Печать / Сохранить как PDF» — в окне печати выбери «Сохранить как PDF», поля «нет», включи «Фоновая графика» (на компьютере), чтобы плашки были с фоном. С телефона фон может не печататься — рамки всё равно сохранятся.<br>7. Номера «Табл. N» сквозные по книге, видны у каждого ряда и сравнительной таблицы; в тексте пиши «см. Табл. N».'));
+root.appendChild(SEC('help','📖 Как пользоваться',b=>{b.appendChild(E('div','hint','1. Правь тексты прямо в полях — книга запоминается в браузере сама (вверху видно «запомнено ЧЧ:ММ ✓»). Кнопка «💾 Запомнить» — для спокойствия.<br>2. «⬇️ Скачать книгу» скачивает файл <b>kniga.json</b> в Загрузки — это твоя книга и бэкап. Делай это после каждой большой работы! «📂 Открыть книгу» загружает файл обратно (на любом устройстве).<br>3. Фото добавляй кнопками «📷 из галереи» / «📁 любой файл». В тексте главы — максимум одно фото-образец, остальное в галерею в конце земли.<br>4. Ряд галереи: совмещённое фото (аверс+реверс) — на весь ряд; два отдельных — по два в ряд. Плашка одна на ряд: подпись + источник (мелко, курсивом).<br>5. «Сравнительная таблица» — 6 фото на страницу (2×3) с короткими метками под каждым.<br>6. «🖨 PDF / просмотр» покажет готовые листы А4; «Печать / Сохранить как PDF» — в окне печати выбери «Сохранить как PDF». PDF упадёт в Загрузки. Закрыть просмотр PDF смахиванием — безопасно, книга уже запомнена.<br>7. Номера «Табл. N» сквозные по книге, видны у каждого ряда; в тексте пиши «см. Табл. N».'));
 b.appendChild(BTN('↺ Сбросить книгу к образцу',()=>{if(confirm('Вернуть стартовый образец? Текущая книга будет заменена.')&&confirm('Точно? Сначала лучше скачать kniga.json.')){B=defaultBook();saveNow();renderEdit()}},'danger'))}));
 root.appendChild(SEC('meta','📕 Титульный лист',b=>{const m=B.meta;
 b.appendChild(FLD('Серия (верхняя строка)',INP(m.series,v=>m.series=v)));
@@ -326,7 +335,11 @@ if(i>0)d.appendChild(BTN('↑',()=>{swap(arr,i,i-1);saveNow();renderEdit()}));
 if(i<arr.length-1)d.appendChild(BTN('↓',()=>{swap(arr,i,i+1);saveNow();renderEdit()}));
 d.appendChild(BTN('✕',()=>{arr.splice(i,1);saveNow();renderEdit()},'danger'));root.appendChild(d)});
 root.appendChild(BTN('+ абзац',()=>{arr.push('');saveNow();renderEdit()},'add'));
-const bulk=E('details');bulk.appendChild(E('summary',null,'📋 Вставить текст пачкой (пустая строка = новый абзац)'));const bt=TA('','',120);bulk.appendChild(bt);bulk.appendChild(BTN('Разбить и добавить',()=>{const parts=bt.value.split(/\n\s*\n/).map(s=>s.replace(/\n/g,' ').trim()).filter(Boolean);parts.forEach(p=>arr.push(p));saveNow();renderEdit()},'add'));root.appendChild(bulk)}
+const bulk=E('details');bulk.appendChild(E('summary',null,'📋 Вставить текст пачкой (из Gemini и т.п.)'));
+bulk.appendChild(E('div','warn','⚠ Текст в поле ниже попадёт в книгу ТОЛЬКО после нажатия большой зелёной кнопки. Пустая строка между кусками = новый абзац.'));
+const bt=TA('','',120);bulk.appendChild(bt);
+const bb=BTN('✅ РАЗБИТЬ И ДОБАВИТЬ В КНИГУ',()=>{const parts=bt.value.split(/\n\s*\n/).map(s=>s.replace(/\n/g,' ').trim()).filter(Boolean);if(!parts.length){alert('Поле пустое — нечего добавлять');return}parts.forEach(p=>arr.push(p));saveNow();renderEdit();alert('Добавлено абзацев: '+parts.length+' ✓')},'add big');
+bulk.appendChild(bb);root.appendChild(bulk)}
 function photoSlot(root,label,get,set){const d=E('div','phslot');d.appendChild(E('div','hint',esc(label)));const cur=get();
 if(cur){const im=E('img');im.src=cur;d.appendChild(im)}
 d.appendChild(BTN('📷 из галереи',()=>pick(v=>{set(v);saveNow();renderEdit()})));
@@ -406,9 +419,9 @@ A.rows.forEach((r,ri)=>{const box=E('div','awbox');box.appendChild(E('div','hint
 r.forEach((cell,ci)=>{box.appendChild(FLD(A.head[ci],TA(cell,v=>r[ci]=v,40)))});
 box.appendChild(BTN('✕ удалить строку',()=>{A.rows.splice(ri,1);saveNow();renderEdit()},'danger'));b.appendChild(box)});
 b.appendChild(BTN('+ строка',()=>{A.rows.push(['','','','','']);saveNow();renderEdit()},'add'))}
-function addChapter(){const name=prompt('Название новой земли:');if(!name)return;B.chapters.push(CH(name,'',[],[]));saveNow();renderEdit();openKeys.add('ch-'+B.chapters[B.chapters.length-1].id);renderEdit()}
+function addChapter(){const name=prompt('Название новой земли:');if(!name)return;B.chapters.push(CH(name,'',[],[]));saveNow();openKeys.add('ch-'+B.chapters[B.chapters.length-1].id);renderEdit()}
 /* ================= ФАЙЛ ================= */
-function downloadBook(){computeNums();const clean=JSON.parse(JSON.stringify(B));const blob=new Blob([JSON.stringify(clean)],{type:'application/json'});const a=E('a');a.href=URL.createObjectURL(blob);a.download='kniga.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);status('kniga.json скачан ✓')}
+function downloadBook(){saveNow();const clean=JSON.parse(JSON.stringify(B));const blob=new Blob([JSON.stringify(clean)],{type:'application/json'});const a=E('a');a.href=URL.createObjectURL(blob);a.download='kniga.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);status('kniga.json скачан ✓')}
 function openBook(){document.getElementById('fileOpen').click()}
 document.getElementById('fileOpen').onchange=function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(!p||!Array.isArray(p.chapters))throw 0;if(confirm('Заменить текущую книгу файлом «'+f.name+'»?')){B=p;saveNow();renderEdit();status('книга загружена ✓')}}catch(e){alert('Это не файл книги kniga.json')}};r.readAsText(f);this.value=''};
 /* ================= КНИЖНЫЕ ЛИСТЫ ================= */
@@ -475,9 +488,10 @@ flow(blocks);
 galleryPages(ch,idx)});
 appendixPages();
 if(meas){meas.innerHTML=''}}
-function makePreview(){buildPrint();document.body.classList.add('preview');const z=Math.min(1,(window.innerWidth-8)/794);document.getElementById('printWrap').style.setProperty('--z',z);document.getElementById('status2').textContent='листов: '+pageNo;window.scrollTo(0,0)}
+function makePreview(){saveNow();buildPrint();document.body.classList.add('preview');const z=Math.min(1,(window.innerWidth-8)/794);document.getElementById('printWrap').style.setProperty('--z',z);document.getElementById('status2').textContent='листов: '+pageNo;window.scrollTo(0,0)}
 function closePreview(){document.body.classList.remove('preview')}
-renderEdit();status(B.chapters.length+' глав загружено');
+renderEdit();
+if(B._saved){status('запомнено '+hhmm(B._saved)+' ✓')}else{status(B.chapters.length+' глав — образец')}
 </script>
 </body>
 </html>
