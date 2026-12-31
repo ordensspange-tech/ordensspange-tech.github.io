@@ -37,7 +37,7 @@ button.b.add{background:#e6efe0;border-color:#a9c49a;color:#2f5d24}
 .phslot img{max-height:140px;max-width:100%;display:block;margin:0 auto 6px}
 .phrow{display:flex;gap:6px;align-items:flex-start;margin:6px 0}
 .phcell{flex:1 1 0;min-width:0;text-align:center}
-.phcell img{width:100%;height:auto;display:block;border:1px dashed #c9bfa8;background:#f3efe6;padding:4px;border-radius:4px}
+.phcell img{width:100%;height:120px;object-fit:contain;display:block;border:1px dashed #c9bfa8;background:#f3efe6;padding:4px;border-radius:4px}
 .phcell .hint{border:1px dashed #c9bfa8;background:#f3efe6;border-radius:4px;padding:20px 4px;margin:0}
 .badge{display:inline-block;background:#6b5d3f;color:#fff;font-size:11px;border-radius:4px;padding:2px 6px;margin-left:6px}
 .hint{font-size:12.5px;color:#7a6f57;line-height:1.5;margin:6px 0}
@@ -72,21 +72,19 @@ p.bt{margin:0 0 9px;text-align:justify}
 .photo-block{margin:12px 0}
 .photo-block .imwrap{text-align:center}
 .photo-block img{max-height:260px;max-width:100%;border:1px dashed #c9bfa8;background:#f3efe6;padding:8px;border-radius:4px}
-/* плашка: во всю ширину, подпись влево, источник вправо */
-.plaque{width:100%;display:flex;gap:10px;align-items:baseline;background:#f3efe6;border:1px solid #d8cfb8;padding:6px 10px;font-size:10.5px;line-height:1.45;margin:6px 0 0}
-.plaque .pcap{flex:1;text-align:left}
+/* плашка: две строки во всю ширину — описание влево, источник следующей строкой вправо */
+.plaque{width:100%;background:#f3efe6;border:1px solid #d8cfb8;padding:6px 10px;font-size:10.5px;line-height:1.45;margin:6px 0 0}
+.plaque .pcap{text-align:left}
 .plaque .tn{font-weight:bold}
-.plaque .psrc{font-size:9px;font-style:italic;color:#666;text-align:right;max-width:38%;flex-shrink:0}
-.plaque.v{flex-direction:column;gap:2px;align-items:flex-start}
-.plaque.v .psrc{text-align:left;max-width:none}
+.plaque .psrc{display:block;text-align:right;font-size:9px;font-style:italic;color:#666;margin-top:3px}
 .galhead{font-size:13px;letter-spacing:2px;text-transform:uppercase;text-align:center;border-bottom:1px solid #999;padding-bottom:5px;margin:0 0 14px}
-.grow{margin:0 0 18px}
+.grow{margin:0 0 20px}
 .grow .imgs{display:flex;gap:10px;align-items:flex-start}
 .grow .cell{flex:1 1 0;min-width:0}
-.grow .cell img{width:100%;height:auto;display:block;border:1px dashed #c9bfa8;background:#f3efe6;padding:6px;border-radius:4px}
+.grow .cell img{width:100%;height:340px;object-fit:contain;display:block;border:1px dashed #c9bfa8;background:#f3efe6;padding:6px;border-radius:4px}
 .cmpgrid{display:flex;flex-wrap:wrap;gap:10px}
 .cmpcell{width:calc(50% - 5px)}
-.cmpcell img{width:100%;height:auto;display:block;border:1px dashed #c9bfa8;background:#f3efe6;padding:6px;border-radius:4px}
+.cmpcell img{width:100%;height:230px;object-fit:contain;display:block;border:1px dashed #c9bfa8;background:#f3efe6;padding:6px;border-radius:4px}
 .cmplab{font-size:10px;margin:3px 0 8px;line-height:1.35;text-align:left}
 .cmplab .ls{font-style:italic;color:#666;font-size:9px}
 table.app{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:10px}
@@ -319,7 +317,7 @@ function computeNums(){let n=0;for(const ch of B.chapters){if(ch.sample&&ch.samp
 const openKeys=new Set();
 function SEC(key,title,build){const d=E('details','sec');d.dataset.key=key;if(openKeys.has(key))d.open=true;d.addEventListener('toggle',()=>{if(d.open)openKeys.add(key);else openKeys.delete(key)});const s=E('summary',null,esc(title));d.appendChild(s);const b=E('div','secbody');build(b);d.appendChild(b);return d}
 function renderEdit(){computeNums();const root=document.getElementById('edit');root.innerHTML='';
-root.appendChild(SEC('help','📖 Как пользоваться',b=>{b.appendChild(E('div','hint','1. Правь тексты прямо в полях — книга запоминается сама (вверху «запомнено ЧЧ:ММ ✓»).<br>2. Вставил пачку текста в поле абзаца — нажми «✂️ Разделить» под этим полем (пустая строка = граница абзаца).<br>3. «⬇️ Скачать книгу» — файл <b>kniga.json</b> в Загрузки, твой бэкап. «📂 Открыть книгу» — загрузить обратно.<br>4. В ряду галереи кнопка «📷 фото (можно несколько)» — выбери сразу 2, 3, сколько надо: все лягут в одну линию, одинаковой ширины. Плашка под рядом во всю ширину: подпись слева, источник справа.<br>5. Рядов на лист кладётся столько, сколько влезает по высоте — лист заполняется без пустот.<br>6. «Сравнительная таблица» — фото по два в ряд с метками, сколько влезет на лист (для медальонов — до 6).<br>7. «🖨 PDF / просмотр» — лист сразу в ширину экрана; увеличить можно пальцами. «Печать / Сохранить как PDF».<br>8. Номера «Табл. N» сквозные; в тексте пиши «см. Табл. N».'));
+root.appendChild(SEC('help','📖 Как пользоваться',b=>{b.appendChild(E('div','hint','1. Правь тексты прямо в полях — книга запоминается сама (вверху «запомнено ЧЧ:ММ ✓»).<br>2. Вставил пачку текста в поле абзаца — нажми «✂️ Разделить» под этим полем (пустая строка = граница абзаца).<br>3. «⬇️ Скачать книгу» — файл <b>kniga.json</b> в Загрузки, твой бэкап. «📂 Открыть книгу» — загрузить обратно.<br>4. В ряду галереи «📷 фото (можно несколько)» — выбери сразу 2, 3, сколько надо. Рамки у всех фото одинаковые, фото вписывается целиком — два ряда ровно заполняют лист.<br>5. Плашка под рядом: первая строка — описание (влево), вторая строка — источник (вправо, курсив).<br>6. «Сравнительная таблица» — фото по два в ряд с метками.<br>7. «🖨 PDF / просмотр» — лист в ширину экрана, увеличить можно пальцами. «Печать / Сохранить как PDF».<br>8. Номера «Табл. N» сквозные; в тексте пиши «см. Табл. N».'));
 b.appendChild(BTN('↺ Сбросить книгу к образцу',()=>{if(confirm('Вернуть стартовый образец? Текущая книга будет заменена.')&&confirm('Точно? Сначала лучше скачать kniga.json.')){B=defaultBook();saveNow();renderEdit()}},'danger'))}));
 root.appendChild(SEC('meta','📕 Титульный лист',b=>{const m=B.meta;
 b.appendChild(FLD('Серия (верхняя строка)',INP(m.series,v=>m.series=v)));
@@ -372,8 +370,8 @@ ch.awards.forEach((a,i)=>{const o=E('option',null,'после награды: '+
 sel.value=String(s.after||0);sel.onchange=()=>{s.after=parseInt(sel.value,10);saveSoon()};
 sWrap.appendChild(FLD('Расположение',sel));
 photoSlot(sWrap,'Фото-образец'+(s._n?' — Табл. '+s._n:''),()=>s.src,v=>s.src=v);
-sWrap.appendChild(FLD('Подпись (плашка)',TA(s.cap,v=>s.cap=v,50)));
-sWrap.appendChild(FLD('Источник (справа, мелко курсивом)',INP(s.srcLine,v=>s.srcLine=v,'Künker, Auktion 216, 2012, Lot 1234')));
+sWrap.appendChild(FLD('Подпись (плашка, строка влево)',TA(s.cap,v=>s.cap=v,50)));
+sWrap.appendChild(FLD('Источник (строка ниже, вправо, курсив)',INP(s.srcLine,v=>s.srcLine=v,'Künker, Auktion 216, 2012, Lot 1234')));
 sWrap.appendChild(BTN('✕ убрать образец',()=>{ch.sample=null;saveNow();renderEdit()},'danger'))}
 b.appendChild(sWrap);
 b.appendChild(E('h3','edh','Награды'));
@@ -390,7 +388,7 @@ if(ai<ch.awards.length-1)ar.appendChild(BTN('↓',()=>{swap(ch.awards,ai,ai+1);s
 ar.appendChild(BTN('✕ удалить награду',()=>{if(confirm('Удалить «'+aw.ru+'»?')){ch.awards.splice(ai,1);saveNow();renderEdit()}},'danger'));
 box.appendChild(ar);b.appendChild(box)});
 b.appendChild(BTN('+ награда',()=>{ch.awards.push(AW('Новая награда','',[],['']));saveNow();renderEdit()},'add'));
-b.appendChild(E('h3','edh','Галерея этой земли (в конце главы)'));
+b.appendChild(E('h3','edh','Галерея этой земли (в конце главы, два ряда на лист)'));
 ch.gallery.forEach((it,gi)=>{const g=E('div','gitem');
 const head=E('div','rowline');
 head.appendChild(E('b',null,it.kind==='row'?'Ряд галереи ('+it.photos.length+' фото)':'Сравнительная таблица'));
@@ -414,7 +412,7 @@ g.appendChild(ph)}
 g.appendChild(BTN('📷 фото (можно несколько)',()=>pickMany(arr=>{arr.forEach(s=>it.photos.push({src:s}));saveNow();renderEdit()},'add')));
 g.appendChild(BTN('📁 файлы (несколько)',()=>pickMany(arr=>{arr.forEach(s=>it.photos.push({src:s}));saveNow();renderEdit()},true)));
 if(it.photos.length>1){const chk=E('input');chk.type='checkbox';chk.checked=!!it.perPhoto;chk.onchange=()=>{it.perPhoto=chk.checked;saveNow();renderEdit()};const l=E('label','hint');l.appendChild(chk);l.appendChild(document.createTextNode(' отдельная подпись под каждым фото (если в ряду разные предметы)'));g.appendChild(l)}
-if(!it.perPhoto){g.appendChild(FLD('Подпись ряда (плашка слева)',TA(it.cap,v=>it.cap=v,50)));g.appendChild(FLD('Источник (плашка справа, курсив)',INP(it.srcLine,v=>it.srcLine=v,'Künker, eLive Auction 95, 2026, Lot 9006')))}}
+if(!it.perPhoto){g.appendChild(FLD('Подпись ряда (строка влево)',TA(it.cap,v=>it.cap=v,50)));g.appendChild(FLD('Источник (строка ниже, вправо, курсив)',INP(it.srcLine,v=>it.srcLine=v,'Künker, eLive Auction 91, 2026, Lot 9216')))}}
 else{
 g.appendChild(FLD('Общая подпись таблицы',TA(it.cap,v=>it.cap=v,50)));
 g.appendChild(FLD('Общий источник (если один на всех)',INP(it.srcLine,v=>it.srcLine=v)));
@@ -430,7 +428,7 @@ const gr=E('div','rowline');
 gr.appendChild(BTN('+ ряд галереи',()=>{ch.gallery.push({id:uid(),kind:'row',photos:[],cap:'',srcLine:'',perPhoto:false});saveNow();renderEdit()},'add'));
 gr.appendChild(BTN('+ сравнительная таблица',()=>{ch.gallery.push({id:uid(),kind:'cmp',cap:'',srcLine:'',photos:[]});saveNow();renderEdit()},'add'));
 b.appendChild(gr);
-b.appendChild(E('div','hint','💡 В ряду фото делят ширину поровну: 1 фото — на весь ряд, 2 — по половине, 3 — по трети. На лист кладётся столько рядов, сколько влезает.'))}
+b.appendChild(E('div','hint','💡 Рамки фото на листе одинаковой высоты — два ряда ровно заполняют страницу. Фото вписывается целиком, без обрезки.'))}
 function appendixEd(b){const A=B.appendix;
 b.appendChild(FLD('Заголовок',INP(A.title,v=>A.title=v)));
 b.appendChild(FLD('Пояснение',INP(A.note,v=>A.note=v)));
@@ -452,7 +450,7 @@ function flow(blocks){measStart();let group=[];const flush=()=>{if(!group.length
 for(const b of blocks){meas.appendChild(b);if(meas.offsetHeight>LIMIT&&meas.children.length>1){meas.removeChild(b);flush();measStart();meas.appendChild(b)}group.push(b)}
 flush();measStart()}
 function pBlock(t){return E('p','bt',esc(t))}
-function plaque(n,cap,src,vert){const d=E('div','plaque'+(vert?' v':''));d.appendChild(E('div','pcap','<span class="tn">Табл. '+n+'.</span> '+esc(cap||'')));if(src)d.appendChild(E('div','psrc',esc(src)));return d}
+function plaque(n,cap,src){const d=E('div','plaque');d.appendChild(E('div','pcap','<span class="tn">Табл. '+n+'.</span> '+esc(cap||'')));if(src)d.appendChild(E('div','psrc',esc(src)));return d}
 function awardHeader(aw){const d=E('div');d.appendChild(E('div','award-h',esc(aw.ru)));if(aw.de)d.appendChild(E('div','award-de',esc(aw.de)));
 if(aw.facts&&aw.facts.length){const t=E('table','facts');aw.facts.forEach(f=>{if(!f[0]&&!f[1])return;const tr=E('tr');tr.appendChild(E('td','k',esc(f[0])));tr.appendChild(E('td',null,esc(f[1])));t.appendChild(tr)});d.appendChild(t)}return d}
 function sampleBlock(s){const d=E('div','photo-block');const w=E('div','imwrap');const im=E('img');im.src=s.src;w.appendChild(im);d.appendChild(w);d.appendChild(plaque(s._n,s.cap,s.srcLine));return d}
@@ -464,7 +462,7 @@ w.appendChild(E('div','tyear',esc(m.year.split('').join(' '))));w.appendChild(E(
 function rowNode(it){const photos=it.photos.filter(p=>p.src);if(!photos.length)return null;
 const d=E('div','grow');const imgs=E('div','imgs');
 photos.forEach(p=>{const cell=E('div','cell');const im=E('img');im.src=p.src;cell.appendChild(im);
-if(it.perPhoto)cell.appendChild(plaque(p._n,p.cap,p.srcLine,true));imgs.appendChild(cell)});
+if(it.perPhoto)cell.appendChild(plaque(p._n,p.cap,p.srcLine));imgs.appendChild(cell)});
 d.appendChild(imgs);if(!it.perPhoto)d.appendChild(plaque(it._n,it.cap,it.srcLine));return d}
 function cmpNode(it,photos,isLast){const d=E('div');const g=E('div','cmpgrid');
 photos.forEach(p=>{const cell=E('div','cmpcell');if(p.src){const im=E('img');im.src=p.src;cell.appendChild(im)}else{cell.appendChild(E('div','hint','[нет фото]'))}
@@ -521,4 +519,3 @@ if(B._saved){status('запомнено '+hhmm(B._saved)+' ✓')}else{status(B.c
 </script>
 </body>
 </html>
-
