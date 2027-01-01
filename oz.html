@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Калькулятор марок · Ozon и Wildberries</title>
+<style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+        background: #f4f7fb;
+        margin: 0;
+        padding: 20px;
+    }
+    .app {
+        max-width: 1100px;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 24px 28px 32px;
+        border: 1px solid #d9e2ef;
+    }
+    h1 {
+        font-size: 26px;
+        margin: 0 0 6px;
+        color: #1e2b3c;
+    }
+    .subhead {
+        color: #5d6f88;
+        font-size: 15px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid #d9e2ef;
+        padding-bottom: 14px;
+    }
+    .rules-panel {
+        background: #f0f4fe;
+        border-radius: 20px;
+        padding: 18px 20px;
+        margin-bottom: 26px;
+    }
+    .rules-panel .row {
+        margin-bottom: 12px;
+    }
+    .rules-panel label {
+        display: block;
+        font-size: 14px;
+        font-weight: bold;
+        color: #1e3a5f;
+        margin-bottom: 4px;
+    }
+    .rules-panel input {
+        font-size: 16px;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        width: 100%;
+        background: #ffffff;
+    }
+    .main-inputs {
+        margin-bottom: 24px;
+    }
+    .big-field {
+        margin-bottom: 16px;
+    }
+    .big-field label {
+        display: block;
+        font-size: 17px;
+        font-weight: bold;
+        color: #15304b;
+        margin-bottom: 6px;
+    }
+    .big-field input {
+        font-size: 28px;
+        padding: 14px 18px;
+        border: 2px solid #d0ddeb;
+        border-radius: 16px;
+        width: 100%;
+        background: #ffffff;
+        font-weight: bold;
+        color: #102a41;
+    }
+    .base-metrics {
+        background: #e9f0fa;
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-bottom: 26px;
+    }
+    .metric {
+        margin-bottom: 10px;
+    }
+    .metric .label {
+        font-size: 13px;
+        color: #32506e;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    .metric .value {
+        font-size: 28px;
+        font-weight: bold;
+        color: #0b1e2e;
+    }
+    .marketplaces {
+        display: block;
+    }
+    .card {
+        background: #ffffff;
+        border-radius: 22px;
+        padding: 18px 22px 24px;
+        border: 1px solid #dde6f2;
+        margin-bottom: 24px;
+    }
+    .card h2 {
+        font-size: 22px;
+        margin: 0 0 14px;
+        color: #1e2b3c;
+    }
+    .ozon-badge {
+        background: #005bff;
+        color: #ffffff;
+        padding: 3px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+    .wb-badge {
+        background: #7b1fa2;
+        color: #ffffff;
+        padding: 3px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+    }
+    .card-section {
+        margin-top: 14px;
+        border-top: 1px solid #e3eaf3;
+        padding-top: 14px;
+    }
+    .card-section h3 {
+        font-size: 17px;
+        color: #1f374f;
+        margin: 0 0 10px;
+    }
+    .price-row {
+        font-size: 17px;
+        margin-bottom: 8px;
+    }
+    .min-price-value {
+        font-size: 28px;
+        font-weight: bold;
+        color: #0d2c44;
+    }
+    .warning {
+        color: #c62828;
+        font-weight: bold;
+        font-size: 15px;
+        background: #ffebee;
+        padding: 5px 12px;
+        border-radius: 30px;
+        display: inline-block;
+        margin-top: 6px;
+    }
+    .my-price-input {
+        margin: 10px 0 14px;
+    }
+    .my-price-input label {
+        display: block;
+        font-size: 15px;
+        color: #2c4a6a;
+        margin-bottom: 4px;
+    }
+    .my-price-input input {
+        font-size: 20px;
+        padding: 8px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        width: 160px;
+        font-weight: bold;
+        text-align: center;
+    }
+    .result-line {
+        font-size: 16px;
+        padding: 7px 0;
+        border-bottom: 1px dashed #e0e8f2;
+    }
+    .result-line .label {
+        color: #2b4b6e;
+    }
+    .result-line .value {
+        font-weight: bold;
+        font-size: 19px;
+        float: right;
+    }
+    .green { color: #0f7b3e; }
+    .red   { color: #c62828; }
+    .small-note {
+        font-size: 12px;
+        color: #6b7f99;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+<div class="app">
+    <h1>📬 Калькулятор марок</h1>
+    <div class="subhead">Ozon и Wildberries — удержание по цене витрины, всё включено (налог и упаковка)</div>
+
+    <!-- Блок 1: общие правила -->
+    <div class="rules-panel">
+        <div class="row">
+            <label>Упаковка 1 серии (руб.)</label>
+            <input type="number" id="packaging" value="10" step="1" min="0">
+        </div>
+        <div class="row">
+            <label>Мин. порог окупаемости (×)</label>
+            <input type="number" id="minMultiplier" value="2" step="0.1" min="0.1">
+        </div>
+    </div>
+
+    <!-- Блок 2: цена листа и количество -->
+    <div class="main-inputs">
+        <div class="big-field">
+            <label>Цена листа / набора (руб.)</label>
+            <input type="number" id="sheetPrice" value="500" step="1" min="0">
+        </div>
+        <div class="big-field">
+            <label>Количество серий в листе (шт.)</label>
+            <input type="number" id="sheetQuantity" value="25" step="1" min="1">
+        </div>
+    </div>
+
+    <!-- Базовые цифры -->
+    <div class="base-metrics">
+        <div class="metric">
+            <span class="label">Закупка 1 серии</span>
+            <span class="value" id="purchasePerSeries">20.00</span>
+        </div>
+        <div class="metric">
+            <span class="label">Полная себестоимость 1 серии</span>
+            <span class="value" id="fullCostPerSeries">30.00</span>
+        </div>
+        <div class="metric">
+            <span class="label">Минимальная планка (×2)</span>
+            <span class="value" id="minTargetPerSeries">60.00</span>
+        </div>
+    </div>
+
+    <!-- Ozon -->
+    <div class="card">
+        <h2>Ozon <span class="ozon-badge">потолок 300 ₽</span></h2>
+
+        <div class="card-section">
+            <h3>Минимальная цена витрины</h3>
+            <div class="price-row">
+                Цена, чтобы выйти на ×2:
+                <span class="min-price-value" id="ozonMinPrice">120 ₽</span>
+            </div>
+            <div id="ozonMinWarning" class="warning" style="display: none;">Выше потолка 300 ₽!</div>
+        </div>
+
+        <div class="card-section">
+            <h3>Проверка моей цены</h3>
+            <div class="my-price-input">
+                <label>Моя цена на витрине (руб.)</label>
+                <input type="number" id="ozonMyPrice" value="300" step="1" min="0">
+            </div>
+            <div id="ozonCeilingWarning" class="warning" style="display: none;">Превышен потолок 300 ₽</div>
+
+            <div class="result-line">
+                <span class="label">📊 Удержание для этой цены</span>
+                <span class="value" id="ozonRate">43.3%</span>
+            </div>
+            <div class="result-line">
+                <span class="label">💰 Останется на руки с 1 серии</span>
+                <span class="value" id="ozonNetPerSeries">170.10 ₽</span>
+            </div>
+            <div class="result-line">
+                <span class="label">📈 Фактическая окупаемость</span>
+                <span class="value green" id="ozonPayback">×5.67</span>
+            </div>
+            <div class="result-line">
+                <span class="label">🧾 Чистая прибыль со всего листа</span>
+                <span class="value" id="ozonTotalProfit">3502.50 ₽</span>
+            </div>
+            <div class="result-line">
+                <span class="label">⏳ Безубыточное хранение</span>
+                <span class="value" id="ozonStorageDays">379 дн.</span>
+            </div>
+            <div class="small-note">* прибыль уже за вычетом закупки листа и упаковки всех серий</div>
+            <div class="small-note">* хранение: 0.20 ₽/день за 1 серию (округление до литра)</div>
+        </div>
+    </div>
+
+    <!-- Wildberries -->
+    <div class="card">
+        <h2>Wildberries <span class="wb-badge">без потолка</span></h2>
+
+        <div class="card-section">
+            <h3>Минимальная цена витрины</h3>
+            <div class="price-row">
+                Цена, чтобы выйти на ×2:
+                <span class="min-price-value" id="wbMinPrice">190 ₽</span>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <h3>Проверка моей цены</h3>
+            <div class="my-price-input">
+                <label>Моя цена на витрине (руб.)</label>
+                <input type="number" id="wbMyPrice" value="230" step="1" min="0">
+            </div>
+
+            <div class="result-line">
+                <span class="label">📊 Удержание для этой цены</span>
+                <span class="value" id="wbRate">63.0%</span>
+            </div>
+            <div class="result-line">
+                <span class="label">💰 Останется на руки с 1 серии</span>
+                <span class="value" id="wbNetPerSeries">85.10 ₽</span>
+            </div>
+            <div class="result-line">
+                <span class="label">📈 Фактическая окупаемость</span>
+                <span class="value green" id="wbPayback">×2.84</span>
+            </div>
+            <div class="result-line">
+                <span class="label">🧾 Чистая прибыль со всего листа</span>
+                <span class="value" id="wbTotalProfit">1377.50 ₽</span>
+            </div>
+            <div class="small-note">* прибыль уже за вычетом закупки листа и упаковки всех серий</div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    var ids = [
+        'packaging', 'minMultiplier',
+        'sheetPrice', 'sheetQuantity',
+        'ozonMyPrice', 'wbMyPrice'
+    ];
+
+    // ---------- Ozon: 50.8% при 100 ₽ → 43.3% при 300 ₽ ----------
+    var OZ_LOW = 100, OZ_HIGH = 300;
+    var OZ_RATE_LOW = 50.8, OZ_RATE_HIGH = 43.3;
+    var OZ_CEILING = 300;
+
+    function getOzonRate(price) {
+        if (price <= OZ_LOW) return OZ_RATE_LOW;
+        if (price >= OZ_HIGH) return OZ_RATE_HIGH;
+        var t = (price - OZ_LOW) / (OZ_HIGH - OZ_LOW);
+        return OZ_RATE_LOW + t * (OZ_RATE_HIGH - OZ_RATE_LOW);
+    }
+
+    // ---------- WB: точки 150→68, 230→63, 300→60, 400→58, 500→56 ----------
+    var WB_POINTS = [
+        [150, 68],
+        [230, 63],
+        [300, 60],
+        [400, 58],
+        [500, 56]
+    ];
+
+    function getWbRate(price) {
+        if (price <= WB_POINTS[0][0]) return WB_POINTS[0][1];
+        var last = WB_POINTS.length - 1;
+        if (price >= WB_POINTS[last][0]) return WB_POINTS[last][1];
+        for (var i = 0; i < WB_POINTS.length - 1; i++) {
+            var p1 = WB_POINTS[i][0], r1 = WB_POINTS[i][1];
+            var p2 = WB_POINTS[i + 1][0], r2 = WB_POINTS[i + 1][1];
+            if (price >= p1 && price <= p2) {
+                var t = (price - p1) / (p2 - p1);
+                return r1 + t * (r2 - r1);
+            }
+        }
+        return WB_POINTS[last][1];
+    }
+
+    function loadSettings() {
+        for (var i = 0; i < ids.length; i++) {
+            var id = ids[i];
+            var el = document.getElementById(id);
+            if (!el) continue;
+            var saved = localStorage.getItem('markCalc_' + id);
+            if (saved !== null) {
+                var num = parseFloat(saved);
+                if (!isNaN(num)) {
+                    el.value = num;
+                }
+            }
+        }
+    }
+
+    function saveAllSettings() {
+        for (var i = 0; i < ids.length; i++) {
+            var id = ids[i];
+            var el = document.getElementById(id);
+            if (el) {
+                localStorage.setItem('markCalc_' + id, el.value);
+            }
+        }
+    }
+
+    function getNumber(id, fallback) {
+        var el = document.getElementById(id);
+        if (!el) return fallback;
+        var val = parseFloat(el.value);
+        return isNaN(val) ? fallback : val;
+    }
+
+    // Обратный перебор минимальной цены
+    function findMinPrice(target, rateFunc) {
+        for (var p = 10; p <= 10000; p = p + 1) {
+            var rate = rateFunc(p);
+            var net = p * (1 - rate / 100);
+            if (net >= target) return p;
+        }
+        return 10000;
+    }
+
+    function recalculate() {
+        var packaging = getNumber('packaging', 10);
+        var minMultiplier = getNumber('minMultiplier', 2);
+
+        var sheetPrice = getNumber('sheetPrice', 500);
+        var sheetQuantity = getNumber('sheetQuantity', 25);
+        if (sheetQuantity < 1) sheetQuantity = 1;
+        var quantity = sheetQuantity;
+
+        var purchasePerSeries = sheetPrice / quantity;
+        var fullCostPerSeries = purchasePerSeries + packaging;
+        var minTarget = fullCostPerSeries * minMultiplier;
+
+        document.getElementById('purchasePerSeries').innerHTML = purchasePerSeries.toFixed(2);
+        document.getElementById('fullCostPerSeries').innerHTML = fullCostPerSeries.toFixed(2);
+        document.getElementById('minTargetPerSeries').innerHTML = minTarget.toFixed(2);
+
+        // ---------- OZON ----------
+        var ozonMyPrice = getNumber('ozonMyPrice', 300);
+        var ozonMin = findMinPrice(minTarget, getOzonRate);
+        document.getElementById('ozonMinPrice').innerHTML = ozonMin.toFixed(0) + ' ₽';
+
+        var ozonMinWarning = document.getElementById('ozonMinWarning');
+        if (ozonMin > OZ_CEILING) {
+            ozonMinWarning.style.display = 'inline-block';
+        } else {
+            ozonMinWarning.style.display = 'none';
+        }
+
+        var ozonRate = getOzonRate(ozonMyPrice);
+        var ozonNet = ozonMyPrice * (1 - ozonRate / 100);
+        var ozonPaybackValue = ozonNet / fullCostPerSeries;
+        var ozonProfitPerSeries = ozonNet - fullCostPerSeries;
+        var ozonTotalProfit = ozonProfitPerSeries * quantity;
+
+        document.getElementById('ozonRate').innerHTML = ozonRate.toFixed(1) + '%';
+        document.getElementById('ozonNetPerSeries').innerHTML = ozonNet.toFixed(2) + ' ₽';
+        var ozonPaybackEl = document.getElementById('ozonPayback');
+        ozonPaybackEl.innerHTML = '×' + ozonPaybackValue.toFixed(2);
+        ozonPaybackEl.className = 'value ' + (ozonPaybackValue >= minMultiplier ? 'green' : 'red');
+        document.getElementById('ozonTotalProfit').innerHTML = ozonTotalProfit.toFixed(2) + ' ₽';
+
+        var ozonCeilingWarning = document.getElementById('ozonCeilingWarning');
+        if (ozonMyPrice > OZ_CEILING) {
+            ozonCeilingWarning.style.display = 'inline-block';
+        } else {
+            ozonCeilingWarning.style.display = 'none';
+        }
+
+        // ---------- Ozon: безубыточное хранение ----------
+        var STORAGE_PER_DAY = 0.20; // руб. за 1 серию в день
+        var storageEl = document.getElementById('ozonStorageDays');
+        if (storageEl) {
+            if (ozonProfitPerSeries <= 0) {
+                storageEl.innerHTML = '0 дн.';
+                storageEl.className = 'value red';
+            } else {
+                var days = Math.floor(ozonProfitPerSeries / STORAGE_PER_DAY);
+                storageEl.innerHTML = days + ' дн.';
+                storageEl.className = 'value ' + (days >= 30 ? 'green' : 'red');
+            }
+        }
+
+        // ---------- WB ----------
+        var wbMyPrice = getNumber('wbMyPrice', 230);
+        var wbMin = findMinPrice(minTarget, getWbRate);
+        document.getElementById('wbMinPrice').innerHTML = wbMin.toFixed(0) + ' ₽';
+
+        var wbRate = getWbRate(wbMyPrice);
+        var wbNet = wbMyPrice * (1 - wbRate / 100);
+        var wbPaybackValue = wbNet / fullCostPerSeries;
+        var wbProfitPerSeries = wbNet - fullCostPerSeries;
+        var wbTotalProfit = wbProfitPerSeries * quantity;
+
+        document.getElementById('wbRate').innerHTML = wbRate.toFixed(1) + '%';
+        document.getElementById('wbNetPerSeries').innerHTML = wbNet.toFixed(2) + ' ₽';
+        var wbPaybackEl = document.getElementById('wbPayback');
+        wbPaybackEl.innerHTML = '×' + wbPaybackValue.toFixed(2);
+        wbPaybackEl.className = 'value ' + (wbPaybackValue >= minMultiplier ? 'green' : 'red');
+        document.getElementById('wbTotalProfit').innerHTML = wbTotalProfit.toFixed(2) + ' ₽';
+    }
+
+    function init() {
+        loadSettings();
+        recalculate();
+
+        for (var i = 0; i < ids.length; i++) {
+            var id = ids[i];
+            var el = document.getElementById(id);
+            if (!el) continue;
+            el.oninput = function() {
+                saveAllSettings();
+                recalculate();
+            };
+            el.onchange = function() {
+                saveAllSettings();
+                recalculate();
+            };
+        }
+    }
+
+    if (window.addEventListener) {
+        window.addEventListener('load', init, false);
+    } else {
+        window.attachEvent('onload', init);
+    }
+
+    if (window.addEventListener) {
+        window.addEventListener('beforeunload', saveAllSettings, false);
+    } else {
+        window.attachEvent('onbeforeunload', saveAllSettings);
+    }
+})();
+</script>
+</body>
+</html>
