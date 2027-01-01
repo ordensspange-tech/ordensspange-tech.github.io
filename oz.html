@@ -213,6 +213,10 @@
             <label>Мин. порог окупаемости (×)</label>
             <input type="number" id="minMultiplier" value="2" step="0.1" min="0.1">
         </div>
+        <div class="row">
+            <label>Налог (% от цены витрины)</label>
+            <input type="number" id="taxRate" value="6" step="0.1" min="0" max="100">
+        </div>
     </div>
 
     <!-- Блок 2: цена листа и количество -->
@@ -234,27 +238,18 @@
             <span class="value" id="purchasePerSeries">20.00</span>
         </div>
         <div class="metric">
-            <span class="label">Полная себестоимость 1 серии</span>
-            <span class="value" id="fullCostPerSeries">30.00</span>
+            <span class="label">Упаковка 1 серии</span>
+            <span class="value" id="packagingPerSeries">10.00</span>
         </div>
         <div class="metric">
-            <span class="label">Минимальная планка (×2)</span>
-            <span class="value" id="minTargetPerSeries">60.00</span>
+            <span class="label">Себестоимость без налога (закупка + упаковка)</span>
+            <span class="value" id="costWithoutTax">30.00</span>
         </div>
     </div>
 
     <!-- Ozon -->
     <div class="card">
         <h2>Ozon <span class="ozon-badge">потолок 300 ₽</span></h2>
-
-        <div class="card-section">
-            <h3>Минимальная цена витрины</h3>
-            <div class="price-row">
-                Цена, чтобы выйти на ×2:
-                <span class="min-price-value" id="ozonMinPrice">120 ₽</span>
-            </div>
-            <div id="ozonMinWarning" class="warning" style="display: none;">Выше потолка 300 ₽!</div>
-        </div>
 
         <div class="card-section">
             <h3>Проверка моей цены</h3>
@@ -265,6 +260,14 @@
             <div id="ozonCeilingWarning" class="warning" style="display: none;">Превышен потолок 300 ₽</div>
 
             <div class="result-line">
+                <span class="label">🧾 Налог 6% с цены</span>
+                <span class="value" id="ozonTax">18.00 ₽</span>
+            </div>
+            <div class="result-line">
+                <span class="label">📦 Полная себестоимость 1 серии (с налогом)</span>
+                <span class="value" id="ozonFullCost">48.00 ₽</span>
+            </div>
+            <div class="result-line">
                 <span class="label">📊 Удержание для этой цены</span>
                 <span class="value" id="ozonRate">43.3%</span>
             </div>
@@ -274,18 +277,27 @@
             </div>
             <div class="result-line">
                 <span class="label">📈 Фактическая окупаемость</span>
-                <span class="value green" id="ozonPayback">×5.67</span>
+                <span class="value green" id="ozonPayback">×3.54</span>
             </div>
             <div class="result-line">
                 <span class="label">🧾 Чистая прибыль со всего листа</span>
-                <span class="value" id="ozonTotalProfit">3502.50 ₽</span>
+                <span class="value" id="ozonTotalProfit">3052.50 ₽</span>
             </div>
             <div class="result-line">
                 <span class="label">⏳ Безубыточное хранение</span>
-                <span class="value" id="ozonStorageDays">379 дн.</span>
+                <span class="value" id="ozonStorageDays">305 дн.</span>
             </div>
-            <div class="small-note">* прибыль уже за вычетом закупки листа и упаковки всех серий</div>
+            <div class="small-note">* прибыль уже за вычетом закупки листа, упаковки и налога 6%</div>
             <div class="small-note">* хранение: 0.20 ₽/день за 1 серию (округление до литра)</div>
+        </div>
+
+        <div class="card-section">
+            <h3>Минимальная цена витрины</h3>
+            <div class="price-row">
+                Цена, чтобы выйти на ×2 (с учётом налога):
+                <span class="min-price-value" id="ozonMinPrice">120 ₽</span>
+            </div>
+            <div id="ozonMinWarning" class="warning" style="display: none;">Выше потолка 300 ₽!</div>
         </div>
     </div>
 
@@ -294,20 +306,20 @@
         <h2>Wildberries <span class="wb-badge">без потолка</span></h2>
 
         <div class="card-section">
-            <h3>Минимальная цена витрины</h3>
-            <div class="price-row">
-                Цена, чтобы выйти на ×2:
-                <span class="min-price-value" id="wbMinPrice">190 ₽</span>
-            </div>
-        </div>
-
-        <div class="card-section">
             <h3>Проверка моей цены</h3>
             <div class="my-price-input">
                 <label>Моя цена на витрине (руб.)</label>
                 <input type="number" id="wbMyPrice" value="230" step="1" min="0">
             </div>
 
+            <div class="result-line">
+                <span class="label">🧾 Налог 6% с цены</span>
+                <span class="value" id="wbTax">13.80 ₽</span>
+            </div>
+            <div class="result-line">
+                <span class="label">📦 Полная себестоимость 1 серии (с налогом)</span>
+                <span class="value" id="wbFullCost">43.80 ₽</span>
+            </div>
             <div class="result-line">
                 <span class="label">📊 Удержание для этой цены</span>
                 <span class="value" id="wbRate">63.0%</span>
@@ -318,13 +330,21 @@
             </div>
             <div class="result-line">
                 <span class="label">📈 Фактическая окупаемость</span>
-                <span class="value green" id="wbPayback">×2.84</span>
+                <span class="value green" id="wbPayback">×1.94</span>
             </div>
             <div class="result-line">
                 <span class="label">🧾 Чистая прибыль со всего листа</span>
-                <span class="value" id="wbTotalProfit">1377.50 ₽</span>
+                <span class="value" id="wbTotalProfit">1032.50 ₽</span>
             </div>
-            <div class="small-note">* прибыль уже за вычетом закупки листа и упаковки всех серий</div>
+            <div class="small-note">* прибыль уже за вычетом закупки листа, упаковки и налога 6%</div>
+        </div>
+
+        <div class="card-section">
+            <h3>Минимальная цена витрины</h3>
+            <div class="price-row">
+                Цена, чтобы выйти на ×2 (с учётом налога):
+                <span class="min-price-value" id="wbMinPrice">190 ₽</span>
+            </div>
         </div>
     </div>
 </div>
@@ -332,7 +352,7 @@
 <script>
 (function() {
     var ids = [
-        'packaging', 'minMultiplier',
+        'packaging', 'minMultiplier', 'taxRate',
         'sheetPrice', 'sheetQuantity',
         'ozonMyPrice', 'wbMyPrice'
     ];
@@ -405,12 +425,14 @@
         return isNaN(val) ? fallback : val;
     }
 
-    // Обратный перебор минимальной цены
-    function findMinPrice(target, rateFunc) {
+    // Обратный перебор минимальной цены с учётом налога
+    function findMinPriceWithTax(costWithoutTax, taxRate, minMultiplier, rateFunc) {
         for (var p = 10; p <= 10000; p = p + 1) {
             var rate = rateFunc(p);
             var net = p * (1 - rate / 100);
-            if (net >= target) return p;
+            var tax = p * taxRate / 100;
+            var fullCost = costWithoutTax + tax;
+            if (net >= fullCost * minMultiplier) return p;
         }
         return 10000;
     }
@@ -418,6 +440,7 @@
     function recalculate() {
         var packaging = getNumber('packaging', 10);
         var minMultiplier = getNumber('minMultiplier', 2);
+        var taxRate = getNumber('taxRate', 6);
 
         var sheetPrice = getNumber('sheetPrice', 500);
         var sheetQuantity = getNumber('sheetQuantity', 25);
@@ -425,36 +448,32 @@
         var quantity = sheetQuantity;
 
         var purchasePerSeries = sheetPrice / quantity;
-        var fullCostPerSeries = purchasePerSeries + packaging;
-        var minTarget = fullCostPerSeries * minMultiplier;
+        var costWithoutTax = purchasePerSeries + packaging;
 
         document.getElementById('purchasePerSeries').innerHTML = purchasePerSeries.toFixed(2);
-        document.getElementById('fullCostPerSeries').innerHTML = fullCostPerSeries.toFixed(2);
-        document.getElementById('minTargetPerSeries').innerHTML = minTarget.toFixed(2);
+        document.getElementById('packagingPerSeries').innerHTML = packaging.toFixed(2);
+        document.getElementById('costWithoutTax').innerHTML = costWithoutTax.toFixed(2);
 
         // ---------- OZON ----------
         var ozonMyPrice = getNumber('ozonMyPrice', 300);
-        var ozonMin = findMinPrice(minTarget, getOzonRate);
-        document.getElementById('ozonMinPrice').innerHTML = ozonMin.toFixed(0) + ' ₽';
-
-        var ozonMinWarning = document.getElementById('ozonMinWarning');
-        if (ozonMin > OZ_CEILING) {
-            ozonMinWarning.style.display = 'inline-block';
-        } else {
-            ozonMinWarning.style.display = 'none';
-        }
+        var ozonTax = ozonMyPrice * taxRate / 100;
+        var ozonFullCost = costWithoutTax + ozonTax;
 
         var ozonRate = getOzonRate(ozonMyPrice);
         var ozonNet = ozonMyPrice * (1 - ozonRate / 100);
-        var ozonPaybackValue = ozonNet / fullCostPerSeries;
-        var ozonProfitPerSeries = ozonNet - fullCostPerSeries;
+        var ozonPaybackValue = ozonNet / ozonFullCost;
+        var ozonProfitPerSeries = ozonNet - ozonFullCost;
         var ozonTotalProfit = ozonProfitPerSeries * quantity;
 
+        document.getElementById('ozonTax').innerHTML = ozonTax.toFixed(2) + ' ₽';
+        document.getElementById('ozonFullCost').innerHTML = ozonFullCost.toFixed(2) + ' ₽';
         document.getElementById('ozonRate').innerHTML = ozonRate.toFixed(1) + '%';
         document.getElementById('ozonNetPerSeries').innerHTML = ozonNet.toFixed(2) + ' ₽';
+
         var ozonPaybackEl = document.getElementById('ozonPayback');
         ozonPaybackEl.innerHTML = '×' + ozonPaybackValue.toFixed(2);
         ozonPaybackEl.className = 'value ' + (ozonPaybackValue >= minMultiplier ? 'green' : 'red');
+
         document.getElementById('ozonTotalProfit').innerHTML = ozonTotalProfit.toFixed(2) + ' ₽';
 
         var ozonCeilingWarning = document.getElementById('ozonCeilingWarning');
@@ -464,8 +483,8 @@
             ozonCeilingWarning.style.display = 'none';
         }
 
-        // ---------- Ozon: безубыточное хранение ----------
-        var STORAGE_PER_DAY = 0.20; // руб. за 1 серию в день
+        // Безубыточное хранение Ozon
+        var STORAGE_PER_DAY = 0.20;
         var storageEl = document.getElementById('ozonStorageDays');
         if (storageEl) {
             if (ozonProfitPerSeries <= 0) {
@@ -478,23 +497,42 @@
             }
         }
 
+        // Минимальная цена Ozon с учётом налога
+        var ozonMin = findMinPriceWithTax(costWithoutTax, taxRate, minMultiplier, getOzonRate);
+        document.getElementById('ozonMinPrice').innerHTML = ozonMin.toFixed(0) + ' ₽';
+
+        var ozonMinWarning = document.getElementById('ozonMinWarning');
+        if (ozonMin > OZ_CEILING) {
+            ozonMinWarning.style.display = 'inline-block';
+        } else {
+            ozonMinWarning.style.display = 'none';
+        }
+
         // ---------- WB ----------
         var wbMyPrice = getNumber('wbMyPrice', 230);
-        var wbMin = findMinPrice(minTarget, getWbRate);
-        document.getElementById('wbMinPrice').innerHTML = wbMin.toFixed(0) + ' ₽';
+        var wbTax = wbMyPrice * taxRate / 100;
+        var wbFullCost = costWithoutTax + wbTax;
 
         var wbRate = getWbRate(wbMyPrice);
         var wbNet = wbMyPrice * (1 - wbRate / 100);
-        var wbPaybackValue = wbNet / fullCostPerSeries;
-        var wbProfitPerSeries = wbNet - fullCostPerSeries;
+        var wbPaybackValue = wbNet / wbFullCost;
+        var wbProfitPerSeries = wbNet - wbFullCost;
         var wbTotalProfit = wbProfitPerSeries * quantity;
 
+        document.getElementById('wbTax').innerHTML = wbTax.toFixed(2) + ' ₽';
+        document.getElementById('wbFullCost').innerHTML = wbFullCost.toFixed(2) + ' ₽';
         document.getElementById('wbRate').innerHTML = wbRate.toFixed(1) + '%';
         document.getElementById('wbNetPerSeries').innerHTML = wbNet.toFixed(2) + ' ₽';
+
         var wbPaybackEl = document.getElementById('wbPayback');
         wbPaybackEl.innerHTML = '×' + wbPaybackValue.toFixed(2);
         wbPaybackEl.className = 'value ' + (wbPaybackValue >= minMultiplier ? 'green' : 'red');
+
         document.getElementById('wbTotalProfit').innerHTML = wbTotalProfit.toFixed(2) + ' ₽';
+
+        // Минимальная цена WB с учётом налога
+        var wbMin = findMinPriceWithTax(costWithoutTax, taxRate, minMultiplier, getWbRate);
+        document.getElementById('wbMinPrice').innerHTML = wbMin.toFixed(0) + ' ₽';
     }
 
     function init() {
@@ -530,4 +568,4 @@
 })();
 </script>
 </body>
-</html>
+</html> 
